@@ -1,0 +1,29 @@
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+.local-scripts/
+
+# Java / Maven
+backend/target/
+target/
+*.log
+*.class
+*.jar
+*.war
+hs_err_pid*
+
+# Node / Next.js
+frontend/node_modules/
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+npm-debug.log*
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
