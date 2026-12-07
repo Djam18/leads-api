@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: ${TEST_JDBC_URL:jdbc:tc:postgresql:16.6-alpine:///leads_test}
+    username: ${TEST_DB_USER:leads}
+    password: ${TEST_DB_PASSWORD:leads_dev}
+  flyway:
+    enabled: true
+    schemas: ${TEST_DB_SCHEMA:public}
+    default-schema: ${TEST_DB_SCHEMA:public}
+    locations: classpath:db/migration,classpath:db/dev-seed
+  jpa:
+    properties:
+      hibernate:
+        default_schema: ${TEST_DB_SCHEMA:public}
+
+app:
+  jwt:
+    secret: test-jwt-secret-key-with-at-least-32-bytes-entropy-2026
+    expiration-seconds: 3600
+  outbox:
+    worker-enabled: false
+    batch-size: 20
+    max-attempts: 5
+  rate-limit:
+    enabled: true
+    login-per-minute: 5
+    lead-create-per-minute: 10
+    public-read-per-minute: 30
+    advisor-api-per-minute: 120
