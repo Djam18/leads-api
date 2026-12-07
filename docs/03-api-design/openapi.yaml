@@ -1,0 +1,399 @@
+openapi: 3.1.0
+info:
+  title: Leads API — Multi-Tenant Pan-African Health Insurance Brokerage SaaS API
+  version: 1.0.0
+  description: |
+    Multi-tenant B2B2C health-insurance quote engine and lead-distribution API (`XOF`, `XAF`, `GHS`).
+    Supports self-service tenant onboarding, per-tenant versioned tariffs (`ETag` cached), idempotent
+    public lead ingestion (`Idempotency-Key`), privacy-safe prospect tracking, rotating refresh sessions,
+    tenant-isolated SSE live queues, JPA `@Version` concurrency control, and supervisor governance.
+servers:
+  - url: http://localhost:8080
+    description: Local server
+
+tags:
+  - name: Tenants & Public Funnel
+  - name: Authentication & Sessions
+  - name: Brokerage Floor (JWT tid)
+  - name: Supervisor Administration
+
+paths:
+  /api/v1/tenants/register:
+    post:
+      tags: [Tenants & Public Funnel]
+      operationId: registerTenant
+      summary: Onboard a new brokerage workspace, seed default tariffs, and issue initial supervisor tokens
+      responses:
+        "201":
+          description: Tenant registered and initial session issued
+        "409":
+          description: Duplicate tenant slug or supervisor email (RFC 7807)
+        "422":
+          description: Validation error (RFC 7807)
+
+  /api/v1/public/tenants/{slug}/markets:
+    get:
+      tags: [Tenants & Public Funnel]
+      operationId: getPublicTenantMarkets
+      summary: Retrieve brokerage branding and active market tariffs (ETag cached)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: If-None-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tenant info and active markets
+        "304":
+          description: Not Modified
+        "404":
+          description: Unknown or inactive tenant slug (RFC 7807)
+
+  /api/v1/public/tenants/{slug}/quotes/simulate:
+    post:
+      tags: [Tenants & Public Funnel]
+      operationId: simulatePublicTenantQuote
+      summary: Calculate monthly and annual health premiums using the tenant's active tariff card
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Calculated quote scaled to market currencyMinorUnits
+        "404":
+          description: Tenant or market tariff not found (RFC 7807)
+        "422":
+          description: Validation error (RFC 7807)
+
+  /api/v1/public/tenants/{slug}/leads:
+    post:
+      tags: [Tenants & Public Funnel]
+      operationId: createPublicTenantLead
+      summary: Submit an idempotent callback lead into the tenant's queue and enqueue confirmation
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 128
+      responses:
+        "201":
+          description: Lead created (or exact idempotent replay) including public trackingToken
+        "400":
+          description: Missing Idempotency-Key (RFC 7807)
+        "422":
+          description: Validation error or Idempotency-Key payload mismatch (RFC 7807)
+
+  /api/v1/public/leads/track/{trackingToken}:
+    get:
+      tags: [Tenants & Public Funnel]
+      operationId: trackPublicLead
+      summary: Privacy-safe public status tracking for a prospect (zero PII exposed)
+      parameters:
+        - name: trackingToken
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Sanitized public tracking summary
+        "404":
+          description: Unknown tracking token (RFC 7807)
+
+  /api/v1/auth/login:
+    post:
+      tags: [Authentication & Sessions]
+      operationId: loginStaff
+      summary: Authenticate active staff and issue short-lived JWT (with tid) + rotating refresh token
+      responses:
+        "200":
+          description: Session tokens and staff/tenant profile
+        "401":
+          description: Invalid credentials or inactive tenant/advisor (RFC 7807)
+        "429":
+          description: Rate limit exceeded (RFC 7807)
+
+  /api/v1/auth/refresh:
+    post:
+      tags: [Authentication & Sessions]
+      operationId: refreshSession
+      summary: Rotate single-use refresh token and issue a fresh JWT + refresh token pair
+      responses:
+        "200":
+          description: Rotated session pair
+        "401":
+          description: Expired, revoked, or reused refresh token (RFC 7807)
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Authentication & Sessions]
+      operationId: logoutStaff
+      summary: Revoke presented refresh token immediately
+      responses:
+        "204":
+          description: Session revoked
+
+  /api/v1/auth/me:
+    get:
+      tags: [Authentication & Sessions]
+      operationId: getCurrentStaff
+      security: [{ bearerAuth: [] }]
+      summary: Retrieve current authenticated advisor and tenant context
+      responses:
+        "200":
+          description: Current staff and tenant summary
+
+  /api/v1/auth/password:
+    patch:
+      tags: [Authentication & Sessions]
+      operationId: changePassword
+      security: [{ bearerAuth: [] }]
+      summary: Change current staff password and revoke existing refresh tokens
+      responses:
+        "204":
+          description: Password updated and refresh tokens revoked
+        "401":
+          description: Current password mismatch (RFC 7807)
+
+  /api/v1/leads/stream:
+    get:
+      tags: [Brokerage Floor (JWT tid)]
+      operationId: streamTenantLeadEvents
+      security: [{ bearerAuth: [] }]
+      summary: Subscribe to tenant-isolated real-time Server-Sent Events (text/event-stream)
+      responses:
+        "200":
+          description: Live SSE stream
+
+  /api/v1/leads:
+    get:
+      tags: [Brokerage Floor (JWT tid)]
+      operationId: listTenantLeads
+      security: [{ bearerAuth: [] }]
+      summary: Keyset-paginated tenant lead queue with market, status, callback, and phone/name search
+      responses:
+        "200":
+          description: Cursor page of leads belonging to caller's tenant
+
+  /api/v1/leads/summary:
+    get:
+      tags: [Brokerage Floor (JWT tid)]
+      operationId: getTenantFloorSummary
+      security: [{ bearerAuth: [] }]
+      summary: Tenant KPI counters, due callbacks, average Speed-to-Lead, and outbox health
+      responses:
+        "200":
+          description: Operational floor metrics
+
+  /api/v1/leads/{id}:
+    get:
+      tags: [Brokerage Floor (JWT tid)]
+      operationId: getTenantLeadDetail
+      security: [{ bearerAuth: [] }]
+      summary: Full lead details, tariff snapshot, outbox status, and audit timeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Lead detail and audit events
+        "404":
+          description: Lead not found in caller's tenant (RFC 7807)
+
+  /api/v1/leads/{id}/assign:
+    post:
+      tags: [Brokerage Floor (JWT tid)]
+      operationId: assignTenantLead
+      security: [{ bearerAuth: [] }]
+      summary: Claim an unassigned NEW lead using JPA @Version optimistic locking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Claimed successfully
+        "409":
+          description: Concurrent modification conflict (@Version) (RFC 7807)
+
+  /api/v1/leads/{id}/notes:
+    post:
+      tags: [Brokerage Floor (JWT tid)]
+      operationId: addLeadNoteAndCallback
+      security: [{ bearerAuth: [] }]
+      summary: Append an audit call note and optionally schedule/clear nextCallbackAt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated lead
+        "403":
+          description: ABAC ownership denied (RFC 7807)
+
+  /api/v1/leads/{id}/status:
+    patch:
+      tags: [Brokerage Floor (JWT tid)]
+      operationId: updateTenantLeadStatus
+      security: [{ bearerAuth: [] }]
+      summary: Advance lead status (enforces ABAC ownership, @Version, and Speed-to-Lead stamp)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Status updated
+        "403":
+          description: ABAC ownership denied (RFC 7807)
+        "409":
+          description: Version conflict or disallowed transition (RFC 7807)
+
+  /api/v1/leads/{id}/reassign:
+    post:
+      tags: [Brokerage Floor (JWT tid)]
+      operationId: reassignTenantLead
+      security: [{ bearerAuth: [] }]
+      summary: Transfer a lead to another active advisor in the same tenant (SUPERVISOR only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Lead reassigned
+        "403":
+          description: Requires SUPERVISOR role (RFC 7807)
+        "409":
+          description: Version conflict (RFC 7807)
+
+  /api/v1/admin/advisors:
+    get:
+      tags: [Supervisor Administration]
+      operationId: listTenantAdvisors
+      security: [{ bearerAuth: [] }]
+      summary: List all advisors and active lead workloads in caller's tenant
+      responses:
+        "200":
+          description: Team roster
+    post:
+      tags: [Supervisor Administration]
+      operationId: createTenantAdvisor
+      security: [{ bearerAuth: [] }]
+      summary: Onboard a new advisor or supervisor into caller's tenant
+      responses:
+        "201":
+          description: Advisor created
+
+  /api/v1/admin/advisors/{id}:
+    patch:
+      tags: [Supervisor Administration]
+      operationId: updateTenantAdvisor
+      security: [{ bearerAuth: [] }]
+      summary: Update advisor role/market or deactivate account (auto-revoking active sessions)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated advisor
+
+  /api/v1/admin/tariffs:
+    get:
+      tags: [Supervisor Administration]
+      operationId: listTenantTariffs
+      security: [{ bearerAuth: [] }]
+      summary: List active and historical tariff versions for caller's tenant
+      responses:
+        "200":
+          description: Tariff history
+    post:
+      tags: [Supervisor Administration]
+      operationId: publishTenantTariffVersion
+      security: [{ bearerAuth: [] }]
+      summary: Publish plan_version + 1, archive previous active version, and evict tenant cache/ETag
+      responses:
+        "201":
+          description: New tariff version activated
+
+  /api/v1/admin/outbox:
+    get:
+      tags: [Supervisor Administration]
+      operationId: listTenantOutboxMessages
+      security: [{ bearerAuth: [] }]
+      summary: Inspect tenant outbox notifications filtered by status (e.g. FAILED dead-letters)
+      responses:
+        "200":
+          description: Outbox message list
+
+  /api/v1/admin/outbox/{id}/retry:
+    post:
+      tags: [Supervisor Administration]
+      operationId: retryFailedOutboxMessage
+      security: [{ bearerAuth: [] }]
+      summary: Reset a FAILED dead-letter notification back to PENDING for immediate retry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Outbox message queued for retry
+
+  /api/v1/admin/leads/export.csv:
+    get:
+      tags: [Supervisor Administration]
+      operationId: exportTenantLeadsCsv
+      security: [{ bearerAuth: [] }]
+      summary: Stream UTF-8 CSV export of filtered tenant leads with formula-injection protection
+      responses:
+        "200":
+          description: CSV stream
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
