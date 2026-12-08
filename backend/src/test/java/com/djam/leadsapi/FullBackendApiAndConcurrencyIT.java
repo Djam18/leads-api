@@ -192,7 +192,7 @@ class FullBackendApiAndConcurrencyIT {
                 .andExpect(jsonPath("$.estimatedMonthlyPremium").value(32400))
                 .andReturn();
 
-        String createdId = objectMapper.readTree(first.getResponse().getContentAsString()).path("id").asText();
+        String createdId = objectMapper.readTree(first.getResponse().getContentAsString()).path("id").asString();
 
         // 2nd identical retry -> 201 Replay, zero duplicate lead or outbox row
         mockMvc.perform(post(PUBLIC_LEADS)
@@ -261,10 +261,10 @@ class FullBackendApiAndConcurrencyIT {
                     .andReturn();
             JsonNode root = objectMapper.readTree(res.getResponse().getContentAsString());
             for (JsonNode item : root.path("items")) {
-                boolean added = seenIds.add(item.path("id").asText());
+                boolean added = seenIds.add(item.path("id").asString());
                 assertThat(added).as("No duplicate lead across cursor pages").isTrue();
             }
-            cursor = root.path("hasMore").asBoolean() ? root.path("nextCursor").asText() : null;
+            cursor = root.path("hasMore").asBoolean() ? root.path("nextCursor").asString() : null;
             pages++;
         } while (cursor != null);
 
@@ -302,7 +302,7 @@ class FullBackendApiAndConcurrencyIT {
                                 """))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String leadId = objectMapper.readTree(created.getResponse().getContentAsString()).path("id").asText();
+        String leadId = objectMapper.readTree(created.getResponse().getContentAsString()).path("id").asString();
 
         // Simultaneous 2-thread race on version = 0 using CountDownLatch
         CountDownLatch ready = new CountDownLatch(2);
@@ -460,6 +460,6 @@ class FullBackendApiAndConcurrencyIT {
                 .andReturn();
         return objectMapper.readTree(loginResult.getResponse().getContentAsString())
                 .path("accessToken")
-                .asText();
+                .asString();
     }
 }
