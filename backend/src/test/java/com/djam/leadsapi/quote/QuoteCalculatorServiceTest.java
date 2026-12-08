@@ -9,10 +9,11 @@ import com.djam.leadsapi.common.error.ApiExceptions.DomainValidationException;
 import com.djam.leadsapi.market.CoverageTier;
 import com.djam.leadsapi.market.Market;
 import com.djam.leadsapi.market.MarketCatalogService;
-import com.djam.leadsapi.market.MarketCatalogService.ActiveMarketTariff;
+import com.djam.leadsapi.market.MarketCatalogService.ActiveTenantTariff;
 import com.djam.leadsapi.market.TariffPlan;
 import com.djam.leadsapi.quote.QuoteCalculatorService.QuoteEstimateResponse;
 import com.djam.leadsapi.quote.QuoteCalculatorService.QuoteRequest;
+import com.djam.leadsapi.tenant.Tenant;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -25,10 +26,11 @@ class QuoteCalculatorServiceTest {
 
     private static final Clock FIXED_2026_CLOCK =
             Clock.fixed(Instant.parse("2026-12-07T12:00:00Z"), ZoneOffset.UTC);
+    private static final UUID TENANT_ID = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    private static final Instant EFFECTIVE_FROM = Instant.parse("2026-01-01T00:00:00Z");
 
     private MarketCatalogService catalogService;
     private QuoteCalculatorService calculator;
-
     private Market beninXof;
     private TariffPlan beninBalanced;
     private Market ghanaGhs;
@@ -42,6 +44,7 @@ class QuoteCalculatorServiceTest {
         beninXof = new Market("BJ", "Benin", "XOF", (short) 0, "+229", "Africa/Porto-Novo", true);
         beninBalanced = new TariffPlan(
                 UUID.fromString("11111111-0001-4000-8000-000000000002"),
+                TENANT_ID,
                 "BJ",
                 CoverageTier.BALANCED,
                 1,
@@ -51,11 +54,12 @@ class QuoteCalculatorServiceTest {
                 new BigDecimal("1.6500"),
                 new BigDecimal("10.00"),
                 true,
-                Instant.parse("2026-01-01T00:00:00Z"));
+                EFFECTIVE_FROM);
 
         ghanaGhs = new Market("GH", "Ghana", "GHS", (short) 2, "+233", "Africa/Accra", true);
         ghanaBalanced = new TariffPlan(
                 UUID.fromString("11111111-0005-4000-8000-000000000002"),
+                TENANT_ID,
                 "GH",
                 CoverageTier.BALANCED,
                 1,
@@ -65,16 +69,16 @@ class QuoteCalculatorServiceTest {
                 new BigDecimal("1.6500"),
                 new BigDecimal("10.00"),
                 true,
-                Instant.parse("2026-01-01T00:00:00Z"));
+                EFFECTIVE_FROM);
     }
 
     @Test
     void computesZeroDecimalXofWithAgeMultiplierAndFamilyDiscount() {
-        when(catalogService.requireActiveTariff("BJ", CoverageTier.BALANCED))
-                .thenReturn(new ActiveMarketTariff(beninXof, beninBalanced));
+        when(catalogService.requireActiveTariff("sante-malin", "BJ", CoverageTier.BALANCED))
+                .thenReturn(activeTariff(beninXof, beninBalanced));
 
-        // Age = 2026 - 1990 = 36 (1.20x factor -> 18000) + 3 dependents (18000) = 36000 -> -10% = 32400 XOF
-        QuoteEstimateResponse res = calculator.simulate(new QuoteRequest("BJ", 1990, 3, CoverageTier.BALANCED));
+        QuoteEstimateResponse res =
+                calculator.simulate("sante-malin", new QuoteRequest("BJ", 1990, 3, CoverageTier.BALANCED));
 
         assertThat(res.applicantAge()).isEqualTo(36);
         assertThat(res.currency()).isEqualTo("XOF");
@@ -87,11 +91,11 @@ class QuoteCalculatorServiceTest {
 
     @Test
     void computesTwoDecimalGhsWithSeniorFactorAndHalfUpRounding() {
-        when(catalogService.requireActiveTariff("GH", CoverageTier.BALANCED))
-                .thenReturn(new ActiveMarketTariff(ghanaGhs, ghanaBalanced));
+        when(catalogService.requireActiveTariff("sante-malin", "GH", CoverageTier.BALANCED))
+                .thenReturn(activeTariff(ghanaGhs, ghanaBalanced));
 
-        // Age = 2026 - 1966 = 60 (1.65x -> 561.00) + 1 dependent (135.25) = 696.25 GHS (no family discount)
-        QuoteEstimateResponse res = calculator.simulate(new QuoteRequest("GH", 1966, 1, CoverageTier.BALANCED));
+        QuoteEstimateResponse res =
+                calculator.simulate("sante-malin", new QuoteRequest("GH", 1966, 1, CoverageTier.BALANCED));
 
         assertThat(res.applicantAge()).isEqualTo(60);
         assertThat(res.currency()).isEqualTo("GHS");
@@ -104,11 +108,18 @@ class QuoteCalculatorServiceTest {
 
     @Test
     void rejectsUnderagePrimaryApplicant() {
-        when(catalogService.requireActiveTariff("BJ", CoverageTier.BALANCED))
-                .thenReturn(new ActiveMarketTariff(beninXof, beninBalanced));
+        when(catalogService.requireActiveTariff("sante-malin", "BJ", CoverageTier.BALANCED))
+                .thenReturn(activeTariff(beninXof, beninBalanced));
 
-        assertThatThrownBy(() -> calculator.simulate(new QuoteRequest("BJ", 2010, 0, CoverageTier.BALANCED)))
+        assertThatThrownBy(() -> calculator.simulate(
+                        "sante-malin", new QuoteRequest("BJ", 2010, 0, CoverageTier.BALANCED)))
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessageContaining("between 18 and 105");
+    }
+
+    private static ActiveTenantTariff activeTariff(Market market, TariffPlan plan) {
+        Tenant tenant = new Tenant(
+                TENANT_ID, "sante-malin", "Sante Malin", "BJ", true, EFFECTIVE_FROM, EFFECTIVE_FROM);
+        return new ActiveTenantTariff(tenant, market, plan);
     }
 }

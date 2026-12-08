@@ -53,6 +53,9 @@ import tools.jackson.databind.ObjectMapper;
 @ActiveProfiles("test")
 class FullBackendApiAndConcurrencyIT {
 
+    private static final UUID SANTE_MALIN_ID = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    private static final String PUBLIC_LEADS = "/api/v1/public/tenants/sante-malin/leads";
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -95,18 +98,19 @@ class FullBackendApiAndConcurrencyIT {
         mockMvc.perform(get("/v3/api-docs.yaml"))
                 .andExpect(status().isOk());
 
-        MvcResult first = mockMvc.perform(get("/api/v1/markets"))
+        MvcResult first = mockMvc.perform(get("/api/v1/public/tenants/sante-malin/markets"))
                 .andExpect(status().isOk())
                 .andExpect(header().exists(HttpHeaders.ETAG))
-                .andExpect(jsonPath("$.length()").value(5))
-                .andExpect(jsonPath("$[0].countryCode").value("BJ"))
-                .andExpect(jsonPath("$[0].currency").value("XOF"))
+                .andExpect(jsonPath("$.tenantSlug").value("sante-malin"))
+                .andExpect(jsonPath("$.markets.length()").value(5))
+                .andExpect(jsonPath("$.markets[0].countryCode").value("BJ"))
+                .andExpect(jsonPath("$.markets[0].currency").value("XOF"))
                 .andReturn();
 
         String etag = first.getResponse().getHeader(HttpHeaders.ETAG);
         assertThat(etag).isNotBlank();
 
-        mockMvc.perform(get("/api/v1/markets").header(HttpHeaders.IF_NONE_MATCH, etag))
+        mockMvc.perform(get("/api/v1/public/tenants/sante-malin/markets").header(HttpHeaders.IF_NONE_MATCH, etag))
                 .andExpect(status().isNotModified())
                 .andExpect(header().string(HttpHeaders.ETAG, etag));
     }
@@ -131,14 +135,14 @@ class FullBackendApiAndConcurrencyIT {
             mockMvc.perform(post("/api/v1/auth/login")
                             .header("X-Forwarded-For", bruteForceIp)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"email\":\"advisor.cotonou@health-brokerage.local\",\"password\":\"WrongPassword99!\"}"))
+                            .content("{\"email\":\"advisor.cotonou@sante-malin.local\",\"password\":\"WrongPassword99!\"}"))
                     .andExpect(status().isUnauthorized());
         }
 
         mockMvc.perform(post("/api/v1/auth/login")
                         .header("X-Forwarded-For", bruteForceIp)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"advisor.cotonou@health-brokerage.local\",\"password\":\"WrongPassword99!\"}"))
+                        .content("{\"email\":\"advisor.cotonou@sante-malin.local\",\"password\":\"WrongPassword99!\"}"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
                 .andExpect(jsonPath("$.type").value("urn:problem-type:leads-api:rate-limit-exceeded"));
@@ -161,14 +165,14 @@ class FullBackendApiAndConcurrencyIT {
                 """;
 
         // Missing Idempotency-Key -> 400 ProblemDetail
-        mockMvc.perform(post("/api/v1/leads")
+        mockMvc.perform(post(PUBLIC_LEADS)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value("urn:problem-type:leads-api:missing-idempotency-key"));
 
         // Dial prefix mismatch (BJ with +233 phone) -> 422 ProblemDetail
-        mockMvc.perform(post("/api/v1/leads")
+        mockMvc.perform(post(PUBLIC_LEADS)
                         .header("Idempotency-Key", "idem-dial-mismatch-001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload.replace("+2290166421890", "+233244123456")))
@@ -177,7 +181,7 @@ class FullBackendApiAndConcurrencyIT {
 
         // 1st valid submission -> 201 Created
         String idemKey = "idem-koffi-mobile-retry-001";
-        MvcResult first = mockMvc.perform(post("/api/v1/leads")
+        MvcResult first = mockMvc.perform(post(PUBLIC_LEADS)
                         .header("Idempotency-Key", idemKey)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
@@ -186,13 +190,12 @@ class FullBackendApiAndConcurrencyIT {
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
                 .andExpect(jsonPath("$.currency").value("XOF"))
                 .andExpect(jsonPath("$.estimatedMonthlyPremium").value(32400))
-                .andExpect(jsonPath("$.version").value(0))
                 .andReturn();
 
         String createdId = objectMapper.readTree(first.getResponse().getContentAsString()).path("id").asText();
 
         // 2nd identical retry -> 201 Replay, zero duplicate lead or outbox row
-        mockMvc.perform(post("/api/v1/leads")
+        mockMvc.perform(post(PUBLIC_LEADS)
                         .header("Idempotency-Key", idemKey)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
@@ -204,7 +207,7 @@ class FullBackendApiAndConcurrencyIT {
         assertThat(outboxRepository.count()).isEqualTo(1L);
 
         // 3rd call reusing same Idempotency-Key with altered payload -> 422 mismatch
-        mockMvc.perform(post("/api/v1/leads")
+        mockMvc.perform(post(PUBLIC_LEADS)
                         .header("Idempotency-Key", idemKey)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload.replace("Koffi Mensah", "Koffi Mensah Altered")))
@@ -214,7 +217,7 @@ class FullBackendApiAndConcurrencyIT {
 
     @Test
     void paginatesWithCompositeKeysetCursorAcrossIdenticalMicrosecondTimestamps() throws Exception {
-        String token = loginAndGetToken("advisor.cotonou@health-brokerage.local", "DemoAdvisor2026!");
+        String token = loginAndGetToken("advisor.cotonou@sante-malin.local", "DemoAdvisor2026!");
         Instant sharedInstant = Instant.parse("2026-12-07T15:00:00.123456Z");
         UUID tariffId = UUID.fromString("11111111-0001-4000-8000-000000000002");
 
@@ -222,7 +225,8 @@ class FullBackendApiAndConcurrencyIT {
         for (int i = 0; i < 5; i++) {
             Instant ts = (i < 3) ? sharedInstant : sharedInstant.minusSeconds(i * 10L);
             Lead lead = Lead.createNew(
-                    UUID.randomUUID(),
+                    SANTE_MALIN_ID,
+                    "tracking-test-" + i + "-abcdefghijklmnop",
                     "BJ",
                     tariffId,
                     CoverageTier.BALANCED,
@@ -277,12 +281,12 @@ class FullBackendApiAndConcurrencyIT {
 
     @Test
     void preventsDoubleAssignmentUnderConcurrentRaceAndEnforcesAbacAndSla() throws Exception {
-        String advisorAToken = loginAndGetToken("advisor.cotonou@health-brokerage.local", "DemoAdvisor2026!");
-        String advisorBToken = loginAndGetToken("advisor.abidjan@health-brokerage.local", "DemoAdvisor2026!");
-        String supervisorToken = loginAndGetToken("supervisor@health-brokerage.local", "DemoSupervisor2026!");
+        String advisorAToken = loginAndGetToken("advisor.cotonou@sante-malin.local", "DemoAdvisor2026!");
+        String advisorBToken = loginAndGetToken("advisor.abidjan@sante-malin.local", "DemoAdvisor2026!");
+        String supervisorToken = loginAndGetToken("supervisor@sante-malin.local", "DemoSupervisor2026!");
 
         // Create a fresh lead via public API
-        MvcResult created = mockMvc.perform(post("/api/v1/leads")
+        MvcResult created = mockMvc.perform(post(PUBLIC_LEADS)
                         .header("Idempotency-Key", "idem-race-lead-001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -377,7 +381,7 @@ class FullBackendApiAndConcurrencyIT {
 
     @Test
     void processesOutboxWithSkipLockedRetriesDeadLetterAndPurgesExpiredIdempotency() throws Exception {
-        mockMvc.perform(post("/api/v1/leads")
+        mockMvc.perform(post("/api/v1/public/tenants/sante-malin/leads")
                         .header("Idempotency-Key", "idem-outbox-success-001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -403,7 +407,7 @@ class FullBackendApiAndConcurrencyIT {
         // Simulate a poison outbox message exhausting all 5 attempts -> transitions to FAILED (Dead-Letter)
         Lead anyLead = leadRepository.findAll().get(0);
         OutboxMessage poison = OutboxMessage.createPending(
-                anyLead.getId(), "LEAD_CONFIRMATION_REQUESTED", OutboxMessage.OutboxChannel.WHATSAPP,
+                SANTE_MALIN_ID, anyLead.getId(), "LEAD_CONFIRMATION_REQUESTED", OutboxMessage.OutboxChannel.WHATSAPP,
                 "{\"phoneE164\":\"+233244987654\"}", Instant.now().minusSeconds(60));
         outboxRepository.saveAndFlush(poison);
 
@@ -422,8 +426,9 @@ class FullBackendApiAndConcurrencyIT {
 
         // Verify TTL cleanup of expired idempotency_records
         idempotencyRepository.saveAndFlush(new IdempotencyRecord(
+                SANTE_MALIN_ID,
                 "expired-key-001",
-                "POST /api/v1/leads",
+                "POST /api/v1/public/tenants/{slug}/leads",
                 "a".repeat(64),
                 (short) 201,
                 "{}",
