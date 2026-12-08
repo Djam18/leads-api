@@ -12,7 +12,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
 
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE RefreshToken rt SET rt.revokedAt = :now WHERE rt.advisorId = :advisorId AND rt.revokedAt IS NULL")
     int revokeAllActiveForAdvisor(@Param("advisorId") UUID advisorId, @Param("now") Instant now);
 }

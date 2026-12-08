@@ -153,7 +153,7 @@ public class AuthService {
         return mintSession(advisor, tenant, Instant.now(clock).truncatedTo(ChronoUnit.MICROS));
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public SessionTokensResponse refresh(String rawRefreshToken) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
             throw new AuthenticationFailedException("Refresh token is missing.");

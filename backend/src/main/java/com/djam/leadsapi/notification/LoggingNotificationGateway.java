@@ -22,8 +22,8 @@ public class LoggingNotificationGateway implements NotificationGateway {
     @Override
     public void dispatchConfirmation(UUID outboxId, UUID leadId, OutboxChannel channel, String payloadJson) {
         JsonNode node = objectMapper.readTree(payloadJson);
-        String maskedPhone = PiiMasker.maskPhoneE164(node.path("phoneE164").asText(""));
-        String countryCode = node.path("countryCode").asText("??");
+        String maskedPhone = PiiMasker.maskPhoneE164(node.path("phoneE164").asString(""));
+        String countryCode = node.path("countryCode").asString("??");
         log.info("notification_dispatched outboxId={} leadId={} channel={} market={} recipient={}",
                 outboxId, leadId, channel, countryCode, maskedPhone);
     }
