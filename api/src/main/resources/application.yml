@@ -2,9 +2,9 @@ spring:
   application:
     name: acc-api
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/acc}
-    username: ${DB_USERNAME:acc}
-    password: ${DB_PASSWORD:acc_dev}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/leads_dev}
+    username: ${DB_USERNAME:leads}
+    password: ${DB_PASSWORD:leads_dev}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -18,7 +18,7 @@ spring:
     baseline-on-migrate: false
   mail:
     host: ${MAIL_HOST:localhost}
-    port: ${MAIL_PORT:1025}
+    port: ${MAIL_PORT:1026}
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     properties:
