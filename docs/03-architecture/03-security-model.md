@@ -1,0 +1,68 @@
+---
+title: Security model
+version: 1.1
+status: validated
+date: 2026-12-15
+author: Technical Architect
+audience: Developers, Client
+---
+
+# Security model
+
+**Why this document?** To state how authentication, authorisation, data
+protection, and audit are enforced, before any code is written.
+
+## Authentication
+
+- Passwords hashed with BCrypt (Spring Security default), cost 12.
+  Argon2 is an acceptable alternative if performance allows (NFR-11).
+- Account lock after 5 failed attempts for 15 min (US-01).
+- Access JWT, 15 min expiry, HS256 signature with a rotating key.
+- Refresh token in HttpOnly, Secure, SameSite=Strict cookie, 8h expiry (NFR-14).
+- Password reset via email only, single-use token, 1h expiry.
+
+## Authorisation
+
+- Role claims inside the JWT, extracted by a Spring Security filter.
+- Server-side checks on every endpoint per `04-access-matrix.md` (NFR-13).
+- Method-level `@PreAuthorize` on service methods for cross-cutting rules
+  (e.g. `@PreAuthorize("hasRole('SALES_MANAGER')")` on approval methods).
+- No client-side-only checks.
+- Ownership checks for `account_manager` on prospect, quote, follow-up —
+  implemented as a `@PreAuthorize` guard that resolves the entity owner
+  before allowing the call.
+
+## Data protection
+
+- HTTPS only, HSTS enabled (NFR-12).
+- No sensitive data in logs (no passwords, no commission amounts in error traces).
+  Spring's default stack traces are **never** returned to the client; a
+  `@ControllerAdvice` maps exceptions to the catalog in `05-error-messages.md`.
+- Secrets in environment variables, never in Git (NFR-16).
+- Database backups encrypted at rest.
+
+## Audit
+
+- Every status change on `quote`, every login, every role change, every
+  prospect deletion writes an `audit_log` row (BR-11, NFR-15).
+- Implemented as a Spring `@EventListener` on domain events, writing to a
+  dedicated `AuditService`.
+- Audit log is append-only; deletion forbidden at the DB level (PostgreSQL
+  trigger + no DELETE grant to application role).
+
+## Compliance
+
+See `08-securite-conformite/02-compliance-notes.md` for the legal analysis
+(Benin, OP-01, OP-02). This document covers **technical** enforcement only.
+
+## Incident response
+
+See `08-securite-conformite/04-incident-response.md`.
+
+## Changelog
+
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 0.1 | 2026-12-15 | Technical Architect | Created |
+| 1.0 | 2026-12-15 | Technical Architect | Validated |
+| 1.1 | 2026-12-15 | Technical Architect | Spring Security specifics added |
