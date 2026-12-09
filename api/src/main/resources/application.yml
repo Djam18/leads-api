@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: acc-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/acc}
+    username: ${DB_USERNAME:acc}
+    password: ${DB_PASSWORD:acc_dev}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+  security:
+    jwt:
+      secret: ${JWT_SECRET:dev-secret-change-me-in-prod-minimum-32-chars}
+      expiration-ms: 900000        # 15 minutes
+      refresh-expiration-ms: 28800000  # 8 heures
+
+server:
+  port: 8080
+  request:
+    header:
+      forwarded:
+        strategy: web-server
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    bj.acc.api: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG

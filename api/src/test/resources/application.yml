@@ -1,0 +1,15 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  mail:
+    host: localhost
+    port: 3025
+
+logging:
+  level:
+    bj.acc.api: INFO
+    org.hibernate.SQL: WARN
