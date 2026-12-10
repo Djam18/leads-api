@@ -1,0 +1,31 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Backend (Spring Boot / Maven)
+target/
+*.jar
+!mvnw
+.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Node)
+node_modules/
+dist/
+.vite/
+
+# Logs
+*.log
+
+# Test & coverage
+coverage/
+jacoco.exec
