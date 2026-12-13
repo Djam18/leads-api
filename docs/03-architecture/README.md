@@ -23,6 +23,8 @@ was made.
 | 04 | `04-deployment-topology.md` | Target hosting, network and dependencies | In review |
 | 05 | `05-workflow-design.md` | Product flows, transactional guarantees and failure handling | In review |
 
+| 06 | `06-authentication-decision.md` | Published JWT flow, target session and migration | Proposed for implementation |
+
 ## Changelog
 
 | Version | Date | Author | Change |

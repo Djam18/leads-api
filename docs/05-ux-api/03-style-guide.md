@@ -1,42 +1,24 @@
----
-title: Style guide
-version: 0.1
-status: in review
-date: 2026-12-15
-author: Designer
-audience: Developers, Client
----
+# Direction visuelle ACC
 
-# Style guide
+**Référence portfolio · 13 décembre 2026.** Le portail sert à retrouver des dossiers, comparer des propositions et vérifier qui a approuvé quoi. Une hiérarchie lisible, du texte explicite et des repères stables priment sur la décoration. La palette de référence reprend l’écran de connexion existant et l’étend aux premiers wireframes.
 
-**Why this document?** To keep every screen consistent without a designer
-having to re-approve each one.
-
-<!-- FILL AT STEP 5 (once OP-06 resolves — logo and brand guidelines from client) -->
-
-## Placeholder defaults (until OP-06 is closed)
-
-| Token | Value | Notes |
+| Rôle visuel | Couleur | Usage |
 |---|---|---|
-| Primary | #1E3A8A | Placeholder |
-| Secondary | #0F766E | Placeholder |
-| Danger | #B91C1C | Placeholder |
-| Surface | #F9FAFB | Placeholder |
-| On-surface text | #111827 | Placeholder |
+| En-tête `--navy` | `#102C42` | Identité du cabinet et navigation stable. Texte blanc. |
+| Arrière-plan `--paper` | `#F2F5F7` | Appui neutre derrière formulaires et listes. |
+| Texte principal | `#142C3E` | Texte sur fond clair. |
+| Action `--action` | `#174B6D` | Bouton principal et liens sur fond clair. Bouton avec texte blanc. |
+| Accent `--signal` | `#F4AA71` | Filet d’identité et repère secondaire accompagné d’un libellé. |
+| Texte secondaire `--muted` | `#506576` | Information complémentaire sur fond clair. |
+| Erreur cible | `#7D2424` | Texte d’erreur sur fond clair et action de récupération. |
 
-## Typography
+Une couleur d’état est associée à un texte, par exemple « Actif », « Invitation en attente » ou « Échec de livraison ». Vérifier le contraste des paires et les états de focus dans chaque écran implémenté. Viser AA pour le contraste des composants de la démo. [WCAG](https://www.w3.org/WAI/WCAG22/quickref/)
 
-- UI font: system stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", …`)
-- Base size: 16px
-- Line height: 1.5
+## Typographie, disposition et composants
 
-## Tone
+- Police système avec Segoe UI en tête et taille de corps de 16 px. Titres alignés à gauche sur les écrans de gestion. Montants en XOF affichés en français, colonnes numériques alignées à droite.
+- Espacements de référence de 4, 8, 16, 24 et 32 px. Les listes placent les critères et l’action principale au-dessus des résultats. Sur un écran étroit, les commandes se replient et le panneau d’action passe sous la liste.
+- Premiers composants à documenter à partir de W-01 et W-02 : bouton, champ, champ mot de passe, message d’erreur, tableau de comptes, statut et confirmation. Pour chacun, montrer le libellé, le focus, l’état désactivé, le chargement et l’erreur selon les cas. Vérifier les noms accessibles, la navigation au clavier et la visibilité du focus.
+- Employer les mêmes verbes entre maquette, code et démo, par exemple « Inviter un utilisateur » puis « Envoyer l’invitation ». Les messages expliquent l’action possible et les états restent compréhensibles sur petit écran.
 
-- French, active voice, no jargon (personas P1, P4).
-- Buttons use verbs: "Enregistrer", "Envoyer", "Approuver".
-
-## Changelog
-
-| Version | Date | Author | Change |
-|---|---|---|---|
-| 0.1 | 2026-12-15 | Designer | Created |
+Le [CSS actuel](../../front/src/styles.css) est la source de ce qui est déjà implémenté. Les [wireframes](01-wireframes.md) documentent les dispositions à discuter. Quand une maquette Penpot introduit un nouveau rôle visuel ou un composant, reporter le choix ici et relier le fichier à la story du lot.

@@ -13,15 +13,9 @@ audience: Project team, Client
 
 <!-- FILL AT STEP 5 (once the client provides logo and brand guidelines, OP-06) -->
 
-## Figma workspace
+## Fichiers de conception
 
-- Workspace URL: *to be filled*
-- File name: `ACC — MVP — v1`
-- Pages: Screens, Components, Style guide
-
-## Screen inventory
-
-To be filled in parallel with `01-wireframes.md`.
+Les [wireframes W-01 et W-02](01-wireframes.md) sont disponibles dans le dépôt. Penpot est l’outil proposé pour la maquette haute fidélité et le prototype de revue. Le fichier Penpot et les maquettes détaillées restent à produire. Pour chaque écran maqueté, référencer la story, le wireframe, le lien de revue et un export daté, avec les retours éventuels.
 
 ## Parcours à maquetter pour la démo
 

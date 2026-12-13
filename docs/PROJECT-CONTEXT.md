@@ -6,6 +6,7 @@ ACC transforme les réponses reçues de plusieurs assureurs en proposition de co
 
 - **Disponible dans le code consulté** : les routes de connexion, renouvellement, consultation et fermeture de session. Le [guide local](04-setup-technique/local.md) décrit PostgreSQL, Mailpit et les deux modes de démarrage.
 - **Conçu** : le parcours de courtage et les choix d’exploitation de la démo sont documentés. La dernière revue a vérifié les liens locaux et les blocs Markdown des documents modifiés. Les tests applicatifs et l’exercice de restauration restent à vérifier dans leurs lots.
+- **Prochain parcours à montrer** : [W-02, administration des comptes](05-ux-api/wireframes/W-02-utilisateurs.html), invitation et contrôle des droits. La [session serveur](03-architecture/06-authentication-decision.md) est la cible. Le JWT reste le mécanisme présent dans le code. Le [guide de démo](10-deploiement/05-demo-portfolio.md) décrit le mode local à 0 FCFA.
 - **Pour reprendre l’implémentation** : situer le lot demandé dans le [plan MVP](superpowers/plans/2026-12-13-implementation-mvp.md), puis comparer ses exigences au code et au contrat publié. L’administration des comptes, les invitations et les réinitialisations complètent le lot de connexion.
 - **Pour un usage avec des données réelles** : les validations du cabinet, les formalités et les choix d’hébergement figurent dans les [notes de conformité](08-securite-conformite/02-compliance-notes.md).
 
