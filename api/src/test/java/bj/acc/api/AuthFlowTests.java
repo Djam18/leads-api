@@ -1,19 +1,25 @@
 package bj.acc.api;
 
 import jakarta.servlet.http.Cookie;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
@@ -31,6 +37,7 @@ class AuthFlowTests extends AbstractIntegrationTest {
     @Autowired JdbcClient jdbc;
     @Autowired PasswordEncoder encoder;
     @Autowired ObjectMapper json;
+    @MockitoSpyBean Clock clock;
 
     private UUID id;
     private String email;
@@ -46,37 +53,71 @@ class AuthFlowTests extends AbstractIntegrationTest {
     }
 
     @Test
-    void sessionRotatesAndLogoutRevokesBearerAndRefresh() throws Exception {
-        var signedIn = login(email.toUpperCase(java.util.Locale.ROOT), PASSWORD)
+    void temporarySessionIsReplacedAndLogoutRevokesAccess() throws Exception {
+        var anonymous = csrf(null);
+        Cookie authenticated = login(email.toUpperCase(java.util.Locale.ROOT), PASSWORD, anonymous)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.user.role").value("account_manager"))
-                .andExpect(jsonPath("$.expiresIn").value(900))
-                .andExpect(cookie().httpOnly("acc_refresh", true))
+                .andExpect(jsonPath("$.role").value("account_manager"))
+                .andExpect(cookie().httpOnly("acc_session", true))
                 .andExpect(header().string("Cache-Control", "no-store"))
-                .andReturn().getResponse();
-        String bearer = json.readTree(signedIn.getContentAsString()).get("accessToken").asString();
-        Cookie first = signedIn.getCookie("acc_refresh");
-        assertThat(first).isNotNull();
+                .andReturn().getResponse().getCookie("acc_session");
 
-        mvc.perform(get(BASE + "/session").header("Authorization", "Bearer " + bearer))
+        assertThat(authenticated).isNotNull();
+        assertThat(authenticated.getValue()).isNotEqualTo(anonymous.cookie().getValue());
+        mvc.perform(get(BASE + "/session").cookie(anonymous.cookie())).andExpect(status().isUnauthorized());
+        mvc.perform(get(BASE + "/session").cookie(authenticated))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email));
         assertThat(jdbc.sql("SELECT count(*) FROM audit_log WHERE actor_id = :id AND action = 'auth.login'")
                 .param("id", id).query(Long.class).single()).isEqualTo(1);
 
-        var renewed = mvc.perform(post(BASE + "/refresh").header("X-ACC-Client", "1").cookie(first))
-                .andExpect(status().isOk()).andReturn().getResponse();
-        Cookie next = renewed.getCookie("acc_refresh");
-        assertThat(next).isNotNull();
-        assertThat(next.getValue()).isNotEqualTo(first.getValue());
-        mvc.perform(post(BASE + "/refresh").header("X-ACC-Client", "1").cookie(first))
-                .andExpect(status().isUnauthorized());
-
-        mvc.perform(post(BASE + "/logout").header("X-ACC-Client", "1").cookie(next))
-                .andExpect(status().isNoContent()).andExpect(cookie().maxAge("acc_refresh", 0));
-        mvc.perform(get(BASE + "/session").header("Authorization", "Bearer " + bearer))
+        mvc.perform(post(BASE + "/logout").cookie(authenticated).header("X-CSRF-TOKEN", anonymous.token()))
+                .andExpect(status().isForbidden());
+        var signedIn = csrf(authenticated);
+        mvc.perform(post(BASE + "/logout").cookie(authenticated).header("X-CSRF-TOKEN", signedIn.token()))
+                .andExpect(status().isNoContent()).andExpect(cookie().maxAge("acc_session", 0));
+        mvc.perform(get(BASE + "/session").cookie(authenticated))
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
-        mvc.perform(post(BASE + "/refresh").header("X-ACC-Client", "1").cookie(next))
-                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void existingBcryptPasswordIsUpgradedOnSuccessfulLogin() throws Exception {
+        String legacyHash = new BCryptPasswordEncoder().encode(PASSWORD);
+        jdbc.sql("UPDATE users SET password_hash = :hash WHERE id = :id")
+                .param("hash", legacyHash).param("id", id).update();
+
+        Cookie authenticated = signIn();
+        assertThat(jdbc.sql("SELECT password_hash FROM users WHERE id = :id").param("id", id)
+                .query(String.class).single()).startsWith("{argon2id}$argon2id$");
+        mvc.perform(get(BASE + "/session").cookie(authenticated)).andExpect(status().isOk());
+    }
+
+    @Test
+    void changingRoleRevokesSessionsEvenWhenTheOriginalRoleIsRestored() throws Exception {
+        Cookie first = signIn();
+        Cookie second = signIn();
+        jdbc.sql("UPDATE users SET role = 'assistant' WHERE id = :id").param("id", id).update();
+        jdbc.sql("UPDATE users SET role = 'account_manager' WHERE id = :id").param("id", id).update();
+        mvc.perform(get(BASE + "/session").cookie(first)).andExpect(status().isUnauthorized());
+        mvc.perform(get(BASE + "/session").cookie(second)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void sessionHasAnAbsoluteDeadline() throws Exception {
+        Instant now = Instant.now();
+        doReturn(now).when(clock).instant();
+        Cookie authenticated = signIn();
+
+        doReturn(now.plus(12, ChronoUnit.HOURS)).when(clock).instant();
+        mvc.perform(get(BASE + "/session").cookie(authenticated)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void loginRequiresCsrfAndContractIsServed() throws Exception {
+        mvc.perform(post(BASE + "/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsBytes(java.util.Map.of("email", email, "password", PASSWORD))))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("AUTH_FORBIDDEN"));
+        mvc.perform(post(BASE + "/logout")).andExpect(status().isForbidden());
+        mvc.perform(get("/openapi.yaml")).andExpect(status().isOk());
     }
 
     @Test
@@ -96,17 +137,29 @@ class AuthFlowTests extends AbstractIntegrationTest {
                 .param("id", id).query(Integer.class).single()).isZero();
     }
 
-    @Test
-    void cookieActionsRequireSameOriginClientHeaderAndContractIsServed() throws Exception {
-        mvc.perform(post(BASE + "/refresh")).andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("AUTH_CLIENT_REQUIRED"));
-        mvc.perform(post(BASE + "/logout")).andExpect(status().isForbidden());
-        mvc.perform(get("/openapi.yaml")).andExpect(status().isOk());
+    private Cookie signIn() throws Exception {
+        return login(email, PASSWORD).andExpect(status().isOk()).andReturn().getResponse().getCookie("acc_session");
+    }
+
+    private BrowserCsrf csrf(Cookie sessionCookie) throws Exception {
+        var request = get(BASE + "/csrf");
+        if (sessionCookie != null) {
+            request.cookie(sessionCookie);
+        }
+        var response = mvc.perform(request).andExpect(status().isOk()).andReturn().getResponse();
+        Cookie issued = sessionCookie == null ? response.getCookie("acc_session") : sessionCookie;
+        return new BrowserCsrf(issued, json.readTree(response.getContentAsString()).get("token").asString());
     }
 
     private ResultActions login(String address, String password) throws Exception {
-        return mvc.perform(post(BASE + "/login").header("X-ACC-Client", "1")
+        return login(address, password, csrf(null));
+    }
+
+    private ResultActions login(String address, String password, BrowserCsrf csrf) throws Exception {
+        return mvc.perform(post(BASE + "/login").cookie(csrf.cookie()).header("X-CSRF-TOKEN", csrf.token())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsBytes(java.util.Map.of("email", address, "password", password))));
     }
+
+    private record BrowserCsrf(Cookie cookie, String token) {}
 }

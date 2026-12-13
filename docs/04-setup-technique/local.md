@@ -20,7 +20,7 @@ Prérequis pour les deux applications. Java 21 et Node.js 22.12 ou supérieur da
 | PostgreSQL | `127.0.0.1:5432`, base `leads_dev`, rôle `leads` |
 | Mailpit | SMTP `127.0.0.1:1025`, boîte http://localhost:8025 |
 
-Créer ou compléter un fichier d’environnement local ignoré par Git à partir de [l’exemple](../../.env.example). Renseigner les variables PostgreSQL existantes, `JWT_SECRET` avec une valeur aléatoire d’au moins 32 octets et `ACC_ADMIN_PASSWORD` avec au moins 12 caractères. Le fichier `.env` est compatible s’il utilise les clés de l’exemple. Pour conserver un fichier PostgreSQL existant, configurer l’authentification dans un fichier local distinct, par exemple `.env.acc`, et le charger après `.env`. Sur un schéma vide, Flyway initialise la base. L’application crée le premier compte admin si les paramètres d’amorçage sont renseignés et qu’aucun utilisateur n’existe.
+Créer ou compléter un fichier d’environnement local ignoré par Git à partir de [l’exemple](../../.env.example). Renseigner les variables PostgreSQL existantes, et `ACC_ADMIN_PASSWORD` avec au moins 12 caractères. Le fichier `.env` est compatible s’il utilise les clés de l’exemple. Pour conserver un fichier PostgreSQL existant, configurer l’authentification dans un fichier local distinct, par exemple `.env.acc`, et le charger après `.env`. Sur un schéma vide, Flyway initialise la base. L’application crée le premier compte admin si les paramètres d’amorçage sont renseignés et qu’aucun utilisateur n’existe.
 
 Dans un premier terminal, depuis la racine du projet, charger le ou les fichiers locaux nécessaires avant de démarrer Java.
 
@@ -50,7 +50,7 @@ Pour exécuter les tests avec le serveur PostgreSQL existant, charger `ACC_TEST_
 
 ## Clone avec Docker Compose
 
-Copier [l’exemple Compose](../../.env.compose.example) vers `.env.compose` et renseigner le mot de passe de la base, le secret JWT et le mot de passe du premier compte. Depuis la racine du clone.
+Copier [l’exemple Compose](../../.env.compose.example) vers `.env.compose` et renseigner le mot de passe de la base et celui du premier compte. Depuis la racine du clone.
 
 ```bash
 docker compose --env-file .env.compose up --build

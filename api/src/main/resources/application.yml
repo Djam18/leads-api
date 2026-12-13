@@ -13,6 +13,10 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  session:
+    jdbc:
+      initialize-schema: never
+    timeout: 8h
   mail:
     host: ${MAIL_HOST:127.0.0.1}
     port: ${MAIL_PORT:1025}
@@ -27,7 +31,6 @@ spring:
 
 app:
   auth:
-    jwt-secret: ${JWT_SECRET}
     secure-cookie: ${AUTH_SECURE_COOKIE:true}
   bootstrap:
     admin-email: ${ACC_ADMIN_EMAIL:}

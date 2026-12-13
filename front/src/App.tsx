@@ -25,7 +25,7 @@ export function App() {
         )}
         {state.status === 'signedOut' && <LoginForm onLogin={login} />}
         {state.status === 'signedIn' && (
-          <AccountPanel user={state.session.user} onLogout={() => logout(state.session.accessToken)} />
+          <AccountPanel user={state.user} onLogout={logout} />
         )}
       </main>
     </div>

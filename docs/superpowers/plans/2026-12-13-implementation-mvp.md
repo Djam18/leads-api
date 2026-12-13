@@ -58,7 +58,8 @@ Les [décisions portfolio D-005 à D-009](../../00-cadrage/06-key-decisions.md) 
 ## 1. Authentification et utilisateurs · US-01 à US-04
 
 - [ ] Créer `V1__identity.sql` pour utilisateurs, sessions et audit, avec amorçage du premier admin. Ajouter les jetons à usage unique dans la migration du lot invitations et réinitialisation.
-- [ ] Exposer `POST /auth/login`, `/auth/refresh`, `/auth/logout` et `GET /auth/session` dans le premier lot. Ajouter les opérations d’invitation et de réinitialisation, `/users` et l’action de déverrouillage. Implémenter le verrouillage au cinquième échec pour 15 minutes. Tester la consommation unique des jetons, le renouvellement concurrent et la révocation après déconnexion, désactivation ou changement de rôle. Protéger transactionnellement le dernier admin actif.
+- [x] Exposer `POST /auth/login`, `POST /auth/logout`, `GET /auth/session` et `GET /auth/csrf` sur la branche de connexion. Conserver le verrouillage au cinquième échec pour 15 minutes.
+- [ ] Ajouter les opérations d’invitation et de réinitialisation, `/users` et l’action de déverrouillage. Tester la consommation unique des jetons et protéger transactionnellement le dernier admin actif.
 - [ ] Initialiser `front/` avec Vite et TypeScript. Livrer la connexion, la déconnexion et l’administration des comptes. Versionner le premier OpenAPI. Lancer le build frontend, son analyse statique et `devibe-scan front`.
 - **Validation** — Un admin invite un utilisateur, la personne active son compte, se connecte et accède à son écran. Un rôle sans permission reçoit 403 et un accès révoqué reçoit 401.
 

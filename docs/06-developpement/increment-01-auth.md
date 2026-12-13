@@ -17,7 +17,7 @@ for this increment, per the Definition of Done.
 ## Scope
 
 - User stories: US-01 to US-04
-- First slice: sign-in, session refresh and revocation, current account and role, login audit (US-01, US-02 and part of US-04).
+- First slice: sign-in, session restoration and revocation, current account and role, login audit (US-01, US-02 and part of US-04).
 - Follow-up slice: admin account management, manually unlocking an account, invitations and password reset (US-01, US-03 and US-04). [W-02](../05-ux-api/wireframes/W-02-utilisateurs.html) and target acceptance cases are ready for design review. Align this implementation with the [session transition decision](../03-architecture/06-authentication-decision.md) before publishing the next contract.
 
 ## Demo script (target: 5 to 10 minutes)
@@ -29,6 +29,8 @@ for this increment, per the Definition of Done.
 ## Delivered
 
 - 2026-12-13 — First login slice implemented and exercised locally on PostgreSQL 17. OpenAPI published. Client acceptance remains pending.
+
+- 2026-12-14 — The sign-in slice on `feature/connexion` uses the PostgreSQL-backed session, CSRF protection and the BCrypt-to-Argon2id migration. OpenAPI describes the cookie-based contract. Verified on PostgreSQL 17 with seven passing Maven tests and a separate V1-to-V2 migration check using existing account and session rows. The frontend build and design scan passed.
 
 ## Client feedback
 

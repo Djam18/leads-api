@@ -5,16 +5,11 @@ export const roleLabels = {
   assistant: 'Assistant',
 } as const;
 
-export interface AuthSession {
-  accessToken: string;
-  tokenType: 'Bearer';
-  expiresIn: number;
-  user: {
-    id: string;
-    email: string;
-    fullName: string;
-    role: keyof typeof roleLabels;
-  };
+export interface SessionUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: keyof typeof roleLabels;
 }
 
 export interface Credentials {

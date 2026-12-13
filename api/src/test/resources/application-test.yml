@@ -23,7 +23,6 @@ logging:
     org.hibernate.SQL: WARN
 app:
   auth:
-    jwt-secret: acc-test-signing-key-used-only-for-automated-tests
     secure-cookie: false
 
 management:

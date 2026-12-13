@@ -33,7 +33,6 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/leads_dev
       DB_USERNAME: leads
       DB_PASSWORD: ${COMPOSE_DB_PASSWORD:?Définissez COMPOSE_DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET:?Définissez JWT_SECRET}
       AUTH_SECURE_COOKIE: "false"
       ACC_ADMIN_EMAIL: ${ACC_ADMIN_EMAIL:-admin@acc.test}
       ACC_ADMIN_PASSWORD: ${ACC_ADMIN_PASSWORD:?Définissez ACC_ADMIN_PASSWORD}

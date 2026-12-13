@@ -22,7 +22,7 @@ class AuthStore {
 
     Optional<AuthAccount> lockAccount(String email) {
         return jdbc.sql("""
-                SELECT id, email, full_name, role, password_hash, is_active, failed_attempts, locked_until
+                SELECT id, email, full_name, role, password_hash, is_active, failed_attempts, locked_until, auth_version
                 FROM users WHERE email = :email AND deleted_at IS NULL FOR UPDATE
                 """)
                 .param("email", email)
@@ -42,60 +42,25 @@ class AuthStore {
                 .update();
     }
 
-    void createSession(UUID id, UUID userId, String hash, Instant expiresAt, Instant now) {
-        jdbc.sql("""
-                INSERT INTO auth_sessions (id, user_id, refresh_hash, expires_at, created_at)
-                VALUES (:id, :userId, :hash, :expiresAt, :now)
+    Optional<SessionUser> activeUser(UUID id, long authVersion) {
+        return jdbc.sql("""
+                SELECT id, email, full_name, role FROM users
+                WHERE id = :id AND auth_version = :authVersion AND is_active AND deleted_at IS NULL
                 """)
                 .param("id", id)
-                .param("userId", userId)
-                .param("hash", hash)
-                .param("expiresAt", utc(expiresAt))
-                .param("now", utc(now))
-                .update();
-    }
-
-    Optional<ActiveSession> rotate(String currentHash, String newHash, Instant now, Instant expiresAt) {
-        return jdbc.sql("""
-                UPDATE auth_sessions s SET refresh_hash = :newHash, expires_at = :expiresAt
-                FROM users u
-                WHERE s.user_id = u.id AND u.is_active AND u.deleted_at IS NULL
-                  AND s.refresh_hash = :currentHash AND s.revoked_at IS NULL AND s.expires_at > :now
-                RETURNING s.id AS session_id, u.id, u.email, u.full_name, u.role
-                """)
-                .param("newHash", newHash)
-                .param("expiresAt", utc(expiresAt))
-                .param("currentHash", currentHash)
-                .param("now", utc(now))
-                .query((row, rowNumber) -> new ActiveSession(row.getObject("session_id", UUID.class), user(row)))
-                .optional();
-    }
-
-    Optional<SessionUser> touch(UUID id, UUID userId, Instant now, Instant expiresAt) {
-        return jdbc.sql("""
-                UPDATE auth_sessions s SET expires_at = greatest(s.expires_at, :expiresAt)
-                FROM users u
-                WHERE s.id = :id AND s.user_id = :userId AND u.id = s.user_id
-                  AND u.is_active AND u.deleted_at IS NULL AND s.revoked_at IS NULL AND s.expires_at > :now
-                RETURNING u.id, u.email, u.full_name, u.role
-                """)
-                .param("expiresAt", utc(expiresAt))
-                .param("id", id)
-                .param("userId", userId)
-                .param("now", utc(now))
+                .param("authVersion", authVersion)
                 .query((row, rowNumber) -> user(row))
                 .optional();
     }
 
-    void revoke(UUID sessionId, String refreshHash, Instant now) {
-        jdbc.sql("""
-                UPDATE auth_sessions SET revoked_at = :now
-                WHERE revoked_at IS NULL AND (id = :sessionId OR refresh_hash = :refreshHash)
+    long upgradePassword(UUID id, String hash) {
+        return jdbc.sql("""
+                UPDATE users SET password_hash = :hash WHERE id = :id RETURNING auth_version
                 """)
-                .param("now", utc(now))
-                .param("sessionId", sessionId)
-                .param("refreshHash", refreshHash)
-                .update();
+                .param("id", id)
+                .param("hash", hash)
+                .query(Long.class)
+                .single();
     }
 
     void recordLogin(UUID userId, Instant now) {
@@ -113,7 +78,7 @@ class AuthStore {
         OffsetDateTime lockedUntil = row.getObject("locked_until", OffsetDateTime.class);
         return new AuthAccount(user.id(), user.email(), user.fullName(), user.role(), row.getString("password_hash"),
                 row.getBoolean("is_active"), row.getInt("failed_attempts"),
-                lockedUntil == null ? null : lockedUntil.toInstant());
+                lockedUntil == null ? null : lockedUntil.toInstant(), row.getLong("auth_version"));
     }
 
     private static SessionUser user(ResultSet row) throws SQLException {
@@ -124,6 +89,4 @@ class AuthStore {
     private static OffsetDateTime utc(Instant instant) {
         return instant.atOffset(ZoneOffset.UTC);
     }
-
-    record ActiveSession(UUID id, SessionUser user) {}
 }

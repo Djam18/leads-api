@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { roleLabels, type AuthSession } from './authTypes';
+import { roleLabels, type SessionUser } from './authTypes';
 
 interface Props {
-  user: AuthSession['user'];
+  user: SessionUser;
   onLogout: () => Promise<void>;
 }
 

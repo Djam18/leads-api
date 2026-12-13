@@ -1,25 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import { auth, AuthError } from '../../api/auth';
-import type { AuthSession, Credentials } from './authTypes';
+import type { SessionUser, Credentials } from './authTypes';
 
 type SessionState =
   | { status: 'loading' }
   | { status: 'unavailable'; message: string }
   | { status: 'signedOut' }
-  | { status: 'signedIn'; session: AuthSession };
+  | { status: 'signedIn'; user: SessionUser };
 
-let initialSession: Promise<AuthSession> | undefined;
+let initialSession: Promise<SessionUser> | undefined;
 
 export function useSession() {
   const [state, setState] = useState<SessionState>({ status: 'loading' });
 
   const restore = useCallback((isActive: () => boolean = () => true) => {
     setState({ status: 'loading' });
-    const request = initialSession ??= auth.refresh().finally(() => {
+    const request = initialSession ??= auth.session().finally(() => {
       initialSession = undefined;
     });
-    request.then((session) => {
-      if (isActive()) setState({ status: 'signedIn', session });
+    request.then((user) => {
+      if (isActive()) setState({ status: 'signedIn', user });
     }, (error: unknown) => {
       if (!isActive()) return;
       if (error instanceof AuthError && error.status === 401) {
@@ -42,12 +42,12 @@ export function useSession() {
   }, [restore]);
 
   async function login(credentials: Credentials) {
-    const session = await auth.login(credentials);
-    setState({ status: 'signedIn', session });
+    const user = await auth.login(credentials);
+    setState({ status: 'signedIn', user });
   }
 
-  async function logout(accessToken: string) {
-    await auth.logout(accessToken);
+  async function logout() {
+    await auth.logout();
     setState({ status: 'signedOut' });
   }
 

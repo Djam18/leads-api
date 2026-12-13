@@ -82,9 +82,8 @@ The portfolio baseline is recorded in D-009. Review changes against the deployme
 
 ## ADR-A5 — Authentication for the ACC portal
 
-- **Current implementation**: the initial demo uses a 15-minute bearer JWT, a rotating refresh cookie and PostgreSQL-backed session validation.
-- **Target decision**: same-origin server-side sessions with an opaque cookie and Spring Security CSRF protection. See the [authentication decision and transition plan](06-authentication-decision.md).
-- **Contract**: the [published OpenAPI](../05-ux-api/openapi.yaml) follows the implementation. Change the frontend, API contract and session regression tests together at transition.
+- **Decision**: same-origin server-side sessions with an opaque cookie, Spring Session JDBC and Spring Security CSRF protection. See the [authentication decision and transition plan](06-authentication-decision.md).
+- **Contract**: the [published OpenAPI](../05-ux-api/openapi.yaml) follows the implementation. React uses the same-origin cookie and fetches the CSRF token before writes.
 
 ## ADR-A6 — PDF generation: OpenPDF server-side
 
