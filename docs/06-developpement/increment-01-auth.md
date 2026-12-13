@@ -25,12 +25,13 @@ for this increment, per the Definition of Done.
 1. Open the sign-in page and verify the generic error with incorrect credentials.
 2. Sign in as the initial admin and check the displayed role.
 3. Reload the page to restore the session, then sign out and verify the session is revoked.
+4. Once W-02 is implemented, invite a user, open the invitation in Mailpit and demonstrate an allowed action and a denied action.
 
 ## Delivered
 
 - 2026-12-13 — First login slice implemented and exercised locally on PostgreSQL 17. OpenAPI published. Client acceptance remains pending.
 
-- 2026-12-14 — The sign-in slice on `feature/connexion` uses the PostgreSQL-backed session, CSRF protection and the BCrypt-to-Argon2id migration. OpenAPI describes the cookie-based contract. Verified on PostgreSQL 17 with seven passing Maven tests and a separate V1-to-V2 migration check using existing account and session rows. The frontend build and design scan passed.
+- 2026-12-14 — The sign-in slice on `feature/auth-connexion-session` uses the PostgreSQL-backed session, CSRF protection and the BCrypt-to-Argon2id migration. OpenAPI describes the cookie-based contract. Verified on PostgreSQL 17 with seven passing Maven tests and a separate V1-to-V2 migration check using existing account and session rows. The frontend build and design scan passed.
 
 - 2026-12-14 — The sign-in test suite now covers bootstrap, the migration from a populated V1 schema, both session deadlines, account changes and the login form in Chromium. The local verification passed 24 Maven cases and 3 Chromium scenarios. The staging demo and acceptance remain pending.
 

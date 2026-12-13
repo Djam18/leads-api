@@ -9,6 +9,8 @@ audience: Developers
 
 # Développement local
 
+Les wireframes [W-01 Connexion](../05-ux-api/wireframes/W-01-connexion.html) et [W-02 Utilisateurs](../05-ux-api/wireframes/W-02-utilisateurs.html) s’ouvrent directement dans le navigateur.
+
 ## Utiliser PostgreSQL et Mailpit déjà disponibles
 
 Prérequis pour les deux applications. Java 21 et Node.js 22.12 ou supérieur dans la série 22.
