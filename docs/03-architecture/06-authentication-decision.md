@@ -1,10 +1,10 @@
 # Authentification du portail ACC
 
-**Décision de conception cible · 13 décembre 2026.** Le code et le contrat publiés utilisent encore le mécanisme décrit dans la première section. Le passage à la cible sera livré et testé dans un lot d’implémentation distinct, avant la première livraison publique de l’incrément.
+**Décision de conception cible · 13 décembre 2026.** Le prototype sur `feature/connexion` utilise le mécanisme décrit dans la première section. Sur `develop`, cette décision et le contrat de référence documentent la transition avant intégration du parcours. Le passage à la cible sera livré et testé dans un lot d’implémentation distinct, avant la première livraison publique de l’incrément.
 
-## Connexion disponible actuellement
+## Connexion disponible sur `feature/connexion`
 
-React garde un JWT d’accès de 15 minutes en mémoire. Le cookie `acc_refresh` transporte le jeton opaque de renouvellement et le serveur change sa valeur à chaque renouvellement réussi. Chaque requête protégée vérifie le JWT et consulte la session PostgreSQL. Les opérations qui manipulent le cookie exigent l’en-tête `X-ACC-Client` dans le périmètre actuellement publié. Voir le [contrat disponible](../05-ux-api/openapi.yaml).
+React garde un JWT d’accès de 15 minutes en mémoire. Le cookie `acc_refresh` transporte le jeton opaque de renouvellement et le serveur change sa valeur à chaque renouvellement réussi. Chaque requête protégée vérifie le JWT et consulte la session PostgreSQL. Les opérations qui manipulent le cookie exigent l’en-tête `X-ACC-Client` dans le périmètre du prototype. Voir le [contrat de référence](../05-ux-api/openapi.yaml).
 
 ## Mécanisme cible
 

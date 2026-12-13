@@ -6,7 +6,7 @@ Scénarios cibles pour les lots concernés. Renseigner le résultat et la versio
 |---|---|
 | Session serveur et CSRF (cible) | Une écriture authentifiée avec un jeton CSRF valide est traitée. Sans jeton valide elle est refusée. La durée absolue et l’inactivité entraînent la déconnexion. La réinitialisation, la désactivation et le changement de rôle révoquent les sessions concernées. |
 | Administration des comptes | Inviter, activer, changer un rôle et désactiver un compte. Vérifier que le dernier admin actif reste protégé et qu’un compte non admin ne peut exécuter les actions. |
-| Session révoquée (JWT publié) | Après déconnexion ou désactivation, un JWT de la session révoquée reçoit 401. Deux renouvellements concurrentiels du même jeton produisent un seul renouvellement valide. |
+| Session révoquée (prototype JWT) | Après déconnexion ou désactivation, un JWT de la session révoquée reçoit 401. Deux renouvellements concurrentiels du même jeton produisent un seul renouvellement valide. |
 | Doublon béninois | Les formes nationale et internationale ont la même clé. Le mode historique transforme un ancien numéro béninois à huit chiffres. Hors portefeuille, le résultat ne divulgue aucun identifiant ni champ. |
 | Écritures concurrentes sur coordonnées | Deux créations concurrentes avec la même clé et sans dérogation ne créent qu’un prospect. L’import réutilise cette règle. |
 | Numérotation de devis | Des créations concurrentes restent uniques. La première création de l’année civile à Cotonou démarre une nouvelle séquence. |

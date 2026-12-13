@@ -1,6 +1,6 @@
 # CI/CD
 
-La CI présente dans le dépôt vérifie l’API avec Maven Wrapper et construit le frontend avec npm. Le workflow versionné décrit les étapes effectivement automatisées. [Workflow CI](../../.github/workflows/ci.yml)
+Sur `develop`, la CI vérifie le backend avec Maven Wrapper et un service PostgreSQL 16. La CI de `feature/connexion` ajoute le build frontend. Le workflow versionné de chaque branche décrit ses étapes effectivement automatisées. [Workflow CI](../../.github/workflows/ci.yml)
 
 ## Cible par incrément
 

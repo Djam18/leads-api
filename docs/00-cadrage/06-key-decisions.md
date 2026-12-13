@@ -56,6 +56,7 @@ Format inspired by *Architecture Decision Records*.
 | D-007 | Taux datés par assureur et branche, saisis par l’admin. À l’acceptation, utiliser la prime nette et le taux en vigueur à la date locale d’acceptation. Arrondir une fois au franc, au plus proche, demi-unité vers le haut. Figer l’assiette, le taux et le montant. Si le taux manque, indiquer « à renseigner » et laisser l’acceptation aboutir. | Expliquer une estimation passée malgré les changements de taux. Les taux de démo sont fictifs. |
 | D-008 | Conserver le format `QTYYYY-NNNN` déjà défini par BR-01. L’admin seul exporte le CSV global et archive les prospects. Les assistants peuvent préparer un dossier sous affectation explicite, sans accès aux commissions. | Stabiliser la référence métier et réduire la diffusion de données. |
 | D-009 | Conserver le monolithe Spring Boot, React, PostgreSQL 17 et le déploiement mono-hôte. Le PDF final et les données d’envoi sont conservés ensemble dans PostgreSQL. | Les opérations critiques se valident dans une transaction et suivent le même dispositif de restauration. |
+| D-010 | Retenir une session serveur avec cookie opaque pour la cible même origine. Le prototype JWT reste la référence jusqu’au lot de transition. | Préserver la révocation immédiate avec un seul identifiant de session côté navigateur. [Décision et transition](../03-architecture/06-authentication-decision.md) |
 
 Les références externes et leur portée figurent dans [le dossier de preuves](11-product-evidence.md). Les décisions sont applicables au scénario fictif.
 

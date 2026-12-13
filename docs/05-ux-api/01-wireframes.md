@@ -34,7 +34,7 @@ will be built, so wireframes are drawn once and only once.
 
 ## Low-fidelity files
 
-W-01 documents the existing login interface. W-02 proposes the next account-administration screen. Both files open locally in a browser and require no build or account. W-03 to W-15 remain planned. Add the corresponding wireframes as each increment enters design, with states and review notes linked from the increment journal.
+W-01 documents the login interface implemented on `feature/connexion`. W-02 proposes the next account-administration screen. Both files open locally in a browser and require no build or account. W-03 to W-15 remain planned. Add the corresponding wireframes as each increment enters design, with states and review notes linked from the increment journal.
 
 ## Changelog
 

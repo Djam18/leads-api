@@ -10,8 +10,10 @@
 
 ## Point de départ dans le dépôt
 
+État sur `develop`. La conception et le contrat de référence sont présents. Les commits du prototype JWT et React restent sur `feature/connexion`. Les chemins d’implémentation proposés ci-dessous décrivent des lots futurs tant que le code correspondant n’a pas été intégré.
+
 - [Le module Maven](../../../api/pom.xml) contient les dépendances Spring et JaCoCo. JaCoCo produit un rapport, et le seuil de couverture reste à configurer.
-- [Le socle Testcontainers](../../../api/src/test/java/bj/acc/api/AbstractIntegrationTest.java) existe. [Le test de démarrage](../../../api/src/test/java/bj/acc/api/ApiApplicationTests.java) n’en hérite pas et [la CI](../../../.github/workflows/ci.yml) démarre aussi un service PostgreSQL.
+- Le socle Testcontainers du prototype se trouve dans `AbstractIntegrationTest.java` sur `feature/connexion`. [Le test de démarrage](../../../api/src/test/java/bj/acc/api/ApiApplicationTests.java) n’en hérite pas et [la CI](../../../.github/workflows/ci.yml) démarre aussi un service PostgreSQL.
 - Vérification locale du 13 décembre 2026. `./mvnw -o -B verify` atteint le test de démarrage, puis échoue à la création du contexte Spring avec `Failed to determine a suitable driver class`. Le fichier `src/test/resources/application.yml` porte le même nom que la configuration principale et ne définit pas de connexion. Le placer dans le profil `test` et raccorder le test de démarrage à la connexion Testcontainers dans le premier lot.
 - Au démarrage du plan, le dépôt contenait le squelette Spring Boot. Le premier lot ajoute une migration d’identité, le parcours de connexion React et son contrat OpenAPI.
 - Le point de départ était la branche `develop`. Le premier lot se fait sur `feature/connexion`, conformément au [guide Git](../../04-setup-technique/branching.md), qui prévoit des branches courtes. La branche distante `master` contient un backend multitenant distinct. L’intégration des deux historiques reste une décision de projet avant une PR de livraison.
@@ -58,7 +60,7 @@ Les [décisions portfolio D-005 à D-009](../../00-cadrage/06-key-decisions.md) 
 ## 1. Authentification et utilisateurs · US-01 à US-04
 
 - [ ] Créer `V1__identity.sql` pour utilisateurs, sessions et audit, avec amorçage du premier admin. Ajouter les jetons à usage unique dans la migration du lot invitations et réinitialisation.
-- [ ] Exposer `POST /auth/login`, `/auth/refresh`, `/auth/logout` et `GET /auth/session` dans le premier lot. Ajouter les opérations d’invitation et de réinitialisation, `/users` et l’action de déverrouillage. Implémenter le verrouillage au cinquième échec pour 15 minutes. Tester la consommation unique des jetons, le renouvellement concurrent et la révocation après déconnexion, désactivation ou changement de rôle. Protéger transactionnellement le dernier admin actif.
+- [ ] Intégrer le parcours de connexion en appliquant la [décision de session cible](../../03-architecture/06-authentication-decision.md). Les routes JWT listées dans le [contrat de référence](../../05-ux-api/openapi.yaml) décrivent le prototype et servent de point de comparaison. Ajouter les opérations d’invitation et de réinitialisation, `/users` et l’action de déverrouillage. Implémenter le verrouillage au cinquième échec pour 15 minutes. Tester la consommation unique des jetons, le renouvellement concurrent et la révocation après déconnexion, désactivation ou changement de rôle. Protéger transactionnellement le dernier admin actif.
 - [ ] Initialiser `front/` avec Vite et TypeScript. Livrer la connexion, la déconnexion et l’administration des comptes. Versionner le premier OpenAPI. Lancer le build frontend, son analyse statique et `devibe-scan front`.
 - **Validation** — Un admin invite un utilisateur, la personne active son compte, se connecte et accède à son écran. Un rôle sans permission reçoit 403 et un accès révoqué reçoit 401.
 

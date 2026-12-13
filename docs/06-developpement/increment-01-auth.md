@@ -22,13 +22,14 @@ for this increment, per the Definition of Done.
 
 ## Demo script (target: 5 to 10 minutes)
 
-1. _(to fill before the demo)_
-2. _(...)_
-3. _(...)_
+1. On the prototype branch, open the sign-in page and verify the generic error with incorrect credentials.
+2. Sign in as the initial admin and check the account and role.
+3. Reload to restore the session, then sign out and verify the session is revoked.
+4. After W-02 is implemented, invite a user, open the invitation in Mailpit and demonstrate an allowed action and a denied action.
 
 ## Delivered
 
-- _(date)_ — _(what was shown)_ — _(verdict: accepted / changes requested)_
+- 2026-12-13 — First JWT slice recorded on `feature/connexion` at commit `72a06b3`. The code is pending integration into `develop`. The wireframes and documentation are available for review. Staging and client acceptance remain pending.
 
 ## Client feedback
 

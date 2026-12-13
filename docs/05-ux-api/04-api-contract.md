@@ -26,13 +26,9 @@ folder. This file explains what is not obvious in the YAML.
 
 ## Implementation note
 
-Spring Boot serves the committed contract at `/openapi.yaml`, and the project's
-Swagger UI loads it. Only implemented endpoints appear in the YAML. Update the
-YAML, request and response expectations, and relevant regression tests with
-every API change. Increment the document version when the published contract
-changes.
+[The versioned OpenAPI](openapi.yaml) is the reference from `feature/connexion` at commit `c67e2b7`. The prototype serves it through Swagger UI. On `develop` the YAML is a design reference until the authentication implementation is integrated. Update it and the regression tests together when the implementation changes.
 
-The first login slice publishes `POST /auth/login`, `POST /auth/refresh`,
+The prototype implements `POST /auth/login`, `POST /auth/refresh`,
 `GET /auth/session` and `POST /auth/logout`. Login, refresh and logout require
 `X-ACC-Client: 1` and use the same origin in the web application.
 
@@ -53,7 +49,7 @@ The first login slice publishes `POST /auth/login`, `POST /auth/refresh`,
 
 ## Target contracts before implementation
 
-Authentication is expected to move to an opaque same-origin session cookie. The [migration decision](../03-architecture/06-authentication-decision.md) defines which Bearer and refresh operations are replaced. The OpenAPI published today still describes the JWT slice.
+Authentication is expected to move to an opaque same-origin session cookie. The [migration decision](../03-architecture/06-authentication-decision.md) defines which Bearer and refresh operations are replaced. The OpenAPI reference describes the JWT prototype.
 
 For user administration, define contracts for the searchable account list, invitation, role change, deactivation, unlock and password-reset request. Acceptance cases include a duplicate invitation, the last active admin, forbidden access and revocation after role change. The [W-02 wireframe](wireframes/W-02-utilisateurs.html) provides the UI reference.
 

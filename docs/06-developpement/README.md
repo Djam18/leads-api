@@ -18,7 +18,7 @@ delivered incrementally (decision D-001), with client feedback at each step.
 |---|---|---|---|
 | — | `definition-of-done.md` | Criteria to close an increment | Validated |
 | — | `changelog.md` | Release log | In progress |
-| 1 | [Authentification](increment-01-auth.md) | Increment 1 log | Login implemented locally, user administration planned |
+| 1 | [Authentification](increment-01-auth.md) | Increment 1 log | Login prototype on feature/connexion, integration and user administration planned |
 | 2 | `increment-02-prospects.md` | Increment 2 log | Template |
 | 3 | `increment-03-pipeline.md` | Increment 3 log | Template |
 | 4 | `increment-04-quotes.md` | Increment 4 log | Template |
