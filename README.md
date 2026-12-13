@@ -39,3 +39,9 @@ Each story has:
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-15 | Business Analyst | Created |
+
+## Démarrer le premier parcours
+
+Le [guide de développement local](docs/04-setup-technique/local.md) couvre le raccordement à un PostgreSQL et à Mailpit existants ainsi que le démarrage séparé de Spring Boot et Vite. Le même guide décrit la pile Docker Compose facultative pour les clones.
+
+Le [contrat OpenAPI](docs/05-ux-api/openapi.yaml) décrit les opérations livrées et évolue avec chaque lot.
