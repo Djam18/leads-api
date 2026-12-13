@@ -1,6 +1,6 @@
 ---
 title: API contract
-version: 0.2
+version: 0.3
 status: in review
 date: 2026-12-15
 author: Technical Architect
@@ -26,36 +26,37 @@ folder. This file explains what is not obvious in the YAML.
 
 ## Implementation note
 
-The reference implementation uses **Spring Boot with springdoc-openapi**,
-which generates the OpenAPI spec from controller annotations. This means
-`openapi.yaml` can either be:
+Spring Boot serves the committed contract at `/openapi.yaml`, and the project's
+Swagger UI loads it. Only implemented endpoints appear in the YAML. Update the
+YAML, request and response expectations, and relevant regression tests with
+every API change. Increment the document version when the published contract
+changes.
 
-- **generated** by the running app at `/v3/api-docs` (fastest path), then
-  committed to this folder, or
-- **written first** (contract-first) and used to generate controller interfaces
-  via `openapi-generator-maven-plugin`.
-
-**Decision at Increment 1**: start with code-first + commit the generated
-YAML. Revisit contract-first only if the frontend team is separate and needs
-to move before the backend.
-
-If the stack is reopened (OP-11), the OpenAPI contract remains the source of
-truth — only the generator changes.
+The first login slice publishes `POST /auth/login`, `POST /auth/refresh`,
+`GET /auth/session` and `POST /auth/logout`. Login, refresh and logout require
+`X-ACC-Client: 1` and use the same origin in the web application.
 
 ## Resource list (MVP)
 
 | Resource | Endpoints |
 |---|---|
-| auth | `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh` |
+| auth | `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `GET /auth/session`. Invitations, resets and unlock actions are planned. |
 | users | `GET/POST /users`, `GET/PATCH/DELETE /users/{id}` |
 | prospects | `GET/POST /prospects`, `GET/PATCH/DELETE /prospects/{id}` |
 | follow-ups | `GET/POST /prospects/{id}/follow-ups`, `PATCH /follow-ups/{id}` |
 | quotes | `GET/POST /quotes`, `GET/PATCH /quotes/{id}`, `POST /quotes/{id}/submit`, `POST /quotes/{id}/approve`, `POST /quotes/{id}/reject`, `POST /quotes/{id}/send` |
 | quote offers | `POST /quotes/{id}/offers`, `PATCH /offers/{id}`, `DELETE /offers/{id}` |
-| pdf | `GET /quotes/{id}/pdf` |
+| pdf | Planned `POST /quotes/{id}/prepare` to freeze a final PDF, `GET /quotes/{id}/pdf` for its exact bytes and `POST /quotes/{id}/cancel-preparation` for an unshared artifact. `POST /quotes/{id}/send` records external dispatch against the active preparation ID. |
 | dashboard | `GET /dashboard/volumes`, `GET /dashboard/conversion` |
 | import | `POST /imports/prospects` |
 | config | `GET/POST /insurers`, `GET/POST /commission-rates` |
+
+## Target contracts before implementation
+
+- Quote edits and workflow commands carry the expected revision. Return HTTP 409 with a stable conflict code when the revision changed. The UI loads the current revision and preserves the user’s unsaved input for review.
+- Confirming a dispatch twice for the same preparation returns the stored result. For replayable quote creation, the API binds the idempotency key to the actor, operation and request body. A key reused with a different body returns a conflict. Imports use the file digest and explicit normalisation mode as their replay key.
+- Planned routes also cover prospect history, dated notes, reassignment, targeted data exports and the accepted or rejected response on a sent quote. Confirm the request and response schema with each implementation lot.
+- PDFs, exports and protected data use `Cache-Control: no-store`. Error payloads reveal only information the caller may access.
 
 ## Changelog
 
@@ -63,3 +64,4 @@ truth — only the generator changes.
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Technical Architect | Created |
 | 0.2 | 2026-12-15 | Technical Architect | Spring Boot / springdoc-openapi note added |
+| 0.3 | 2026-12-13 | Developer | Published first login routes and versioned contract workflow |

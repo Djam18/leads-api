@@ -1,47 +1,10 @@
----
-title: CI/CD pipeline
-version: 1.0
-status: validated
-date: 2026-12-15
-author: Technical Architect
-audience: Developers
----
+# CI/CD
 
-# CI/CD pipeline
+La CI présente dans le dépôt vérifie l’API avec Maven Wrapper et construit le frontend avec npm. Le workflow versionné décrit les étapes effectivement automatisées. [Workflow CI](../../.github/workflows/ci.yml)
 
-**Why this document?** To describe what happens automatically on every push,
-so nobody has to remember it.
+## Cible par incrément
 
-## On every push (CI)
-
-1. Lint frontend and backend.
-2. Type-check (TypeScript, mypy).
-3. Run backend unit tests + coverage (must be ≥ 70% on `business/`, NFR-24).
-4. Run frontend unit tests.
-5. Build frontend (catches missing imports early).
-6. Build API Docker image.
-7. Run **BR-04 test** specifically: generate a PDF from a fixture quote and
-   assert no `commission` string appears.
-
-Failures block merging to `main`.
-
-## On merge to `main` (CD)
-
-1. Build versioned Docker image, tag with commit SHA.
-2. Push to image registry.
-3. Deploy to staging automatically.
-4. Run smoke tests on staging (login, create prospect, create quote, PDF export).
-5. **Manual gate** to deploy to production.
-6. Production deploy: rolling restart, DB migration first (forward-only).
-7. Post-deploy smoke test; if it fails, auto-rollback to previous image.
-
-## Scheduling
-
-- Nightly: full Playwright end-to-end suite against staging.
-- Nightly: database backup to off-site storage.
-
-## Changelog
-
-| Version | Date | Author | Change |
-|---|---|---|---|
-| 1.0 | 2026-12-15 | Technical Architect | Created |
+- API avec Java 21 et `./mvnw -B verify` depuis `api/`. Les tests d’intégration utilisent PostgreSQL 17, Testcontainers en CI et Flyway. La couverture JaCoCo vise 70 % de la logique métier livrée.
+- Frontend avec `npm ci` et `npm run build` depuis `front/`. Étendre avec les scénarios d’interface correspondant à l’incrément.
+- Le changement d’API met à jour le contrat publié et les tests fonctionnels dans le même changement. Dès le lot PDF, extraire le texte du PDF généré et vérifier les données publiques attendues ainsi que l’absence des valeurs de commission.
+- Publier des images immuables identifiées par le commit. Promouvoir la même version de staging vers la démo après les vérifications et consigner la version précédente. Exécuter les migrations Flyway selon la [procédure](../10-deploiement/01-deployment-procedure.md).

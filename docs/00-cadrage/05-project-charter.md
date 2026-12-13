@@ -1,8 +1,8 @@
 ---
 title: Project charter — ACC prospects & quotes platform
-version: 1.0
-status: validated
-date: 2026-12-09
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Project Manager
 audience: Client, Project team
 ---
@@ -12,6 +12,10 @@ audience: Client, Project team
 **Why this document?** To freeze in a single readable page the context,
 scope, assumptions, risks and success criteria. This is **the**
 reference document of the project.
+
+## Portfolio context
+
+ACC is a fictional brokerage. The recorded interviews, adoption targets and go-live dates model the work of a product team. The [evidence brief](11-product-evidence.md) connects the simulation to public product and Beninese references.
 
 ## 1. Context
 
@@ -65,7 +69,7 @@ This causes duplicates, missed follow-ups, and no visibility over the portfolio.
 
 ## 7. Success criteria (measurable)
 
-- 100% of the 900 prospects imported without blocking duplicates
+- 100% of the roughly 900 input rows accounted for as imported or rejected with a reason
 - Creating a comparison quote + PDF export in under 10 minutes
 - No commission data visible in the client document (tested)
 - At least 7 out of 9 users active weekly, one month after launch
@@ -92,3 +96,4 @@ This causes duplicates, missed follow-ups, and no visibility over the portfolio.
 |---|---|---|---|
 | 0.1 | 2026-12-09 | Project Manager | Created |
 | 1.0 | 2026-12-09 | Project Manager | Validated |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

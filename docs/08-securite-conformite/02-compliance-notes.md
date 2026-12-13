@@ -1,67 +1,21 @@
----
-title: Compliance notes — Benin
-version: 0.2
-status: in review
-date: 2026-12-15
-author: Business Analyst
-audience: Client, Project team
----
+# Contexte réglementaire et conditions de mise en service
 
-# Compliance notes — Benin
+**Dossier portfolio ACC · état au 13 décembre 2026.** La démo utilise des identités, coordonnées, assureurs, taux et documents synthétiques. Les choix de traitement et la validation d’un éventuel cabinet opérateur restent à formaliser avant tout usage réel.
 
-**Why this document?** To close OP-01 and OP-02, and to state clearly what we
-know, what we still need to verify, and what the client must do.
+## OP-01 — Exercice du courtage
 
-> **Confidence level: LOW on legal specifics.** The points below are working
-> hypotheses based on general principles. **None replaces advice from a Beninese
-> lawyer or from APDP (Autorité de Protection des Données Personnelles).**
-> The client must confirm before go-live.
+L’article 530 du Code CIMA prévoit l’agrément des courtiers par le ministre compétent. Le MEF béninois a publié une liste pour l’exercice 2023, ce qui documente son application locale pour cet exercice. Un cabinet qui utiliserait le produit doit faire vérifier son agrément actuel, les mentions à porter sur une proposition, ainsi que les règles de commissionnement applicables. Le système porte un devis de courtage et une estimation interne. La police, l’encaissement et la comptabilisation continuent dans les outils dédiés du cabinet. [Code CIMA, art. 530](https://cima-afrique.org/wp-content/code-cima/fr/Article530Autorisation-Liste.html) · [Liste MEF, exercice 2023](https://finances.bj/communiques/liste-des-courtiers-et-societes-de-courtage-dassurance-a-jour-au-titre-de-lexercice-2023/)
 
-## OP-01 — Brokerage regulatory framework
+## OP-02 — Traitement des données personnelles
 
-- **Hypothesis**: insurance brokerage in Benin is governed by the CIMA Code
-  (regional framework). Broker registration and obligations are set at
-  national level through the Ministry of Finance.
-- **To verify**: registration procedure, reporting obligations, liability regime.
-- **Action**: client to obtain written confirmation from their supervisory
-  authority before go-live. Owner: Client (MD).
-- **Impact on product**: none in MVP beyond the legal notices block in the PDF
-  (BR-04-adjacent, US-21). No regulatory reporting feature is in scope.
+Le Livre V du Code du numérique encadre les données personnelles. L’APDP cite l’article 405 pour les formalités préalables et rappelle la modification de la loi de 2018 par la loi n° 2020-35. L’article 391 et les dispositions associées traitent des transferts vers un État tiers. Faire confirmer le régime applicable avant le choix du VPS, de la sauvegarde, du SMTP et de toute supervision qui reçoit des données. Documenter les pays, prestataires, sous-traitants, flux et formalités retenues. [APDP — contexte et formalités](https://archive.apdp.bj/evenements/interview-avec-me-luciano-hounkpounou-president-apdp/) · [Code du numérique diffusé par l’APDP](https://apiprod.apdp.bj/storage/c46ab3f55e93d40c8545b70add0ea8c7/CODE-DU-NUMERIQUE-DU-BENIN_2018-version-APDP.pdf)
 
-## OP-02 — Personal data protection
+| Donnée ou opération | Politique produit proposée |
+|---|---|
+| Prospects et devis | Inventaire des champs et des finalités, droits par portefeuille, contact de référence du cabinet et durée par catégorie à faire valider avant usage réel. |
+| Santé | Collecter seulement les effectifs nécessaires à l’étude du besoin. Exclure les données médicales et les pièces justificatives de ce parcours. |
+| Document client | Limiter l’identité à ce qui identifie le dossier. Exclure coordonnées superflues, effectifs santé, notes internes, journal et commission. Les mentions et champs définitifs du PDF relèvent de la validation du cabinet. |
+| Accès, rectification et suppression | Vérifier l’identité du demandeur par procédure interne. L’admin peut produire un export ciblé distinct du CSV global. L’archivage applicatif masque le dossier. Les conditions d’effacement, de conservation des pièces et de traitement d’une restauration restent à faire valider. |
+| Audit et sauvegardes | Cibles techniques de 12 mois pour l’audit et 30 jours pour les copies opérationnelles. Faire valider ces durées et l’accès aux copies. Tester comment réappliquer une demande d’effacement après restauration. |
 
-- **Hypothesis**: Benin has an APDP and a data protection law (Law 2017-20).
-  Any processing of personal data must be declared or authorised, and data
-  subjects must be informed.
-- **To verify**: declaration form, retention periods, cross-border transfer rules.
-- **Action**: client to make the formal declaration before go-live; the tool
-  must produce the data needed for the declaration (list of fields, purposes,
-  retention). Owner: Client (MD) + us as technical contributor.
-- **Impact on product**:
-  - Data minimisation applied (BR-07: no medical data).
-  - Data export (NFR-20) supports subject access requests.
-  - Retention is left to the client's policy; the tool does not auto-delete
-    in MVP. **To be reviewed before go-live.**
-
-## Data subjects rights
-
-The tool must allow the client to respond to a subject access or deletion
-request within the legal deadline. In MVP:
-
-- Export a prospect to CSV: yes (NFR-20).
-- Delete a prospect (soft delete): yes (admin only).
-- Permanent deletion: not implemented in MVP. **This is a known gap and must
-  be added before go-live if APDP requires it.**
-
-## What we explicitly do not claim
-
-- We do not claim the tool is "compliant" with any law.
-- We do not claim the compliance analysis is exhaustive.
-- We do not replace the client's legal counsel.
-
-## Changelog
-
-| Version | Date | Author | Change |
-|---|---|---|---|
-| 0.1 | 2026-12-15 | Business Analyst | Initial draft |
-| 0.2 | 2026-12-15 | Business Analyst | Added subject-rights gap |
+Faire consigner par le cabinet la décision prise pour chaque point, le responsable et la preuve avant ouverture à des dossiers réels.

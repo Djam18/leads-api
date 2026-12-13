@@ -1,8 +1,8 @@
 ---
 title: Data dictionary
-version: 1.0
-status: validated
-date: 2026-12-15
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers
 ---
@@ -96,16 +96,19 @@ of these requires a new ADR.
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
 | id | uuid | PK | |
-| number | text | unique, not null, matches `^DEV-\d{4}-\d{4}$` | BR-01 |
+| number | text | unique, not null, matches `^QT\d{4}-\d{4}$` | BR-01 |
 | prospect_id | uuid | FK prospects.id, not null | |
 | owner_id | uuid | FK users.id, not null | |
 | status | enum | see `03-state-machines.md` | BR-02 |
+| revision | int | ≥ 1 | Content revision |
+| line | enum | same values as prospect line_of_interest | Single branch per quote |
 | validity_until | date | not null, default +30 days | BR-05 |
 | recommendation_offer_id | uuid | FK quote_offers.id, nullable | US-16 |
 | recommendation_reason | text | nullable | US-16 |
 | approved_by | uuid | FK users.id, nullable | BR-03 |
 | approved_at | timestamptz | nullable | BR-03 |
-| approval_comment | text | nullable | US-18 |
+| approval_comment | text | nullable | US-18, reason on decision |
+| approved_revision | int | nullable | Approval applies to this content version |
 | commission_amount | bigint | nullable, XOF integer | BR-04, BR-12 |
 | commission_rate | numeric(5,2) | nullable | BR-12 |
 | created_at | timestamptz | not null | |
@@ -125,7 +128,9 @@ only to `admin` and `sales_manager` roles (BR-04).
 | deductible | bigint | not null, XOF integer | BR-08 |
 | premium_net | bigint | not null, XOF integer | BR-08 |
 | premium_taxes | bigint | not null, XOF integer | BR-08 |
-| premium_gross | bigint | not null, XOF integer | BR-08 |
+| premium_gross | bigint | not null, XOF integer | Annual gross premium, BR-03 and BR-08 |
+| insurer_reference | text | not null | Source offer reference |
+| valid_until | date | not null | Bounds effective quote validity |
 | special_conditions | text | nullable | C2 |
 | created_at | timestamptz | not null | |
 
@@ -155,9 +160,23 @@ only to `admin` and `sales_manager` roles (BR-04).
 | created_at | timestamptz | not null | |
 | updated_at | timestamptz | not null | |
 
+## Additional target records and constraints
+
+| Record | Purpose and integrity |
+|---|---|
+| Session and account action token | One current refresh-token digest per session. Track issue, idle expiry and revocation. Invitation and reset digests are unique, expiring and consumed atomically. Keep only minimal protected delivery material while an SMTP task is pending. |
+| Prospect note and assignment | Dated notes record author and prospect. Assistant assignments are explicit and scoped. Keep ownership history through audit. Index active prospect contact keys for shared duplicate checks. |
+| Quote sequence and revision | A counter row is unique per local year. Track quote revision, business owner, branch, expected expiry and optional predecessor. Every offer belongs to one quote. Scope the recommendation and accepted offer to the same quote, and freeze the sent offers. |
+| Approval and dispatch | Keep submitter, approver, decision, comment, revision and timestamp. Store one active preparation with public snapshot, PDF bytes and checksum. Store one confirmed dispatch per quote with preparation ID, channel, timestamp and owner at dispatch. Acceptance stores the chosen offer and time. |
+| Commission | Version the configured rate by effective period for each insurer and line. Forbid overlapping periods. Keep applied net premium, rate and amount alongside acceptance. |
+| Imports | Unique key on file fingerprint plus normalisation mode. Maintain counts, row number and reason for rejected rows. The import transaction writes accepted prospects and report together. |
+
+Persist UTC timestamps and derive the business date in `Africa/Porto-Novo`. Use integers for XOF amounts, dates for validity and deadlines, and a decimal percentage for rates.
+
 ## Changelog
 
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Technical Architect | Created |
 | 1.0 | 2026-12-15 | Technical Architect | Validated |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

@@ -1,8 +1,8 @@
 ---
 title: Security checklist
-version: 1.1
-status: validated
-date: 2026-12-15
+version: 1.2
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers, Client
 ---
@@ -20,7 +20,7 @@ before go-live.
 | A02 | Cryptographic failures | Addressed | BCrypt, HTTPS only (NFR-11, NFR-12) |
 | A03 | Injection | Addressed | Spring Data JPA parameterised queries; no raw SQL except in Flyway migrations |
 | A04 | Insecure design | Addressed | Threat model in `03-security-model.md` |
-| A05 | Security misconfiguration | Addressed | Spring Boot actuator endpoints disabled by default; no default creds |
+| A05 | Security misconfiguration | Addressed | The repository enables a minimal health response. Restrict management access in the target deployment and supply credentials during local bootstrap |
 | A06 | Vulnerable components | Addressed | OWASP dependency-check Maven plugin + `npm audit` in CI |
 | A07 | Auth failures | Addressed | Lock after 5 attempts (US-01) |
 | A08 | Data integrity | Addressed | Audit log (BR-11) |
@@ -47,3 +47,4 @@ before go-live.
 |---|---|---|---|
 | 1.0 | 2026-12-15 | Technical Architect | Created |
 | 1.1 | 2026-12-15 | Technical Architect | Spring Boot / Maven / OWASP dependency-check |
+| 1.2 | 2026-12-13 | Project team | Align portfolio design and evidence |

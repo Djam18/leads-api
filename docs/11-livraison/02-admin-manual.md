@@ -1,15 +1,15 @@
 ---
-title: Administrator manual
+title: admin manual
 version: 0.1
 status: draft
 date: 2026-12-15
 author: Technical Architect
-audience: ACC administrator
+audience: ACC admin
 ---
 
-# Administrator manual
+# admin manual
 
-**Why this document?** Because the administrator will be alone with the tool
+**Why this document?** Because the admin will be alone with the tool
 after go-live.
 
 <!-- FILL AT STEP 11 -->

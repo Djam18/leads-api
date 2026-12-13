@@ -1,8 +1,8 @@
 ---
 title: Data classification
-version: 1.0
-status: validated
-date: 2026-12-15
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers
 ---
@@ -17,7 +17,7 @@ can appear in logs, exports, or PDFs.
 |---|---|---|
 | **Public** | Insurer names, insurance line labels | Free to display |
 | **Internal** | Quote numbers, prospect status, owner | Visible to authenticated users |
-| **Sensitive** | Prospect PII (name, phone, email, address), commission, audit log | Role-restricted, never in external PDFs, never in logs |
+| **Sensitive** | Prospect PII (name, phone, email, address), commission, audit log | Role-restricted and excluded from operational logs. A client PDF can include only the minimum identity fields explicitly listed in its public projection. |
 
 ## Field-level classification (extract)
 
@@ -29,8 +29,8 @@ can appear in logs, exports, or PDFs.
 | \`prospects.company\` | Internal | Role-restricted |
 | \`prospects.line_of_interest\` | Internal | Free to display |
 | \`health_details.number_of_beneficiaries\` | Sensitive | Role-restricted, never in external documents |
-| \`quotes.commission_amount\` | Sensitive | \`admin\` and \`sales_manager\` only (BR-04) |
-| \`quotes.commission_rate\` | Sensitive | Same as above |
+| \`commission_amount\` | Sensitive | \`admin\` and \`sales_manager\` only (BR-04) |
+| \`commission_rate\` | Sensitive | Same as above |
 | \`audit_log.*\` | Sensitive | \`admin\` and \`sales_manager\` only (NFR-15) |
 | \`insurers.name\` | Public | Free to display |
 
@@ -39,3 +39,4 @@ can appear in logs, exports, or PDFs.
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-15 | Technical Architect | Created |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

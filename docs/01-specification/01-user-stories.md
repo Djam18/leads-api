@@ -1,8 +1,8 @@
 ---
 title: User stories
-version: 1.0
-status: validated
-date: 2026-12-15
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Business Analyst
 audience: Whole project team, Client, Developers
 ---
@@ -19,10 +19,10 @@ view, with acceptance criteria that make "done" unambiguous.
 | E1 — Authentication | #1 | US-01 to US-04 |
 | E2 — Prospect management | #2 | US-05 to US-09 |
 | E3 — Sales pipeline | #3 | US-10 to US-12 |
-| E4 — Quote workflow | #4 | US-13 to US-19 |
-| E5 — PDF export | #5 | US-20 to US-21 |
-| E6 — Dashboard | #6 | US-22 to US-23 |
-| E7 — Initial import | #7 | US-24 |
+| E4 — Quote workflow | #4 | US-13 to US-20 |
+| E5 — PDF export | #5 | US-21 to US-22 |
+| E6 — Dashboard | #6 | US-23 to US-24 |
+| E7 — Initial import | #7 | US-25 |
 
 ---
 
@@ -38,7 +38,7 @@ view, with acceptance criteria that make "done" unambiguous.
   - Given valid credentials, when I submit the form, then I land on my dashboard.
   - Given invalid credentials, when I submit, then I see a generic error (no hint whether the email exists).
   - Given 5 failed attempts, then the account is locked for 15 minutes.
-  - Given I am locked out, an administrator can unlock me.
+  - Given I am locked out, an admin can unlock me.
 
 ### US-02 — Sign out
 **As a** signed-in user, **I want** to sign out, **so that** my session ends on shared office machines.
@@ -47,17 +47,17 @@ view, with acceptance criteria that make "done" unambiguous.
 - **Acceptance criteria:** Given a session, when I click "Sign out", then the session is invalidated server-side and I return to the login screen.
 
 ### US-03 — Manage users
-**As an** administrator, **I want** to create, edit, deactivate and reset passwords of users,
+**As an** admin, **I want** to create, edit, deactivate and reset passwords of users,
 **so that** access stays under control.
 - **Rules:** BR-06
 - **Priority:** Must
 - **Acceptance criteria:**
   - Given a new user, when I create it with email, full name, and role, then the user receives an invitation email.
   - Given a deactivated user, when they try to log in, then access is denied.
-  - Given the last administrator, when I try to deactivate it, then the system blocks it.
+  - Given the last admin, when I try to deactivate it, then the system blocks it.
 
 ### US-04 — Role-based access
-**As an** administrator, **I want** the four roles (administrator, sales_manager, account_manager, assistant) enforced everywhere,
+**As an** admin, **I want** the four roles (admin, sales_manager, account_manager, assistant) enforced everywhere,
 **so that** the confidentiality rules hold.
 - **Rules:** BR-06, BR-10
 - **Priority:** Must
@@ -74,7 +74,7 @@ view, with acceptance criteria that make "done" unambiguous.
 - **Priority:** Must
 - **Acceptance criteria:**
   - Given the required fields (name, phone, line of interest), when I save, then the prospect exists with status `new`.
-  - Given a duplicate phone or email, then the system shows the matching existing record and asks me to confirm or override.
+  - Given a duplicate phone or email, then the system shows the matching record only when I can already access it. Otherwise it shows a generic alert. I can cancel or confirm with an audited reason.
   - Given I override, then a flag `duplicate_override=true` is stored.
 
 ### US-06 — Edit a prospect
@@ -129,7 +129,7 @@ view, with acceptance criteria that make "done" unambiguous.
 - **Rules:** BR-01, BR-05
 - **Priority:** Must
 - **Acceptance criteria:**
-  - The quote number is generated as `DEV-YYYY-NNNN`, resetting on January 1st.
+  - The quote number is generated as `QTYYYY-NNNN`, resetting on January 1st.
   - Validity defaults to 30 days and is editable per quote.
   - A quote is created in status `draft`.
 
@@ -156,8 +156,8 @@ view, with acceptance criteria that make "done" unambiguous.
 - **Rules:** BR-03, BR-10
 - **Priority:** Must
 - **Acceptance criteria:**
-  - Quotes ≤ 1,000,000 XOF skip approval.
-  - Quotes > 1,000,000 XOF stay in `pending_approval` until a sales_manager approves or rejects.
+  - Quotes whose maximum gross annual offer premium is ≤ 1,000,000 XOF skip approval.
+  - Above the threshold, a sales manager distinct from the submitter approves the current revision. Approval permits preparation. Dispatch is recorded separately after external transmission.
   - An assistant cannot move a quote to `sent`.
 
 ### US-18 — Approve or reject
@@ -174,11 +174,11 @@ view, with acceptance criteria that make "done" unambiguous.
 - **Acceptance criteria:** Statuses: `draft`, `pending_approval`, `sent`, `accepted`, `rejected`, `expired`. Any other transition is refused.
 
 ### US-20 — Record commission (internal)
-**As a** sales manager, **I want** to record the commission amount and rate on a quote,
+**As a** sales manager, **I want** to view the estimated commission on the offer accepted by the prospect,
 **so that** I can measure revenue.
 - **Rules:** BR-04, BR-12
 - **Priority:** Must
-- **Acceptance criteria:** Commission fields are visible only to sales_manager and administrator. They never appear in any PDF.
+- **Acceptance criteria:** Commission fields are visible only to sales_manager and admin. They never appear in any PDF.
 
 ---
 
@@ -190,7 +190,7 @@ view, with acceptance criteria that make "done" unambiguous.
 - **Rules:** BR-04
 - **Priority:** Must
 - **Acceptance criteria:**
-  - Header contains logo, firm contact details, legal notices.
+  - Header contains fixture branding and a demo mark in portfolio mode. The final PDF is tied to a prepared revision, with client fields limited to the approved projection.
   - The comparison table lists all offers, with the recommendation highlighted.
   - **No commission field appears** (dedicated automated test).
 
@@ -210,7 +210,7 @@ view, with acceptance criteria that make "done" unambiguous.
 
 ### US-24 — Conversion dashboard
 **As a** sales manager, **I want** the conversion rate (accepted / sent) per month and per account manager,
-**so that** I finally measure what was never measured.
+**so that** I can track outcomes by first-dispatch month and by the case owner recorded at dispatch.
 - **Priority:** Must
 
 ---
@@ -218,7 +218,7 @@ view, with acceptance criteria that make "done" unambiguous.
 ## E7 — Initial import
 
 ### US-25 — Import Excel prospects
-**As an** administrator, **I want** to import the ~900 existing prospects from an Excel file,
+**As an** admin, **I want** to import the ~900 existing prospects from an Excel file,
 **so that** the team starts with a populated repository.
 - **Rules:** BR-09
 - **Priority:** Must
@@ -248,3 +248,4 @@ view, with acceptance criteria that make "done" unambiguous.
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Business Analyst | Draft |
 | 1.0 | 2026-12-15 | Business Analyst + Client | Validated |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

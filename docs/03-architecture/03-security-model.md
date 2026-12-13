@@ -1,8 +1,8 @@
 ---
 title: Security model
-version: 1.1
-status: validated
-date: 2026-12-15
+version: 1.2
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers, Client
 ---
@@ -18,12 +18,12 @@ protection, and audit are enforced, before any code is written.
   Argon2 is an acceptable alternative if performance allows (NFR-11).
 - Account lock after 5 failed attempts for 15 min (US-01).
 - Access JWT, 15 min expiry, HS256 signature with a rotating key.
-- Refresh token in HttpOnly, Secure, SameSite=Strict cookie, 8h expiry (NFR-14).
+- Refresh tokens rotate on use. The HttpOnly, Secure, SameSite=Strict cookie carries the token. PostgreSQL holds its digest and session. Eight hours of inactivity ends the session. Logout, deactivation and role change revoke the session server-side. Invalid, unknown, locked and disabled accounts share the same public authentication error.
 - Password reset via email only, single-use token, 1h expiry.
 
 ## Authorisation
 
-- Role claims inside the JWT, extracted by a Spring Security filter.
+- The JWT identifies the active session. Protected requests verify revocation, user status and current role before applying ownership and permissions.
 - Server-side checks on every endpoint per `04-access-matrix.md` (NFR-13).
 - Method-level `@PreAuthorize` on service methods for cross-cutting rules
   (e.g. `@PreAuthorize("hasRole('SALES_MANAGER')")` on approval methods).
@@ -45,10 +45,8 @@ protection, and audit are enforced, before any code is written.
 
 - Every status change on `quote`, every login, every role change, every
   prospect deletion writes an `audit_log` row (BR-11, NFR-15).
-- Implemented as a Spring `@EventListener` on domain events, writing to a
-  dedicated `AuditService`.
-- Audit log is append-only; deletion forbidden at the DB level (PostgreSQL
-  trigger + no DELETE grant to application role).
+- Write audited mutations and their events in the same PostgreSQL transaction. Restrict audit fields to the changes needed for accountability.
+- The application role can append audit records. Retention operations use a separate controlled role and follow the approved retention policy.
 
 ## Compliance
 
@@ -66,3 +64,4 @@ See `08-securite-conformite/04-incident-response.md`.
 | 0.1 | 2026-12-15 | Technical Architect | Created |
 | 1.0 | 2026-12-15 | Technical Architect | Validated |
 | 1.1 | 2026-12-15 | Technical Architect | Spring Security specifics added |
+| 1.2 | 2026-12-13 | Project team | Align portfolio design and evidence |

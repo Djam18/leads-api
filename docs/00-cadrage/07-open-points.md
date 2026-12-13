@@ -19,11 +19,16 @@ of a credible project: grey areas are owned explicitly.
 |---|---|---|---|---|---|
 | OP-01 | Brokerage regulatory framework in Benin (licensing, obligations) | To verify from an official source | Medium (compliance) | Step 8 | Open |
 | OP-02 | Personal-data declaration obligations | To verify | High (compliance) | Step 8 | Open |
-| OP-03 | Actual prospect and quote volumes | To confirm with client | Medium (performance) | Step 1 | Open |
+| OP-03 | Actual prospect and quote volumes | To confirm with client | Medium (performance) | Step 1 | Hypothèse portfolio, mesure réelle à confirmer |
 | OP-04 | Exact content of the Excel file to import | To obtain from client | Medium (import) | Step 6 | Open |
-| OP-05 | Exact threshold of the approval workflow (> 1,000,000 XOF) | To confirm | Low | Step 1 | Open |
+| OP-05 | Exact threshold of the approval workflow (> 1,000,000 XOF) | To confirm | Low | Step 1 | Décidé pour la démo, voir D-005 |
 | OP-06 | Firm's brand guidelines and logo | To obtain from client | Low | Step 5 | Open |
-| OP-07 | Default quote validity (30 days) | To confirm | Low | Step 1 | Open |
+| OP-07 | Default quote validity (30 days) | To confirm | Low | Step 1 | Décidé pour la démo, BR-05 |
+
+| OP-08 | Révision et approbation | Politique du cabinet | Élevé | Devis | Décidé pour la démo, D-005 |
+| OP-09 | Normalisation téléphone et courriel | Plan ARCEP et politique d’import | Élevé | Prospects | Décidé pour la démo, D-006 |
+| OP-10 | Commission et barèmes | Règle de simulation | Moyen | Devis | Décidé pour la démo, D-007. Vérification des barèmes en réel |
+| OP-11 | Architecture de référence | Choix de conception | Élevé | Socle | Décidé pour la démo, D-009 |
 
 ## Rules
 

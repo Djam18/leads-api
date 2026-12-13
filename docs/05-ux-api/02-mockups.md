@@ -23,6 +23,16 @@ audience: Project team, Client
 
 To be filled in parallel with `01-wireframes.md`.
 
+## Parcours à maquetter pour la démo
+
+| Écran | États à rendre visibles |
+|---|---|
+| Prospect | Doublon visible, avertissement générique hors portefeuille, motif de dérogation |
+| Comparatif | Offres distinctes, justification de la recommandation, dates de validité et raison de l’approbation |
+| Validation | Version à approuver, approbation de la version courante, motif du retour au brouillon, conflit après édition |
+| Document client | Aperçu marqué, PDF final préparé, choix du canal après transmission, confirmation distincte |
+| Import | Vérification des colonnes, lignes importées ou rejetées, rapport équivalent après rejeu |
+
 ## Changelog
 
 | Version | Date | Author | Change |

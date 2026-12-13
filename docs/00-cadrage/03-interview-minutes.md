@@ -30,7 +30,7 @@ single source of truth if a business rule is disputed later.
 | Ref. | Answer |
 |---|---|
 | A1 | 9 users: MD, Sales Director, 5 account managers, production officer, executive assistant. Target: 15 within two years. |
-| A2 | **Administrator** (MD): everything. **Sales manager**: sees the whole portfolio, approves significant quotes, accesses dashboards. **Account manager**: only sees own prospects and quotes. **Assistant**: can enter and view, cannot send a quote. |
+| A2 | **admin** (MD): everything. **Sales manager**: sees the whole portfolio, approves significant quotes, accesses dashboards. **Account manager**: only sees own prospects and quotes. **Assistant**: can enter and view, cannot send a quote. |
 | A3 | Comfortable with Excel, WhatsApp, email. No experience with business software. Request: "something simple, not an overengineered beast". |
 | A4 | Yes, for any quote whose annual premium exceeds 1,000,000 XOF: Sales Manager approval. Below that, the account manager sends directly. |
 | A5 | Mostly desktop in the office. On mobile: read a profile or a quote during a meeting, no heavy entry. |

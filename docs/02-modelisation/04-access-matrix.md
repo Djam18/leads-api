@@ -1,8 +1,8 @@
 ---
 title: Access matrix (role × action)
-version: 1.0
-status: validated
-date: 2026-12-15
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers, Testers
 ---
@@ -20,22 +20,24 @@ Legend: ✓ allowed · ✗ forbidden · ⚿ allowed only on own records
 | View own prospects | ✓ | ✓ | ⚿ | ⚿ |
 | Create prospect | ✓ | ✓ | ✓ | ✓ |
 | Edit prospect | ✓ | ✓ | ⚿ | ⚿ |
-| Delete prospect (soft) | ✓ | ✓ | ✗ | ✗ |
+| Archive prospect | ✓ | ✗ | ✗ | ✗ |
 | View all quotes | ✓ | ✓ | ✗ | ✗ |
 | View own quotes | ✓ | ✓ | ⚿ | ⚿ |
 | Create quote | ✓ | ✓ | ✓ | ✓ |
 | Edit quote (draft) | ✓ | ✓ | ⚿ | ⚿ |
 | Submit for approval | ✓ | ✓ | ⚿ | ✗ |
-| Approve / reject quote | ✓ | ✓ | ✗ | ✗ |
-| Send quote (status → sent) | ✓ | ✓ | ⚿ if ≤ 1M | ✗ (BR-10) |
-| Export client PDF | ✓ | ✓ | ⚿ | ✗ |
+| Approve / return revision | ✗ | ✓ if distinct from submitter | ✗ | ✗ |
+| Prepare final PDF / confirm external dispatch | ✗ | ✓ | ⚿ after applicable approval | ✗ (BR-10) |
+| Download already prepared client PDF | ✓ | ✓ | ⚿ | ✗ |
 | View commission | ✓ | ✓ | ✗ (BR-04) | ✗ |
-| Edit commission | ✓ | ✓ | ✗ | ✗ |
+| Reassign prospect | ✓ | ✓ | ✗ | ✗ |
 | Manage users | ✓ | ✗ | ✗ | ✗ |
 | Manage commission rates | ✓ | ✗ | ✗ | ✗ |
 | Manage insurers | ✓ | ✓ | ✗ | ✗ |
 | View audit log | ✓ | ✓ | ✗ | ✗ |
-| Export prospects CSV | ✓ | ✓ | ✗ | ✗ |
+| Export prospects CSV | ✓ | ✗ | ✗ | ✗ |
+
+For assistants, the ownership mark means explicit assignment to a prospect or quote for preparation. Each new prospect or quote has an active account manager as its business owner. The assistant’s assignment must be checked server-side with the case identifier. A manager can work across the portfolio. Audit access, bulk export and quote approval are explicit capabilities.
 
 ## How this is enforced
 
@@ -49,3 +51,4 @@ Legend: ✓ allowed · ✗ forbidden · ⚿ allowed only on own records
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Technical Architect | Created |
 | 1.0 | 2026-12-15 | Technical Architect | Validated |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

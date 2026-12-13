@@ -35,7 +35,7 @@ Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
 Scope: `auth`, `prospect`, `quote`, `pdf`, `dashboard`, `import`.
 
 Examples:
-- `feat(quote): generate DEV-YYYY-NNNN number under lock`
+- `feat(quote): generate QTYYYY-NNNN number under lock`
 - `fix(pdf): exclude commission fields (BR-04)`
 
 ## Pull request rules

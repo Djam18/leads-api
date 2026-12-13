@@ -40,7 +40,7 @@ and to avoid the "overengineered beast" the client explicitly rejected (A3).
 
 ## P3 — Estelle, 52, Managing director
 
-- **Role in system:** `administrator`
+- **Role in system:** `admin`
 - **Tenure:** founded the firm in 2012
 - **Tech comfort:** uses email and Excel daily, no deep tech.
 - **What she needs:** trust the data, control user access, have her name on nothing embarrassing.
