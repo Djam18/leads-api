@@ -1,12 +1,17 @@
 package bj.acc.api;
 
 import jakarta.servlet.http.Cookie;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Base64;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -15,7 +20,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,6 +45,7 @@ class AuthFlowTests extends AbstractIntegrationTest {
     @Autowired JdbcClient jdbc;
     @Autowired PasswordEncoder encoder;
     @Autowired ObjectMapper json;
+    @Autowired PlatformTransactionManager transactions;
     @MockitoSpyBean Clock clock;
 
     private UUID id;
@@ -102,6 +111,60 @@ class AuthFlowTests extends AbstractIntegrationTest {
     }
 
     @Test
+    void disablingAnAccountRevokesItsSessionAndPreventsSignIn() throws Exception {
+        Cookie authenticated = signIn();
+        jdbc.sql("UPDATE users SET is_active = false WHERE id = :id").param("id", id).update();
+
+        mvc.perform(get(BASE + "/session").cookie(authenticated)).andExpect(status().isUnauthorized());
+        login(email, PASSWORD).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_INVALID"))
+                .andExpect(jsonPath("$.message").value("Identifiants incorrects."));
+    }
+
+    @Test
+    void changingThePasswordRevokesAllSessionsAndOnlyTheNewPasswordWorks() throws Exception {
+        Cookie first = signIn();
+        Cookie second = signIn();
+        String replacement = "Nouveau mot de passe ACC";
+        jdbc.sql("UPDATE users SET password_hash = :hash WHERE id = :id")
+                .param("hash", encoder.encode(replacement)).param("id", id).update();
+
+        mvc.perform(get(BASE + "/session").cookie(first)).andExpect(status().isUnauthorized());
+        mvc.perform(get(BASE + "/session").cookie(second)).andExpect(status().isUnauthorized());
+        login(email, PASSWORD).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_INVALID"));
+        login(email, replacement).andExpect(status().isOk());
+    }
+
+    @Test
+    void archivedAccountCannotUseItsSessionOrSignIn() throws Exception {
+        Cookie authenticated = signIn();
+        jdbc.sql("UPDATE users SET deleted_at = now() WHERE id = :id").param("id", id).update();
+
+        mvc.perform(get(BASE + "/session").cookie(authenticated)).andExpect(status().isUnauthorized());
+        login(email, PASSWORD).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_INVALID"));
+    }
+
+    @Test
+    void sessionExpiresAfterEightHoursOfInactivity() throws Exception {
+        Cookie authenticated = signIn();
+        String sessionId = new String(Base64.getDecoder().decode(authenticated.getValue()), StandardCharsets.UTF_8);
+        assertThat(jdbc.sql("SELECT max_inactive_interval FROM spring_session WHERE session_id = :id")
+                .param("id", sessionId).query(Long.class).single()).isEqualTo(Duration.ofHours(8).toSeconds());
+
+        setLastActivity(sessionId, Duration.ofHours(8).minusMinutes(1));
+        mvc.perform(get(BASE + "/session").cookie(authenticated)).andExpect(status().isOk());
+        assertThat(jdbc.sql("SELECT last_access_time FROM spring_session WHERE session_id = :id")
+                .param("id", sessionId).query(Long.class).single())
+                .isGreaterThan(Instant.now().minusSeconds(60).toEpochMilli());
+
+        setLastActivity(sessionId, Duration.ofHours(8));
+        mvc.perform(get(BASE + "/session").cookie(authenticated))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
+    }
+
+    @Test
     void sessionHasAnAbsoluteDeadline() throws Exception {
         Instant now = Instant.now();
         doReturn(now).when(clock).instant();
@@ -120,8 +183,24 @@ class AuthFlowTests extends AbstractIntegrationTest {
         mvc.perform(get("/openapi.yaml")).andExpect(status().isOk());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{}",
+            "{\"email\":\"invalid\",\"password\":\"valid-size\"}",
+            "{\"email\":\"test@acc.test\",\"password\":\"\"}",
+            "{\"email\":"
+    })
+    void invalidLoginPayloadReturnsBadRequest(String payload) throws Exception {
+        var anonymous = csrf(null);
+        mvc.perform(post(BASE + "/login").cookie(anonymous.cookie()).header("X-CSRF-TOKEN", anonymous.token())
+                        .contentType(MediaType.APPLICATION_JSON).content(payload))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("AUTH_INVALID_REQUEST"));
+    }
+
     @Test
     void fiveFailuresTemporarilyLockAccountWithoutRevealingItsExistence() throws Exception {
+        Instant start = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        doReturn(start).when(clock).instant();
         for (int attempt = 0; attempt < 5; attempt++) {
             login(email, "Incorrect").andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.code").value("AUTH_INVALID"));
@@ -131,10 +210,27 @@ class AuthFlowTests extends AbstractIntegrationTest {
         login("inconnu@acc.test", PASSWORD).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("AUTH_INVALID"));
 
-        jdbc.sql("UPDATE users SET locked_until = now() - interval '1 second' WHERE id = :id").param("id", id).update();
+        Instant deadline = start.plus(15, ChronoUnit.MINUTES);
+        doReturn(deadline.minusSeconds(1)).when(clock).instant();
+        login(email, PASSWORD).andExpect(status().isUnauthorized());
+        doReturn(deadline).when(clock).instant();
         login(email, PASSWORD).andExpect(status().isOk());
         assertThat(jdbc.sql("SELECT failed_attempts FROM users WHERE id = :id")
                 .param("id", id).query(Integer.class).single()).isZero();
+    }
+
+    private void setLastActivity(String sessionId, Duration idleTime) {
+        var committed = new TransactionTemplate(transactions);
+        committed.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        committed.executeWithoutResult(status -> {
+            long lastAccess = Instant.now().minus(idleTime).toEpochMilli();
+            assertThat(jdbc.sql("""
+                    UPDATE spring_session
+                    SET last_access_time = :lastAccess, expiry_time = :lastAccess + max_inactive_interval * 1000
+                    WHERE session_id = :id
+                    """)
+                    .param("lastAccess", lastAccess).param("id", sessionId).update()).isEqualTo(1);
+        });
     }
 
     private Cookie signIn() throws Exception {

@@ -18,3 +18,15 @@ Scénarios cibles pour les lots concernés. Renseigner le résultat et la versio
 | Reprise | Restaurer la démo sur un nouvel hôte à partir de la copie hors hôte. Mesurer l’âge du dernier état restauré et la durée jusqu’à la réussite des parcours critiques. |
 
 Relier ces cas aux US et BR du lot lors de l’implémentation. Voir les [exigences non fonctionnelles](../01-specification/04-non-functional-requirements.md) et la [recette](../09-recette/01-uat-plan.md).
+
+## Connexion
+
+| Niveau | Cas automatisés |
+|---|---|
+| Amorçage | Base vide, normalisation de l’adresse, hachage Argon2id, configuration absente ou invalide, relance sans modification du compte, base contenant déjà un utilisateur. |
+| Migration | Passage d’une base V1 peuplée à V2, conservation du compte et du hachage, révocation de l’ancienne session JWT. |
+| API et PostgreSQL | Validation des saisies, erreur générique, verrouillage à cinq échecs, limite de 15 minutes, audit, migration BCrypt à la connexion, CSRF, restauration et révocation de session, expiration absolue et par inactivité. |
+| Droits et révocation | Révocation après changement de rôle ou de mot de passe, désactivation et archivage. |
+| Navigateur | Affichage et masquage du mot de passe, refus de connexion et formulaire encore utilisable, connexion, rechargement et déconnexion. |
+
+Exécuter les tests Spring avec `mvn verify` dans `api/`. Le [guide local](../04-setup-technique/local.md) décrit l’exécution des tests navigateur avec un compte de test.

@@ -16,7 +16,7 @@ The DoD makes "done" objective.
 
 1. Every user story in scope has been **demonstrated on staging** to the
    client (or their delegate) and **accepted** in writing.
-2. Every user story has **at least one test case** in `07-tests/02-test-plan.md`.
+2. Every user story has a test case in `07-tests/02-test-plan.md`. For each feature, automate its happy path, input limits, error paths and access rules. Cover migration, recovery and concurrency when the feature depends on them. Add a browser test for user-facing workflows and record any case that still requires manual verification.
 3. All tests pass in CI on the increment's final commit.
 4. Coverage on business logic ≥ 70% (NFR-24).
 5. Every `BR-xx` touched by the increment has its dedicated test (BR-04 is
