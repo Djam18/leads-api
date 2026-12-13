@@ -19,7 +19,7 @@
 | Lighthouse et vérification manuelle | Mesurer le chargement et repérer les problèmes d’accessibilité. Faire aussi un parcours clavier et vérifier l’ordre du focus. [Documentation](https://developer.chrome.com/docs/lighthouse/overview/) |
 | Storybook | Introduire lorsqu’un catalogue d’états réutilisés devient utile. [Documentation](https://storybook.js.org/docs) |
 
-Le build TypeScript est en place. Playwright, Vitest et Storybook sont des choix proposés pour les futurs lots. Un catalogue partagé se justifie une fois que les mêmes champs, messages, boutons et tableaux servent plusieurs écrans.
+Le build inclut le contrôle TypeScript. Playwright couvre la connexion dans Chromium. Vitest et Storybook restent des choix proposés pour les futurs lots. Un catalogue partagé se justifie une fois que les mêmes champs, messages, boutons et tableaux servent plusieurs écrans.
 
 ## Preuve de progression
 

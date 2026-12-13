@@ -25,6 +25,7 @@ for this increment, per the Definition of Done.
 1. Open the sign-in page and verify the generic error with incorrect credentials.
 2. Sign in as the initial admin and check the displayed role.
 3. Reload the page to restore the session, then sign out and verify the session is revoked.
+4. Once W-02 is implemented, invite a user, open the invitation in Mailpit and demonstrate an allowed action and a denied action.
 
 ## Delivered
 

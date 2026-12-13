@@ -65,4 +65,5 @@ summary { font-weight: 650; cursor: pointer; }
 @media (max-width: 48rem) {
   .workspace { grid-template-columns: 1fr; }
   th, td { padding-inline: .35rem; }
+  td:nth-child(2) { overflow-wrap: normal; }
 }

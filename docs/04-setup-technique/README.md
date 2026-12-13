@@ -18,8 +18,9 @@ under 30 minutes, and to define the workflow every commit must follow.
 |---|---|---|
 | — | `branching.md` | Git strategy |
 | — | `ci-cd.md` | Continuous integration pipeline |
-| — | (root) `README.md` | Local install and run |
-| — | (root) `CONTRIBUTING.md` | Commit conventions, PR rules |
+| — | [Démarrage local](local.md) | Backend sur develop et prototype complet sur feature/connexion |
+| — | [Contribuer](../CONTRIBUTING.md) | Commit conventions, PR rules |
+| — | [Guide frontend](frontend-workflow.md) | Boucle locale, design, vérification et outillage par lot |
 
 | — | [Guide frontend](frontend-workflow.md) | Boucle locale, design, vérification et outillage par lot |
 

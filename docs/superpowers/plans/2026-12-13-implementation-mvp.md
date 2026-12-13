@@ -11,10 +11,9 @@
 ## Point de départ dans le dépôt
 
 - [Le module Maven](../../../api/pom.xml) contient les dépendances Spring et JaCoCo. JaCoCo produit un rapport, et le seuil de couverture reste à configurer.
-- [Le socle Testcontainers](../../../api/src/test/java/bj/acc/api/AbstractIntegrationTest.java) existe. [Le test de démarrage](../../../api/src/test/java/bj/acc/api/ApiApplicationTests.java) n’en hérite pas et [la CI](../../../.github/workflows/ci.yml) démarre aussi un service PostgreSQL.
-- Vérification locale du 13 décembre 2026. `./mvnw -o -B verify` atteint le test de démarrage, puis échoue à la création du contexte Spring avec `Failed to determine a suitable driver class`. Le fichier `src/test/resources/application.yml` porte le même nom que la configuration principale et ne définit pas de connexion. Le placer dans le profil `test` et raccorder le test de démarrage à la connexion Testcontainers dans le premier lot.
+- [Le socle Testcontainers](../../../api/src/test/java/bj/acc/api/AbstractIntegrationTest.java) fournit PostgreSQL 17 au [test de démarrage](../../../api/src/test/java/bj/acc/api/ApiApplicationTests.java) et aux tests d’intégration en [CI](../../../.github/workflows/ci.yml).
 - Au démarrage du plan, le dépôt contenait le squelette Spring Boot. Le premier lot ajoute une migration d’identité, le parcours de connexion React et son contrat OpenAPI.
-- Le point de départ était la branche `develop`. Le parcours de connexion est livré sur `feature/auth-connexion-session`, conformément au [guide Git](../../04-setup-technique/branching.md), qui prévoit des branches courtes. La branche distante `master` contient un backend multitenant distinct. L’intégration des deux historiques reste une décision de projet avant une PR de livraison.
+- Le parcours de connexion et la CI/CD sont préparés sur `feature/auth-connexion-session` pour intégration à `develop`. La branche distante `master` contient un backend multitenant distinct. Voir la [stratégie Git](../../04-setup-technique/branching.md).
 
 ## Organisation proposée
 
