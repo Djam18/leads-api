@@ -1,7 +1,7 @@
 import type { Credentials, SessionUser } from '../features/auth/authTypes';
 
 export class AuthError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(readonly status: number, message: string, readonly code?: string) {
     super(message);
   }
 }
@@ -15,8 +15,8 @@ async function request(path: string, init?: RequestInit) {
   }
 
   if (!response.ok) {
-    const error: { message?: string } | null = await response.json().catch(() => null);
-    throw new AuthError(response.status, error?.message ?? 'Le service est indisponible. Réessayez dans un instant.');
+    const error: { code?: string; message?: string } | null = await response.json().catch(() => null);
+    throw new AuthError(response.status, error?.message ?? 'Le service est indisponible. Réessayez dans un instant.', error?.code);
   }
   return response;
 }

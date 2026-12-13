@@ -31,3 +31,6 @@ coverage/
 jacoco.exec
 
 !.env.compose.example
+
+# Tests navigateur
+front/test-results/

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { AuthError } from '../../api/auth';
 import type { Credentials } from './authTypes';
 
 interface Props {
@@ -23,7 +24,11 @@ export function LoginForm({ onLogin }: Props) {
         password: String(values.get('password') ?? ''),
       });
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Connexion indisponible.');
+      if (failure instanceof AuthError && failure.code === 'AUTH_INVALID') {
+        setError('Connexion refusée. Vérifiez votre adresse e-mail et votre mot de passe, puis réessayez.');
+      } else {
+        setError(failure instanceof Error ? failure.message : 'Connexion indisponible.');
+      }
     } finally {
       setPending(false);
     }
