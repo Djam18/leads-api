@@ -1,8 +1,8 @@
 ---
 title: Key decisions (lightweight ADR)
-version: 1.0
-status: validated
-date: 2026-12-09
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Project Manager
 audience: Whole project team, Client
 ---
@@ -47,9 +47,22 @@ Format inspired by *Architecture Decision Records*.
 - **Decision**: the MVP covers the 7 features listed in §3 of the project charter. Everything else is **out of scope**.
 - **Consequences**: additions require a written decision from the client.
 
+## Décisions du scénario portfolio
+
+| ID | Décision | Motif |
+|---|---|---|
+| D-005 | Seuil sur la prime brute annuelle maximale. Approbation par un responsable commercial distinct du demandeur, liée à la révision. Préparation du PDF puis confirmation de la transmission externe. | Empêcher qu’une offre chère soit communiquée hors contrôle et distinguer l’approbation de l’envoi réel. |
+| D-006 | Numéro béninois canonique `+22901XXXXXXXX`. Conversion de huit à dix chiffres réservée aux imports historiques explicitement béninois. Courriel comparé après suppression des espaces externes et mise en minuscules. | Adapter la détection de doublons au plan ARCEP et éviter de transformer un numéro ambigu. |
+| D-007 | Taux datés par assureur et branche, saisis par l’admin. À l’acceptation, utiliser la prime nette et le taux en vigueur à la date locale d’acceptation. Arrondir une fois au franc, au plus proche, demi-unité vers le haut. Figer l’assiette, le taux et le montant. Si le taux manque, indiquer « à renseigner » et laisser l’acceptation aboutir. | Expliquer une estimation passée malgré les changements de taux. Les taux de démo sont fictifs. |
+| D-008 | Conserver le format `QTYYYY-NNNN` déjà défini par BR-01. L’admin seul exporte le CSV global et archive les prospects. Les assistants peuvent préparer un dossier sous affectation explicite, sans accès aux commissions. | Stabiliser la référence métier et réduire la diffusion de données. |
+| D-009 | Conserver le monolithe Spring Boot, React, PostgreSQL 17 et le déploiement mono-hôte. Le PDF final et les données d’envoi sont conservés ensemble dans PostgreSQL. | Les opérations critiques se valident dans une transaction et suivent le même dispositif de restauration. |
+
+Les références externes et leur portée figurent dans [le dossier de preuves](11-product-evidence.md). Les décisions sont applicables au scénario fictif.
+
 ## Changelog
 
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-09 | Project Manager | Created |
 | 1.0 | 2026-12-09 | Project Manager | Validated |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

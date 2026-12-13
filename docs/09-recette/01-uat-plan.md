@@ -1,8 +1,8 @@
 ---
 title: UAT plan
-version: 1.0
-status: validated
-date: 2026-12-15
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Project Manager
 audience: Client, Testers
 ---
@@ -11,6 +11,10 @@ audience: Client, Testers
 
 **Why this document?** To define, with the client, the exact scenarios that
 prove the MVP meets its objectives — before the client sits down to test.
+
+## Portfolio status
+
+The sessions and participants below belong to the fictional scenario. Run the demo with synthetic records and record actual results separately from this script.
 
 ## Participants
 
@@ -28,7 +32,7 @@ Each scenario is run by a client user, observed by the project side. Result
 recorded per scenario in \`02-uat-report.md\`.
 
 ### UAT-01 — Sign in and roles
-- **As**: administrator
+- **As**: admin
 - **Steps**: create an account manager user; log in as that user; verify they cannot see other AMs' prospects.
 - **Expected**: role enforced server-side.
 - **Pass condition**: BR-06 verified.
@@ -42,18 +46,18 @@ recorded per scenario in \`02-uat-report.md\`.
 ### UAT-03 — Create a comparison quote
 - **As**: account manager
 - **Steps**: create a quote; enter 3 insurer offers; mark one as recommended.
-- **Expected**: quote number \`DEV-YYYY-NNNN\`, comparison table populated.
+- **Expected**: quote number \`QTYYYY-NNNN\`, comparison table populated.
 - **Pass condition**: BR-01, BR-05, US-14, US-15, US-16 verified.
 
 ### UAT-04 — Approval workflow
 - **As**: account manager + sales manager
-- **Steps**: submit a quote with premium 1,500,000 XOF; try to send before approval; approve as SM; send.
-- **Expected**: send blocked before approval; allowed after.
+- **Steps**: submit a quote with premium 1,500,000 XOF; try to prepare the final PDF before approval. Approve as a distinct sales manager. Verify the assistant cannot prepare or confirm dispatch. Prepare as AM, simulate transmission and confirm dispatch.
+- **Expected**: preparation blocked before approval. Approval and preparation do not count as dispatch. Confirmation is recorded once.
 - **Pass condition**: BR-03, BR-10 verified.
 
 ### UAT-05 — Export PDF (BR-04 focus)
 - **As**: account manager
-- **Steps**: export an approved quote with a commission recorded.
+- **Steps**: download a prepared PDF for a case with seeded internal commission data in the test fixture.
 - **Expected**: PDF contains quote details; **no commission anywhere**.
 - **Pass condition**: BR-04 verified by manual inspection **and** by CI test.
 
@@ -64,7 +68,7 @@ recorded per scenario in \`02-uat-report.md\`.
 - **Pass condition**: US-24 verified.
 
 ### UAT-07 — Excel import
-- **As**: administrator
+- **As**: admin
 - **Steps**: import the 900-row file provided by the client.
 - **Expected**: all rows imported or reported with a reason; duplicates flagged.
 - **Pass condition**: US-25, BR-09 verified.
@@ -82,3 +86,4 @@ The MVP is accepted when:
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-15 | Project Manager + Client | Validated |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

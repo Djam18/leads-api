@@ -17,7 +17,7 @@ that was *abandoned*. Everything here is for the client's future self.
 | # | File | Purpose | Status |
 |---|---|---|---|
 | 01 | \`01-user-manual.md\` | Manual for AM, SM, MD, assistant | Template |
-| 02 | \`02-admin-manual.md\` | Manual for administrator | Template |
+| 02 | \`02-admin-manual.md\` | Manual for admin | Template |
 | 03 | \`03-handover.md\` | What's delivered, what's not, debts, next steps | Draft |
 | 04 | \`04-maintenance-plan.md\` | Ongoing support and update schedule | Draft |
 

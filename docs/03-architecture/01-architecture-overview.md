@@ -1,8 +1,8 @@
 ---
 title: Architecture overview
-version: 1.1
-status: validated
-date: 2026-12-15
+version: 1.2
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers, Client
 ---
@@ -16,13 +16,11 @@ can validate.
 
 ```mermaid
 flowchart LR
-    Browser[Web browser<br/>Desktop + Mobile] -->|HTTPS| Front[Front app<br/>React + Vite]
-    Front -->|JSON / REST| API[API<br/>Spring Boot]
-    API --> DB[(PostgreSQL)]
-    API --> FS[(File storage<br/>PDF, exports)]
-    API --> Mail[Email service]
-    Front -.->|static assets| CDN[Static hosting]
-    Cron[Daily job<br/>expiry + overdue] --> API
+    Browser[Browser] -->|HTTPS| Front[Caddy and React]
+    Front -->|Same origin REST| API[Spring Boot]
+    API --> DB[(PostgreSQL 17 and final PDFs)]
+    API --> Mail[SMTP]
+    Scheduler[Expiry and account mail jobs] --> API
 ```
 
 ## Layers
@@ -32,15 +30,14 @@ flowchart LR
 | Front | UI, routing, client-side form validation | Any access control decision |
 | API (Spring Boot) | Business rules (BR-xx), auth, persistence, PDF generation | UI logic |
 | DB | Data integrity (constraints, FK) | Business rules that span tables |
-| File storage | PDF and CSV files | Access policy (checked by API) |
-| Scheduled job | Daily tasks (expiry, overdue, backup trigger) | Anything interactive |
+| Scheduled jobs | Quote expiry and account mail delivery | Interactive writes |
 
 ## Request flow example — create a quote
 
 1. Browser posts `POST /api/v1/quotes` with prospect id and basic fields.
 2. Spring Security validates the JWT, verifies prospect ownership (BR-06).
-3. Service layer generates quote number (`DEV-YYYY-NNNN`) inside a
-   `@Transactional` block using a DB sequence (BR-01).
+3. Service layer generates quote number (`QTYYYY-NNNN`) inside a
+   `@Transactional` block using the counter row for the local business year (BR-01).
 4. Repository inserts the quote in `draft` with `validity_until = today + 30` (BR-05).
 5. API returns the created quote.
 6. An `AuditService` writes `quote.created` (BR-11).
@@ -48,15 +45,12 @@ flowchart LR
 ## Non-goals
 
 - No microservices. Single Spring Boot service.
-- No message queue. `@Scheduled` tasks suffice at this scale (NFR-04).
+- Scheduled jobs use PostgreSQL for durable account mail tasks. Keep PostgreSQL as the source of truth for transactions and user-facing indicators.
 - No caching layer. PostgreSQL queries are fast enough for 15 users.
 
-## Stack openness (see OP-11)
+## Design decisions and boundaries
 
-Spring Boot is the **current choice**, not a lock-in. The architecture treats
-the backend as one replaceable service behind a REST contract. If OP-11
-reopens the stack before Increment 1, only `02-technology-choices.md` and the
-CI pipeline need to change, not the spec, the model, or the tests.
+The Spring Boot monolith groups identity, prospect and follow-up, quoting, delivery, imports and reporting by domain. The [workflow design](05-workflow-design.md) defines the transaction boundaries. The [deployment topology](04-deployment-topology.md) defines exposure and dependencies.
 
 ## Changelog
 
@@ -65,5 +59,6 @@ CI pipeline need to change, not the spec, the model, or the tests.
 | 0.1 | 2026-12-15 | Technical Architect | Created |
 | 1.0 | 2026-12-15 | Technical Architect | Validated |
 | 1.1 | 2026-12-15 | Technical Architect | FastAPI replaced by Spring Boot; openness note added |
+| 1.2 | 2026-12-13 | Project team | Align portfolio design and evidence |
 
 ---

@@ -22,6 +22,7 @@ a documentation base reused throughout the whole project
 | 08 | `08-project-management-glossary.md` | Project management terms | Validated |
 | 09 | `09-as-is-processes.md` | Current-state processes (before) | In review |
 | 10 | `10-business-rules.md` | Business rules referenced everywhere downstream | In review |
+| 11 | `11-product-evidence.md` | Public evidence for product choices and Benin context | In review |
 ## Conventions
 
 **Front-matter metadata in every document**:

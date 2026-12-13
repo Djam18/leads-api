@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>W-01 · Connexion ACC</title>
+  <link rel="stylesheet" href="wireframes.css">
+</head>
+<body>
+  <header class="header"><strong>Agossou Courtage &amp; Conseil</strong>Espace prospects et devis</header>
+  <main>
+    <p class="intro">Wireframe de référence du parcours existant. Les champs illustrent la disposition.</p>
+    <div class="workspace">
+      <section class="panel login" aria-labelledby="login-title">
+        <h1 id="login-title">Se connecter</h1>
+        <div class="field">Adresse e-mail<span>gestionnaire@acc.example</span></div>
+        <div class="field">Mot de passe<span>•••••••• <small>Afficher</small></span></div>
+        <span class="action">Se connecter</span>
+      </section>
+      <aside class="panel" aria-labelledby="states">
+        <h2 id="states">États du parcours</h2>
+        <details open><summary>Identifiants incorrects</summary><p class="notice error">Identifiants incorrects.</p></details>
+        <details><summary>Service indisponible</summary><p>Afficher « Espace indisponible » et l’action « Réessayer », en conservant un accès clavier à l’action.</p></details>
+        <details><summary>Session ouverte</summary><p>Afficher « Votre compte », le nom, l’adresse e-mail, le rôle et l’action « Se déconnecter ».</p></details>
+        <details><summary>Restauration de session</summary><p>Afficher « Ouverture de l’espace… » pendant la vérification. Revenir à la connexion si la session a expiré.</p></details>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

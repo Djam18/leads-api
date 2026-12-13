@@ -1,8 +1,8 @@
 ---
 title: Backup and restore
-version: 1.0
-status: validated
-date: 2026-12-15
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers, On-call
 ---
@@ -27,6 +27,10 @@ audience: Developers, On-call
 \`./scripts/backup.sh\` produces a compressed \`pg_dump\`, uploads it, and records
 its checksum in \`audit_log\`. It runs both from cron and manually.
 
+## Restore on a replacement host
+
+Provision a clean host with the pinned PostgreSQL major version and application release. Recover backup credentials, configuration and encryption keys through the operator’s recovery channel. Verify the manifest and checksum, and test without routing public traffic. PostgreSQL stores final PDFs with the business records. Include a PDF byte-check and one privileged and one scoped access check in the restore exercise. Record elapsed time and the latest restored business timestamp.
+
 ## Restore procedure
 
 1. Download the target dump from object storage.
@@ -47,3 +51,4 @@ its checksum in \`audit_log\`. It runs both from cron and manually.
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-15 | Technical Architect | Created |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

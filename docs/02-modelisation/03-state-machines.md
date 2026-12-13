@@ -1,8 +1,8 @@
 ---
 title: State machines
-version: 1.0
-status: validated
-date: 2026-12-15
+version: 1.1
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers, Testers
 ---
@@ -47,53 +47,37 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> draft
-    draft --> pending_approval : premium > 1M XOF
-    draft --> sent : premium <= 1M XOF
-    pending_approval --> draft : sales_manager rejects
-    pending_approval --> sent : sales_manager approves
-    draft --> sent : assistant (blocked)
-    sent --> accepted
-    sent --> rejected
-    sent --> expired : validity_until passed
-    accepted --> [*]
-    rejected --> [*]
-    expired --> [*]
+    draft --> pending_approval: submit revision above threshold
+    pending_approval --> draft: return or revise
+    pending_approval --> pending_approval: approve revision
+    draft --> sent: confirm prepared dispatch at or below threshold
+    pending_approval --> sent: confirm prepared approved dispatch
+    sent --> accepted: record accepted offer
+    sent --> rejected: record client refusal
+    sent --> expired: local expiry elapsed
 ```
 
-| From | To | Condition | Actor |
-|---|---|---|---|
-| draft | pending_approval | premium > 1,000,000 XOF | account_manager |
-| draft | sent | premium ≤ 1,000,000 XOF | account_manager |
-| pending_approval | sent | approved | sales_manager |
-| pending_approval | draft | rejected | sales_manager |
-| draft | sent | — | assistant (blocked, BR-10) |
-| sent | accepted | client accepts | account_manager |
-| sent | rejected | client refuses | account_manager |
-| sent | expired | validity_until < today | system (daily job) |
+| Action | Conditions | Actor |
+|---|---|---|
+| Submit | Complete revision and maximum gross annual premium above 1,000,000 XOF | Scoped account manager or sales manager |
+| Approve / return | Expected pending revision, documented decision | Sales manager distinct from submitter |
+| Prepare final PDF | Complete and valid revision. Approval of the same revision above threshold | Scoped account manager or sales manager |
+| Cancel preparation | No external sharing. Audit cancellation and release edit lock | Scoped account manager or sales manager |
+| Confirm dispatch | Active prepared PDF, current approval where required, still valid at confirmation | Scoped account manager or sales manager |
+| Accept or reject | Sent and valid. Acceptance identifies an offer on the sent revision | Scoped account manager or sales manager |
+| Expire | Sent and effective validity date before local today | Daily job |
 
-**Transition rules:**
-- Any edit of an approved quote resets it to `draft` (OP-08, decision D-005).
-- Expiry runs as a daily cron.
-- Every transition writes an `audit_log` row (BR-11).
-
----
+Preparation and approval are metadata on the revision. The UI shows the approval and preparation steps explicitly. A sent quote stays locked. The server checks expiry for all time-sensitive interactive actions and records transitions atomically with audit events.
 
 ## Follow-up lifecycle
 
-```mermaid
-stateDiagram-v2
-    [*] --> planned
-    planned --> done
-    planned --> overdue : due_at < today
-    overdue --> done
-    done --> [*]
-```
+| State | Rule |
+|---|---|
+| Planned | `done_at` is empty and `due_at` is today or later in Cotonou |
+| Overdue | `done_at` is empty and `due_at` is before today |
+| Done | `done_at` is set by a user entitled to handle the follow-up |
 
-| From | To | Condition |
-|---|---|---|
-| planned | done | AM marks it done |
-| planned | overdue | daily job at 00:00 |
-| overdue | done | AM marks it done |
+The API derives overdue during reads. Repeating completion returns the original completion date.
 
 ## Changelog
 
@@ -101,3 +85,4 @@ stateDiagram-v2
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Technical Architect | Created |
 | 1.0 | 2026-12-15 | Technical Architect | Validated |
+| 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |

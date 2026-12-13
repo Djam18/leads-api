@@ -23,18 +23,18 @@ must enforce, whatever the interface.
 
 | ID | Rule | Source | Enforced in | Priority |
 |---|---|---|---|---|
-| BR-01 | A quote number follows the format `DEV-YYYY-NNNN`, reset to `0001` on January 1st each year. | C4 | Quote creation | Must |
+| BR-01 | A quote number follows the format `QTYYYY-NNNN`, reset to `0001` on January 1st each year. | C4 | Quote creation | Must |
 | BR-02 | A quote lifecycle has exactly 6 statuses: `draft`, `pending_approval`, `sent`, `accepted`, `rejected`, `expired`. No other status is allowed. | C5 | Quote workflow | Must |
-| BR-03 | A quote with an annual premium strictly greater than 1,000,000 XOF cannot be `sent` until a user with the `sales_manager` role has approved it. | A4 | Quote workflow | Must |
+| BR-03 | If any offer exceeds 1,000,000 XOF in gross annual premium, final PDF preparation and dispatch confirmation require approval of that revision by a sales manager distinct from the submitter. | A4 | Quote workflow | Must |
 | BR-04 | The commission amount and rate are internal data. They must never appear in the client-facing PDF. | C7 | PDF export | Must |
-| BR-05 | A quote is valid for 30 calendar days by default. The validity date is editable per quote at creation. | C6 | Quote creation | Must |
-| BR-06 | An `account_manager` can only view and edit prospects and quotes they own. A `sales_manager` and an `administrator` can view all. | A2, F3 | Access control | Must |
+| BR-05 | A quote is valid for 30 calendar days by default. The validity date is editable before preparation. A proposal cannot outlive the earliest included offer expiry. | C6 | Quote creation | Must |
+| BR-06 | An `account_manager` can only view and edit prospects and quotes they own. A `sales_manager` and an `admin` can view all. | A2, F3 | Access control | Must |
 | BR-07 | The system must not store any medical data, even for health insurance. Only the number of beneficiaries and dependants is stored. | F1 | Data model | Must |
 | BR-08 | All amounts are stored and displayed in XOF, integers only (no decimals). The interface is French only. | E3 | Data model, UI | Must |
-| BR-09 | A new prospect is flagged as a potential duplicate if their normalised phone OR normalised email matches an existing prospect. Duplicate creation is blocked unless explicitly overridden by the user. | D2 (pain) | Prospect creation | Should |
+| BR-09 | A new prospect is flagged as a potential duplicate if their normalised phone OR normalised email matches an existing prospect. Manual creation or contact-detail changes require explicit, audited override; import rows with duplicates are reported. A matching record outside the caller’s scope stays confidential. | D2 (pain) | Prospect creation | Should |
 | BR-10 | An `assistant` can create and view a quote but cannot change its status to `sent`. | A2 | Quote workflow | Must |
 | BR-11 | Quote status changes are logged with user, timestamp and previous status. Audit log is not editable. | D2, F4 | Audit | Should |
-| BR-12 | The commission rate depends on insurer and insurance line. Rates are configured by an `administrator`, not hard-coded. | C7 | Configuration | Should |
+| BR-12 | The commission rate depends on insurer and insurance line. The admin configures dated fictional demo rates. On acceptance, estimate the commission from the selected offer’s net premium and keep the applied basis, rate and amount (D-007). | C7 | Configuration | Should |
 
 ---
 
@@ -59,11 +59,9 @@ must enforce, whatever the interface.
 
 ---
 
-## Open questions raised by this register
+## Related decisions
 
-- `OP-08`: Should BR-03 apply to `pending_approval` transitions only, or also to edits after approval? → Step 1.
-- `OP-09`: BR-09 normalisation rules (phone: with or without country code? email: case-insensitive?) → Step 1.
-- `OP-10`: BR-12 — where do rates come from (insurer contracts, annual agreements)? → Step 1.
+See [D-005 to D-008](06-key-decisions.md) and the [workflow design](../03-architecture/05-workflow-design.md).
 
 ## Changelog
 

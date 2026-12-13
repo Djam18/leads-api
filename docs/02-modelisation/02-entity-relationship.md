@@ -1,8 +1,8 @@
 ---
 title: Entity-relationship diagram
-version: 1.2
-status: validated
-date: 2026-12-15
+version: 1.3
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers
 ---
@@ -45,7 +45,7 @@ erDiagram
         uuid prospect_id FK
         uuid owner_id FK
         date due_at
-        bool done
+        timestamptz done_at
     }
     quotes {
         uuid id PK
@@ -84,3 +84,12 @@ erDiagram
         text target_type
         uuid target_id
     }
+```
+
+See the [data dictionary](01-data-dictionary.md) for revision, access and delivery records added to the target design.
+
+## Changelog
+
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.3 | 2026-12-13 | Project team | Align portfolio design and evidence |

@@ -1,8 +1,8 @@
 ---
 title: Test strategy
-version: 1.1
-status: validated
-date: 2026-12-15
+version: 1.2
+status: in review
+date: 2026-12-13
 author: Testeur
 audience: Developers, Client
 ---
@@ -28,15 +28,15 @@ use, which tools, and what "good enough" means.
   by JaCoCo in CI.
 - Each API endpoint has at least one integration test.
 - Frontend components: ≥ 50% (informative only).
-- **BR-04**: at least one test per route that produces a PDF.
+- **BR-04**: at least one test per route that produces a PDF, checking extracted public content and absence of seeded commission values.
 
 ## Non-negotiable tests
 
-These tests must exist and pass **before any increment is tagged as Done**:
+The following checks must pass when the corresponding rule is delivered or changed:
 
 | ID | Asserts | Source |
 |---|---|---|
-| TC-BR-01 | Quote number matches `^DEV-\d{4}-\d{4}$` and increments | BR-01 |
+| TC-BR-01 | Quote number matches `^QT\d{4}-\d{4}$` and increments | BR-01 |
 | TC-BR-02 | Only the 6 allowed quote statuses exist | BR-02 |
 | TC-BR-03 | Quote > 1M XOF cannot be sent without sales_manager approval | BR-03 |
 | **TC-BR-04** | **No commission field appears in the generated PDF** | **BR-04** |
@@ -60,7 +60,7 @@ These tests must exist and pass **before any increment is tagged as Done**:
 
 - Multi-tenancy (out of scope).
 - Mobile native (out of scope).
-- Load above 20 concurrent users (NFR-04 caps the target).
+- The baseline load test exercises 15 concurrent users (NFR-04).
 
 ## Changelog
 
@@ -68,3 +68,4 @@ These tests must exist and pass **before any increment is tagged as Done**:
 |---|---|---|---|
 | 1.0 | 2026-12-15 | Testeur | Created |
 | 1.1 | 2026-12-15 | Testeur | JUnit 5 / Testcontainers / REST Assured |
+| 1.2 | 2026-12-13 | Project team | Align portfolio design and evidence |

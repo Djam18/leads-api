@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>W-02 · Gestion des utilisateurs ACC</title>
+  <link rel="stylesheet" href="wireframes.css">
+</head>
+<body>
+  <header class="header"><strong>Agossou Courtage &amp; Conseil</strong>Administration</header>
+  <main>
+    <h1>Utilisateurs</h1>
+    <p class="intro">Wireframe de validation du prochain lot. Comptes fictifs et actions illustrées.</p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="users">
+        <h2 id="users">Comptes du cabinet</h2>
+        <div class="toolbar">
+          <div class="field">Rechercher<span>Nom ou adresse e-mail</span></div>
+          <div class="field">Statut<span>Tous les statuts</span></div>
+          <a class="action" href="#invitation">Inviter un utilisateur</a>
+        </div>
+        <table aria-label="Comptes d’exemple">
+          <thead><tr><th scope="col">Compte</th><th scope="col">Rôle</th><th scope="col">Statut</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Direction ACC</strong><br>direction@acc.example</td><td>Administrateur</td><td>Actif</td></tr>
+            <tr><td><strong>Camille Agbo</strong><br>camille@acc.example</td><td>Chargé de clientèle</td><td>Actif<br><a href="#droits">Voir les actions</a></td></tr>
+            <tr><td><strong>Support ACC</strong><br>support@acc.example</td><td>Assistant</td><td>Invitation en attente</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <aside class="panel" aria-labelledby="scenarios">
+        <h2 id="scenarios">Actions et états</h2>
+        <details id="invitation" open>
+          <summary>Inviter un utilisateur</summary>
+          <div class="field">Nom complet<span>Alex Mensah</span></div>
+          <div class="field">Adresse e-mail<span>alex@acc.example</span></div>
+          <div class="field">Rôle<span>Chargé de clientèle</span></div>
+          <span class="action">Envoyer l’invitation</span>
+          <p class="notice">L’utilisateur apparaît avec le statut « Invitation en attente ».</p>
+        </details>
+        <details id="droits" open>
+          <summary>Modifier un rôle ou désactiver</summary>
+          <p>Afficher le compte et le nouveau rôle avant d’enregistrer. Pour la désactivation, demander une confirmation qui nomme le compte et explique que ses sessions seront fermées.</p>
+          <p class="notice error">Le dernier administrateur actif doit conserver son accès.</p>
+        </details>
+        <details id="etat-compte">
+          <summary>Déverrouiller et gérer le mot de passe</summary>
+          <p>Afficher « Déverrouiller le compte » pour un compte verrouillé. La réinitialisation déclenche un lien à usage unique. Un échec de livraison invite l’admin à réessayer depuis le compte.</p>
+        </details>
+        <details>
+          <summary>Liste vide, erreur ou accès refusé</summary>
+          <p>Proposer une invitation si la liste est vide, ou d’effacer les filtres sans résultat. En cas d’erreur réseau, conserver les filtres. Si le rôle est insuffisant, afficher le refus.</p>
+        </details>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

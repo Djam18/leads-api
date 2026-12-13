@@ -1,40 +1,19 @@
----
-title: Test plan
-version: 0.2
-status: in progress
-date: 2026-12-15
-author: Testeur
-audience: Developers
----
+# Plan de vérification du design
 
-# Test plan
+Scénarios cibles pour les lots concernés. Renseigner le résultat et la version dans le rapport de tests après exécution.
 
-**Why this document?** One row per test case, linking US, BR, and status. It is
-filled increment by increment, as tests are written.
+| Scénario | Résultat attendu |
+|---|---|
+| Session révoquée | Après déconnexion ou désactivation, un JWT de la session révoquée reçoit 401. Deux renouvellements concurrentiels du même jeton produisent un seul renouvellement valide. |
+| Doublon béninois | Les formes nationale et internationale ont la même clé. Le mode historique transforme un ancien numéro béninois à huit chiffres. Hors portefeuille, le résultat ne divulgue aucun identifiant ni champ. |
+| Écritures concurrentes sur coordonnées | Deux créations concurrentes avec la même clé et sans dérogation ne créent qu’un prospect. L’import réutilise cette règle. |
+| Numérotation de devis | Des créations concurrentes restent uniques. La première création de l’année civile à Cotonou démarre une nouvelle séquence. |
+| Approbation | 1 000 000 XOF exactement dispense d’approbation. Une offre à 1 000 001 XOF la déclenche même si elle n’est pas recommandée. Tester aussi auto-approbation, session sans droit et changement concurrent de révision. |
+| Préparation, envoi et expiration | Une préparation seule ne compte pas dans le tableau de bord. Deux confirmations de la même préparation donnent un seul envoi. Vérifier l’échéance de la première offre et une acceptation concurrente avec l’expiration. |
+| Document client | Extraire le texte du PDF et vérifier les champs publics. Utiliser des valeurs de commission distinctives et vérifier leur absence, ainsi que l’absence des notes internes. Les téléchargements du PDF final rendent les mêmes octets. |
+| Commission et cohorte | L’offre acceptée fixe assiette et taux. Une nouvelle configuration conserve l’estimation passée. Une acceptation tardive alimente le mois du premier envoi, sous le propriétaire enregistré à cet envoi. |
+| Import | Un fichier mêlant lignes valides et invalides produit un rapport repérable par ligne. Un rejeu concurrent du même fichier et du même mode produit un lot unique. Une panne avant validation de la transaction ne laisse aucun lot partiellement écrit. |
+| Performance et résilience | Charger 1 000 prospects et utiliser un profil de 15 utilisateurs simultanés avec recherche et consultation pendant un import de 900 lignes. Relever latence p95, débit, erreurs et saturation. Tester le chargement initial en 3G simulée au p90. Rejouer le parcours PDF et calculer séparément le temps de saisie. |
+| Reprise | Restaurer la démo sur un nouvel hôte à partir de la copie hors hôte. Mesurer l’âge du dernier état restauré et la durée jusqu’à la réussite des parcours critiques. |
 
-<!-- FILL INCREMENTALLY AT STEP 6 AND STEP 7 -->
-
-## Format
-
-| TC | Type | US | BR | Status |
-|---|---|---|---|---|
-| TC-US-01-login-ok | integration | US-01 | — | todo |
-| TC-US-01-login-bad | integration | US-01 | — | todo |
-| TC-BR-03-approval-required | integration | US-17 | BR-03 | todo |
-| TC-BR-04-no-commission-in-pdf | integration | US-21 | BR-04 | todo |
-| ... | | | | |
-
-## Filled so far
-
-| TC | Type | US | Coverage |
-|---|---|---|---|
-| TC-US-01-session | integration | US-01, US-02, US-04 | Valid credentials, normalized email, role, login audit, cookie rotation and server-side revocation. |
-| TC-US-01-lock | integration | US-01 | Five failed attempts, generic denial including unknown accounts, recovery after the lock expires. |
-| TC-US-02-cookie-actions | integration | US-02 | Browser action header required and OpenAPI contract served. |
-
-## Changelog
-
-| Version | Date | Author | Change |
-|---|---|---|---|
-| 0.1 | 2026-12-15 | Testeur | Created |
-| 0.2 | 2026-12-13 | Developer | Record the login and session regression tests |
+Relier ces cas aux US et BR du lot lors de l’implémentation. Voir les [exigences non fonctionnelles](../01-specification/04-non-functional-requirements.md) et la [recette](../09-recette/01-uat-plan.md).

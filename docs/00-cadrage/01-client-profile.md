@@ -30,7 +30,7 @@ reused in every other deliverable without redefining it.
 
 | Function | Headcount | Tool user? |
 |---|---|---|
-| Managing director | 1 | Yes (administrator) |
+| Managing director | 1 | Yes (admin) |
 | Sales director | 1 | Yes (sales manager) |
 | Account managers | 5 | Yes (account manager) |
 | Production officer | 1 | Yes (assistant) |

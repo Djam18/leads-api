@@ -1,8 +1,8 @@
 ---
 title: Technology choices (ADRs)
-version: 1.1
-status: validated
-date: 2026-12-15
+version: 1.2
+status: in review
+date: 2026-12-13
 author: Technical Architect
 audience: Developers, Client
 ---
@@ -12,9 +12,7 @@ audience: Developers, Client
 **Why this document?** To answer "why this stack?" for any future reader,
 without re-opening the debate every time.
 
-The stack is **current choice, not permanent commitment**. Reopening is
-tracked as `OP-11` (see `00-cadrage/07-open-points.md`). Any change before
-Increment 1 only touches this file and the CI pipeline.
+The portfolio baseline is recorded in D-009. Review changes against the deployment budget, database migrations, test tooling and client contract.
 
 ---
 
@@ -22,7 +20,7 @@ Increment 1 only touches this file and the CI pipeline.
 
 - **Status**: accepted
 - **Context**: lightweight SPA, 5–8 screens, mobile-friendly, low maintenance.
-- **Decision**: React 18, Vite, TypeScript, Tailwind for styling.
+- **Decision**: React 19, Vite and TypeScript, as declared in the frontend package.
 - **Alternatives considered**:
   - **Angular** — more aligned with Spring Boot enterprises, but heavier and steeper for a first-year teaching context.
   - **Vue** — smaller hiring pool in Cotonou.
@@ -38,7 +36,7 @@ Increment 1 only touches this file and the CI pipeline.
   hand over to a Beninese or West-African dev shop later.
 - **Decision**:
   - Java 21 LTS
-  - Spring Boot 3.x
+  - Spring Boot 4.2.x
   - Spring Web (REST), Spring Data JPA, Spring Security, Bean Validation
   - Flyway for database migrations
   - OpenPDF (or iText 7 Community) for PDF generation
@@ -63,7 +61,7 @@ Increment 1 only touches this file and the CI pipeline.
 - **Status**: accepted
 - **Context**: relational data, needs transactions (quote numbering),
   JSONB fields (coverages, audit).
-- **Decision**: PostgreSQL 16.
+- **Decision**: PostgreSQL 17, aligned with the demo Compose stack.
 - **Alternatives considered**: SQLite (concurrency issues at 15 users),
   MySQL (no clear advantage), MongoDB (relational model obvious here).
 - **Consequences**: hosting option needed. Can be a Docker container on the
@@ -74,8 +72,7 @@ Increment 1 only touches this file and the CI pipeline.
 - **Status**: accepted
 - **Context**: budget 30,000 XOF / month (E2), 15 users, 99% availability during
   office hours (NFR-05).
-- **Decision**: one VPS (2 vCPU / 4 GB RAM / 60 GB SSD) in a West African or
-  European region, running Caddy + the services via Docker Compose.
+- **Decision**: one VPS (initial estimate 2 vCPU / 4 GB RAM / 60 GB SSD), running Caddy and Docker Compose. Select the region and all providers before any real-data deployment, subject to OP-02.
 - **Alternatives considered**: managed PaaS (over budget), serverless (cold-start
   + DB egress cost at our volume).
 - **Consequences**: we handle OS patching ourselves (see
@@ -86,14 +83,12 @@ Increment 1 only touches this file and the CI pipeline.
 ## ADR-A5 — Authentication: JWT + refresh tokens via Spring Security
 
 - **Status**: accepted
-- **Context**: stateless API, no multi-device session listing needed in MVP.
+- **Context**: the browser uses a JWT for access and the server must revoke the session immediately.
 - **Decision**: short-lived access JWT (15 min, signed with HS256 or RS256)
-  + refresh token stored in an HttpOnly cookie (8h, NFR-14). Spring Security
-  filters enforce the role on every request.
+  + rotating refresh token in an HttpOnly cookie. PostgreSQL stores the session and active token digest. The server verifies session validity and current permissions on protected requests.
 - **Alternatives considered**: server-side sessions (needs a session store),
   OAuth providers (adds a dependency the client won't manage).
-- **Consequences**: changing a role requires re-login. Role checks are
-  performed **server-side only**.
+- **Consequences**: deactivation and role changes revoke existing sessions. Idle expiry is eight hours and the access JWT lifetime is fifteen minutes.
 
 ## ADR-A6 — PDF generation: OpenPDF server-side
 
@@ -107,7 +102,7 @@ Increment 1 only touches this file and the CI pipeline.
   - LaTeX (overkill, dependency).
   - JasperReports (possible, heavier).
 - **Consequences**: a dedicated JUnit test asserts the generated PDF
-  byte stream does not contain any of the commission field names.
+  extracted text contains the expected public data and excludes seeded internal fields and values.
 
 ## ADR-A7 — Testing stack
 
@@ -128,5 +123,6 @@ Increment 1 only touches this file and the CI pipeline.
 | 0.1 | 2026-12-15 | Technical Architect | Created |
 | 1.0 | 2026-12-15 | Technical Architect | Validated |
 | 1.1 | 2026-12-15 | Technical Architect | FastAPI → Spring Boot; openness explicitly tracked |
+| 1.2 | 2026-12-13 | Project team | Align portfolio design and evidence |
 
 ---

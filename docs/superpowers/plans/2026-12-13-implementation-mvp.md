@@ -38,17 +38,9 @@
 - Écrans en français, navigation clavier et WCAG 2.1 niveau A au minimum. Cibles documentées de 15 utilisateurs simultanés, recherche sous 500 ms pour 1 000 prospects et devis avec PDF en moins de 10 minutes.
 - Par incrément, écrire le test de la règle concernée, vérifier son échec initial, implémenter le parcours, puis exécuter les vérifications. Mettre à jour le contrat API et le plan de tests à chaque lot, préparer la démo sur staging et consigner la recette. Appliquer le seuil de 70 % au code métier déjà livré avant de fermer l’incrément. Faire des commits atomiques par changement vérifiable.
 
-## Décisions à confirmer au moment de l’incrément concerné
+## Décisions de référence
 
-| Avant | Écart dans la documentation | Proposition de travail |
-|---|---|---|
-| Authentification | NFR-14 fixe 8 h d’inactivité et US-02 demande une invalidation serveur immédiate. | JWT d’accès de 15 min lié à une session révocable. Stocker l’empreinte du refresh token, le faire tourner à chaque renouvellement, et révoquer la session à la déconnexion. Vérifier le statut de la session sur les requêtes protégées. |
-| Prospects et relances | BR-09 impose un contrôle des doublons et US-05 demande d’afficher la fiche trouvée. BR-06 limite les fiches accessibles. | Retourner une alerte générique sans identifiant ni coordonnées si le doublon appartient à un autre portefeuille. Confirmer la normalisation avec des exemples clients et le fichier historique avant de figer OP-09. |
-| Prospects et export CSV | La matrice autorise le responsable commercial à supprimer et exporter, tandis que les notes de conformité et NFR-20 décrivent l’admin pour ces opérations. | Réserver provisoirement ces deux actions à l’admin. Valider aussi le périmètre d’un assistant et le moment où un propriétaire peut être réattribué. |
-| Devis | Le compte rendu donne `QT-2027-0001`, tandis que BR-01 et le dictionnaire donnent `QT2027-0001`. | Partir de BR-01 et figer le format dans le test, la migration et le contrat avant la première émission. |
-| Devis | BR-03, la matrice et le diagramme divergent sur les acteurs et sur le lien entre approbation et envoi. La base de calcul du seuil avec plusieurs offres reste à préciser. | Soumettre si la prime brute annuelle maximale dépasse 1 000 000 XOF. Faire approuver par `sales_manager`, consigner l’approbation sur la révision, puis effectuer un envoi explicite par un rôle habilité. Rejeter une demande d’approbation en revenant au brouillon. Toute modification pertinente avant envoi invalide l’approbation. Confirmer avec le métier le seuil multi-offres, les acteurs et le traitement d’un devis déjà envoyé. |
-| Devis et PDF | OP-10 propose une configuration assureur × branche. Le PDF exige des coordonnées du prospect et la classification exclut les données sensibles des PDF externes. | Configurer les taux par paire et conserver le taux et le montant appliqués au devis. Faire valider la liste minimale des champs prospect autorisés et les mentions avant la recette PDF. |
-| Tableau de bord | US-24 définit accepté / envoyé par mois et gestionnaire sans découpage temporel détaillé. | Rattacher chaque devis au mois de son premier envoi et au propriétaire lors de cet envoi. Les acceptations ultérieures actualisent la cohorte. Afficher « — » si le dénominateur vaut zéro. |
+Les [décisions portfolio D-005 à D-009](../../00-cadrage/06-key-decisions.md) et la [conception des parcours](../../03-architecture/05-workflow-design.md) décrivent les choix retenus. Le plan ci-dessous organise leur implémentation. Pour une mise en service réelle, suivre les [points réglementaires et opérationnels](../../08-securite-conformite/02-compliance-notes.md).
 
 ## Modes de développement
 
@@ -60,7 +52,7 @@
 
 - [ ] Faire passer `cd api && ./mvnw -B verify` sur Java 21 en local et en CI. Raccorder le test de démarrage au socle Testcontainers et retenir une seule source PostgreSQL pour les tests d’intégration. Aligner le fichier de profil de test sur son activation.
 - [ ] Vérifier le chargement de Flyway. Activer le contrôle JaCoCo à 70 % sur les classes métier dès leur première livraison. Documenter le démarrage local, les variables d’environnement et le SMTP de développement.
-- [ ] Isoler les valeurs de développement dans un profil dédié et exiger les secrets en production. Corriger les références CI/CD à `mypy` et `alembic` au moment d’aligner ces procédures.
+- [ ] Isoler les valeurs de développement dans un profil dédié et exiger les secrets en production. Appliquer les procédures CI et Flyway documentées.
 - **Validation** — Un nouvel environnement peut lancer l’API et les vérifications. Un test d’intégration utilise PostgreSQL 17, Flyway et la validation Hibernate.
 
 ## 1. Authentification et utilisateurs · US-01 à US-04
@@ -73,7 +65,7 @@
 ## 2. Prospects · US-05 à US-09
 
 - [ ] Ajouter la migration prospects, détails santé minimaux et notes datées. Centraliser la normalisation et le contrôle des doublons pour les créations et le futur import. Indexer la recherche et protéger la décision de création contre les soumissions concurrentes.
-- [ ] Exposer la liste filtrée, la création, la fiche, l’édition, l’historique, les notes et la suppression logique selon les droits confirmés. Créer le prospect en `new` et auditer les modifications. Ajouter le CSV pour le rôle validé.
+- [ ] Exposer la liste filtrée, la création, la fiche, l’édition, l’historique, les notes et l’archivage réservé à l’admin. Créer le prospect en `new` et auditer les modifications. Ajouter le CSV global réservé à l’admin.
 - [ ] Livrer liste, formulaire et fiche. Tester le 403 entre portefeuilles, un doublon invisible, deux créations simultanées et le dépassement explicite. Vérifier la recherche sur 1 000 fiches.
 - **Validation** — Un gestionnaire crée, retrouve et modifie une fiche, voit son historique et peut traiter une alerte doublon dans son périmètre.
 
@@ -86,27 +78,27 @@
 ## 4. Devis, offres et approbation · US-13 à US-20
 
 - [ ] Ajouter assureurs, offres, devis, compteur par année, approbation et taux assurant une paire unique assureur × branche. Générer le numéro en transaction et vérifier son unicité sous concurrence et au changement d’année. Initialiser la validité à 30 jours calendaires.
-- [ ] Exposer la création et l’édition du brouillon, la saisie manuelle des offres, la recommandation et les actions distinctes de soumission, d’approbation, de refus et d’envoi. Vérifier que l’offre recommandée appartient au devis. Autoriser le suivi des résultats et expirer les devis envoyés au-delà de leur validité via une tâche quotidienne idempotente.
-- [ ] Auditer les transitions dans la même transaction. Tester les seuils de 1 000 000 et 1 000 001 XOF, une approbation devenue obsolète après modification, une tentative d’envoi par un assistant et les courses entre édition et approbation. Appliquer les filtres de rôle aux commissions et stocker les valeurs retenues.
+- [ ] Exposer la création et l’édition du brouillon, la saisie manuelle des offres, la recommandation et les actions distinctes de soumission, d’approbation, de retour au brouillon, de préparation du PDF et de confirmation d’envoi. Jusqu’au lot PDF, vérifier les garde-fous de transition au niveau des tests métier. Vérifier que l’offre recommandée appartient au devis. Autoriser le suivi des résultats et expirer les devis envoyés au-delà de leur validité via une tâche quotidienne idempotente.
+- [ ] Auditer les transitions dans la même transaction. Tester les seuils de 1 000 000 et 1 000 001 XOF, une approbation devenue obsolète après modification, une tentative d’envoi par un assistant et les courses entre édition et approbation. Appliquer les filtres de rôle aux commissions et figer les valeurs à l’acceptation de l’offre choisie.
 - [ ] Livrer le comparatif, la recommandation, l’autosauvegarde toutes les 60 secondes et la file d’approbation. Rendre visibles les conflits de version afin qu’un brouillon ancien n’écrase pas une modification récente.
 - **Validation** — Un gestionnaire compare trois offres, recommande l’une d’elles et envoie le devis après approbation si le seuil l’exige. L’historique présente les actions effectuées.
 
 ## 5. PDF client · US-21 et US-22
 
-- [ ] Exposer `GET /quotes/{id}/pdf` avec contrôle du rôle et de la propriété. Refuser les devis incomplets avec `QUOTE_INCOMPLETE`. Fournir à OpenPDF une projection dédiée contenant uniquement les champs validés pour le document.
+- [ ] Exposer la préparation du PDF final et son téléchargement avec contrôle du rôle et de la propriété. Brancher la confirmation de transmission au PDF préparé. Refuser les devis incomplets avec `QUOTE_INCOMPLETE`. Fournir à OpenPDF une projection dédiée contenant uniquement les champs validés pour le document.
 - [ ] Afficher en-tête, comparatif, recommandation et mentions approuvées. Tester le texte extrait d’un PDF dont le devis contient taux et montant de commission. Vérifier les champs attendus, l’absence du libellé et des valeurs de commission dans le contenu, ainsi que le refus pour fiche incomplète.
 - **Validation** — Le gestionnaire peut prévisualiser et télécharger le PDF. Le contrôle automatique de BR-04 passe pour chaque route qui peut servir un PDF.
 
 ## 6. Tableau de bord · US-23 et US-24
 
 - [ ] Exposer `GET /dashboard/volumes` et `GET /dashboard/conversion` aux rôles prévus. Utiliser les dates de création, d’envoi et d’acceptation enregistrées pour calculer les indicateurs PostgreSQL.
-- [ ] Livrer les vues mensuelles et par gestionnaire. Vérifier une acceptation le mois suivant, un changement de propriétaire, un mois sans envoi et un devis expiré.
+- [ ] Livrer les vues mensuelles et par gestionnaire. Rattacher le résultat au mois du premier envoi et au propriétaire à cet envoi. Vérifier une acceptation le mois suivant, un changement de propriétaire, un mois sans envoi et un devis expiré.
 - **Validation** — Une série de devis préparée à l’avance produit les volumes et le taux attendus, vérifiables à la main.
 
 ## 7. Import Excel · US-25
 
 - [ ] Confirmer les colonnes et la règle d’affectation du propriétaire sur un échantillon anonymisé. Exposer `POST /imports/prospects` à l’admin. Réutiliser les règles de création et de doublons, y compris entre lignes du même lot.
-- [ ] Contrôler le lot avant insertion. Enregistrer une empreinte unique du fichier, les lignes insérées et le rapport dans la même transaction. Lors d’une nouvelle soumission du même fichier, restituer le rapport du lot existant. Inclure numéro de ligne et raison pour chaque anomalie.
+- [ ] Contrôler le lot avant insertion. Enregistrer une clé unique composée de l’empreinte du fichier et du mode de normalisation, les lignes insérées et le rapport dans la même transaction. Lors d’une nouvelle soumission du même fichier et du même mode, restituer le rapport du lot existant. Inclure numéro de ligne et raison pour chaque anomalie.
 - [ ] Livrer l’écran d’import et le rapport. Tester ~900 lignes, un fichier illisible, les doublons, le rejeu, deux imports identiques simultanés et la reprise après échec transactionnel.
 - **Validation** — Chaque ligne est importée ou expliquée. Un second envoi du fichier produit le même rapport.
 
@@ -116,7 +108,7 @@
 - [ ] Configurer HTTPS, supervision, alertes et sauvegardes quotidiennes chiffrées hors site avec 30 jours de rétention. Tester une restauration sur staging et vérifier les objectifs de perte maximale de 24 h et de reprise de 4 h.
 - [ ] Faire valider les points OP-01 et OP-02 de conformité, les champs exportables et les procédures de gestion des données avant l’usage de données réelles. Vérifier les exigences non fonctionnelles sur staging, les parcours clavier et la revue visuelle avec `devibe-scan`.
 - [ ] Exécuter les sept scénarios de [recette](../../09-recette/01-uat-plan.md), consigner les résultats et recueillir la validation prévue. Compléter les manuels utilisateur et admin, les contacts d’exploitation et le dossier de passation.
-- **Validation** — Le lancement est conditionné par la recette, le contrôle BR-04, un exercice de restauration et la validation des points de conformité ouverts.
+- **Validation** — La démo est conditionnée par la vérification des parcours livrés et un exercice de restauration. L’ouverture à des données réelles nécessite en plus les validations de conformité.
 
 ## Cas à protéger en priorité
 

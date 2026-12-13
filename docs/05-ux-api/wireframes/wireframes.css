@@ -1,0 +1,68 @@
+:root {
+  color: #142c3e;
+  background: #f2f5f7;
+  font: 100%/1.5 "Segoe UI", system-ui, sans-serif;
+  --navy: #102c42;
+  --action: #174b6d;
+  --accent: #f4aa71;
+  --muted: #506576;
+  --line: #a5b5c1;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--action); text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
+p { margin-block: .45rem 1rem; }
+h1, h2 { line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+h2 { font-size: 1.2rem; }
+
+.header {
+  background: var(--navy);
+  color: white;
+  border-bottom: 3px solid var(--accent);
+  padding: 1rem max(1.25rem, calc((100vw - 70rem) / 2));
+}
+.header strong { display: block; }
+.header a { color: white; }
+main { width: min(70rem, calc(100% - 2.5rem)); margin: 2rem auto; }
+.intro { color: var(--muted); }
+.workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: 1.25rem; align-items: start; }
+.workspace > * { min-width: 0; }
+.panel { background: white; border: 1px solid var(--line); padding: clamp(1rem, 2vw, 1.5rem); }
+.toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 1.25rem 0; }
+.toolbar .field { flex: 1 1 11rem; margin: 0; }
+.action {
+  display: inline-block;
+  background: var(--action);
+  color: white;
+  font-weight: 650;
+  padding: .65rem .85rem;
+  text-decoration: none;
+  min-height: 2.75rem;
+}
+.field { display: block; font-weight: 650; margin: .9rem 0; }
+.field span {
+  display: block;
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  margin-top: .25rem;
+  padding: .5rem .65rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { vertical-align: top; padding: .7rem .5rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+th { color: var(--muted); }
+details { border-top: 1px solid var(--line); padding: .85rem 0; }
+summary { font-weight: 650; cursor: pointer; }
+.notice { border-left: 4px solid var(--accent); padding: .65rem .85rem; background: #f2f5f7; }
+.error { border-left-color: #982b2b; color: #7d2424; }
+.login { width: min(100%, 28rem); }
+#invitation, #droits, #etat-compte { scroll-margin-top: 1rem; }
+
+@media (max-width: 48rem) {
+  .workspace { grid-template-columns: 1fr; }
+  th, td { padding-inline: .35rem; }
+}
