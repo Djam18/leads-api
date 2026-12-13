@@ -21,6 +21,8 @@ and monitored — by someone who did not build it.
 | 03 | \`03-backup-restore.md\` | Backup policy and restore procedure | Target design |
 | 04 | \`04-monitoring.md\` | What we watch, alerts | Draft |
 
+| 05 | [Démo portfolio](05-demo-portfolio.md) | Démo locale, aperçu distant et preuve de livraison | Mode local documenté |
+
 ## Changelog
 
 | Version | Date | Author | Change |

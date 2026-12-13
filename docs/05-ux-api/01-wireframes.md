@@ -16,8 +16,8 @@ will be built, so wireframes are drawn once and only once.
 
 | ID | Screen | Role | Stories | Increment |
 |---|---|---|---|---|
-| W-01 | Login | all | US-01, US-02 | 1 |
-| W-02 | User management | admin | US-03 | 1 |
+| [W-01](wireframes/W-01-connexion.html) | Login | all | US-01, US-02 | 1 |
+| [W-02](wireframes/W-02-utilisateurs.html) | User management | admin | US-03, US-04 | 1 |
 | W-03 | Prospect list (search + filters) | AM, SM | US-07 | 2 |
 | W-04 | Prospect detail (tabs: info, history, quotes) | AM, SM | US-06, US-08, US-09 | 2 |
 | W-05 | Prospect create/edit | AM, SM | US-05, US-06 | 2 |
@@ -34,8 +34,7 @@ will be built, so wireframes are drawn once and only once.
 
 ## Low-fidelity files
 
-Place `.svg` or `.png` files under `wireframes/`. Naming:
-`W-01-login.png`, `W-02-users.png`, etc.
+W-01 documents the existing login interface. W-02 proposes the next account-administration screen. Both files open locally in a browser and require no build or account. W-03 to W-15 remain planned. Add the corresponding wireframes as each increment enters design, with states and review notes linked from the increment journal.
 
 ## Changelog
 

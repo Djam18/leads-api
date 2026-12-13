@@ -80,15 +80,11 @@ The portfolio baseline is recorded in D-009. Review changes against the deployme
   **Note**: Spring Boot uses ~2x the RAM of FastAPI, so 4 GB (not 2 GB)
   is the floor for this VPS.
 
-## ADR-A5 — Authentication: JWT + refresh tokens via Spring Security
+## ADR-A5 — Authentication for the ACC portal
 
-- **Status**: accepted
-- **Context**: the browser uses a JWT for access and the server must revoke the session immediately.
-- **Decision**: short-lived access JWT (15 min, signed with HS256 or RS256)
-  + rotating refresh token in an HttpOnly cookie. PostgreSQL stores the session and active token digest. The server verifies session validity and current permissions on protected requests.
-- **Alternatives considered**: server-side sessions (needs a session store),
-  OAuth providers (adds a dependency the client won't manage).
-- **Consequences**: deactivation and role changes revoke existing sessions. Idle expiry is eight hours and the access JWT lifetime is fifteen minutes.
+- **Current implementation**: the initial demo uses a 15-minute bearer JWT, a rotating refresh cookie and PostgreSQL-backed session validation.
+- **Target decision**: same-origin server-side sessions with an opaque cookie and Spring Security CSRF protection. See the [authentication decision and transition plan](06-authentication-decision.md).
+- **Contract**: the [published OpenAPI](../05-ux-api/openapi.yaml) follows the implementation. Change the frontend, API contract and session regression tests together at transition.
 
 ## ADR-A6 — PDF generation: OpenPDF server-side
 

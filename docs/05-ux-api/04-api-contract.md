@@ -53,6 +53,10 @@ The first login slice publishes `POST /auth/login`, `POST /auth/refresh`,
 
 ## Target contracts before implementation
 
+Authentication is expected to move to an opaque same-origin session cookie. The [migration decision](../03-architecture/06-authentication-decision.md) defines which Bearer and refresh operations are replaced. The OpenAPI published today still describes the JWT slice.
+
+For user administration, define contracts for the searchable account list, invitation, role change, deactivation, unlock and password-reset request. Acceptance cases include a duplicate invitation, the last active admin, forbidden access and revocation after role change. The [W-02 wireframe](wireframes/W-02-utilisateurs.html) provides the UI reference.
+
 - Quote edits and workflow commands carry the expected revision. Return HTTP 409 with a stable conflict code when the revision changed. The UI loads the current revision and preserves the user’s unsaved input for review.
 - Confirming a dispatch twice for the same preparation returns the stored result. For replayable quote creation, the API binds the idempotency key to the actor, operation and request body. A key reused with a different body returns a conflict. Imports use the file digest and explicit normalisation mode as their replay key.
 - Planned routes also cover prospect history, dated notes, reassignment, targeted data exports and the accepted or rejected response on a sent quote. Confirm the request and response schema with each implementation lot.

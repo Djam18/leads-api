@@ -14,6 +14,8 @@ protection, and audit are enforced, before any code is written.
 
 ## Authentication
 
+The bullets below describe the published JWT slice and its account-management requirements. The [authentication decision](06-authentication-decision.md) describes the server-side session target. Scope the migration and CSRF tests to the implementation lot.
+
 - Passwords hashed with BCrypt (Spring Security default), cost 12.
   Argon2 is an acceptable alternative if performance allows (NFR-11).
 - Account lock after 5 failed attempts for 15 min (US-01).

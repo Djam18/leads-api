@@ -18,7 +18,7 @@ for this increment, per the Definition of Done.
 
 - User stories: US-01 to US-04
 - First slice: sign-in, session refresh and revocation, current account and role, login audit (US-01, US-02 and part of US-04).
-- Follow-up slice: admin account management, manually unlocking an account, invitations and password reset (US-01, US-03 and US-04).
+- Follow-up slice: admin account management, manually unlocking an account, invitations and password reset (US-01, US-03 and US-04). [W-02](../05-ux-api/wireframes/W-02-utilisateurs.html) and target acceptance cases are ready for design review. Align this implementation with the [session transition decision](../03-architecture/06-authentication-decision.md) before publishing the next contract.
 
 ## Demo script (target: 5 to 10 minutes)
 
