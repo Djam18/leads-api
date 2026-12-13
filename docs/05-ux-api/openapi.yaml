@@ -1,0 +1,200 @@
+openapi: 3.1.0
+info:
+  title: API Agossou Courtage & Conseil
+  version: 0.0.1
+  description: Contrat du premier lot de connexion. Les ressources sont ajoutées au fil des lots.
+servers:
+  - url: /api/v1
+tags:
+  - name: Authentification
+paths:
+  /auth/login:
+    post:
+      tags: [Authentification]
+      operationId: login
+      summary: Ouvrir une session
+      description: Cinq échecs verrouillent le compte pendant 15 minutes. La réponse publique reste identique pour les identifiants invalides, les comptes désactivés, verrouillés ou inconnus.
+      parameters:
+        - $ref: '#/components/parameters/BrowserAction'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/IssuedSession'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          description: Identifiants incorrects.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example: { code: AUTH_INVALID, message: Identifiants incorrects. }
+        '403':
+          $ref: '#/components/responses/ClientRequired'
+  /auth/refresh:
+    post:
+      tags: [Authentification]
+      operationId: refresh
+      summary: Renouveler la session
+      description: Présenter le cookie courant. Chaque renouvellement réussi remplace le cookie et invalide sa valeur précédente. Sérialiser les renouvellements du même navigateur.
+      security:
+        - refreshCookie: []
+      parameters:
+        - $ref: '#/components/parameters/BrowserAction'
+      responses:
+        '200':
+          $ref: '#/components/responses/IssuedSession'
+        '401':
+          $ref: '#/components/responses/SessionRequired'
+        '403':
+          $ref: '#/components/responses/ClientRequired'
+  /auth/session:
+    get:
+      tags: [Authentification]
+      operationId: currentSession
+      summary: Obtenir le compte de la session courante
+      security:
+        - accessToken: []
+      responses:
+        '200':
+          description: Compte authentifié et rôle courant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionUser'
+        '401':
+          $ref: '#/components/responses/SessionRequired'
+  /auth/logout:
+    post:
+      tags: [Authentification]
+      operationId: logout
+      summary: Fermer la session
+      description: Révoque la session désignée par le JWT ou le cookie de renouvellement. Une session déjà absente renvoie également 204.
+      security:
+        - accessToken: []
+        - refreshCookie: []
+        - {}
+      parameters:
+        - $ref: '#/components/parameters/BrowserAction'
+      responses:
+        '204':
+          description: Session fermée et cookie effacé.
+          headers:
+            Set-Cookie:
+              description: Expire le cookie acc_refresh.
+              schema:
+                type: string
+        '403':
+          $ref: '#/components/responses/ClientRequired'
+components:
+  parameters:
+    BrowserAction:
+      name: X-ACC-Client
+      in: header
+      required: true
+      description: En-tête exigé sur les actions qui manipulent le cookie. L’application web l’envoie depuis la même origine.
+      schema:
+        type: string
+        const: '1'
+  securitySchemes:
+    accessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: acc_refresh
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 72
+          description: Les mots de passe sont limités à 72 octets UTF-8.
+    SessionUser:
+      type: object
+      required: [id, email, fullName, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [admin, sales_manager, account_manager, assistant]
+    SessionTokens:
+      type: object
+      required: [accessToken, tokenType, expiresIn, user]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          const: Bearer
+        expiresIn:
+          type: integer
+          const: 900
+        user:
+          $ref: '#/components/schemas/SessionUser'
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+  responses:
+    IssuedSession:
+      description: JWT d’accès de 15 minutes et nouveau cookie de renouvellement. La session expire après 8 heures d’inactivité.
+      headers:
+        Set-Cookie:
+          description: Cookie acc_refresh, HttpOnly, SameSite=Strict et Secure sous HTTPS.
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SessionTokens'
+    InvalidRequest:
+      description: Corps JSON incompatible avec le contrat.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example: { code: AUTH_INVALID_REQUEST, message: Vérifiez votre e-mail et votre mot de passe. }
+    SessionRequired:
+      description: Session absente, expirée ou révoquée.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example: { code: AUTH_REQUIRED, message: Connectez-vous pour continuer. }
+    ClientRequired:
+      description: En-tête X-ACC-Client absent ou incorrect.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example: { code: AUTH_CLIENT_REQUIRED, message: Requête de connexion non autorisée. }

@@ -1,6 +1,6 @@
 ---
 title: API contract
-version: 0.2
+version: 0.3
 status: in review
 date: 2026-12-15
 author: Technical Architect
@@ -26,21 +26,15 @@ folder. This file explains what is not obvious in the YAML.
 
 ## Implementation note
 
-The reference implementation uses **Spring Boot with springdoc-openapi**,
-which generates the OpenAPI spec from controller annotations. This means
-`openapi.yaml` can either be:
+Spring Boot serves the committed contract at `/openapi.yaml`, and the project's
+Swagger UI loads it. Only implemented endpoints appear in the YAML. Update the
+YAML, request and response expectations, and relevant regression tests with
+every API change. Increment the document version when the published contract
+changes.
 
-- **generated** by the running app at `/v3/api-docs` (fastest path), then
-  committed to this folder, or
-- **written first** (contract-first) and used to generate controller interfaces
-  via `openapi-generator-maven-plugin`.
-
-**Decision at Increment 1**: start with code-first + commit the generated
-YAML. Revisit contract-first only if the frontend team is separate and needs
-to move before the backend.
-
-If the stack is reopened (OP-11), the OpenAPI contract remains the source of
-truth — only the generator changes.
+The first login slice publishes `POST /auth/login`, `POST /auth/refresh`,
+`GET /auth/session` and `POST /auth/logout`. Login, refresh and logout require
+`X-ACC-Client: 1` and use the same origin in the web application.
 
 ## Resource list (MVP)
 
@@ -62,4 +56,4 @@ truth — only the generator changes.
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Technical Architect | Created |
-| 0.2 | 2026-12-15 | Technical Architect | Spring Boot / springdoc-openapi note added |
+| 0.2 | 2026-12-15 | Technical Architect | Spring Boot / springdoc-openapi note added || 0.3 | 2026-12-13 | Developer | Published first login routes and versioned contract workflow |

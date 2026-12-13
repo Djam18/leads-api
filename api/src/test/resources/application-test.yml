@@ -1,0 +1,32 @@
+acc:
+  test:
+    postgres: ${ACC_TEST_DB_URL:container}
+
+spring:
+  datasource:
+    url: ${ACC_TEST_DB_URL:jdbc:postgresql://127.0.0.1:5432/acc_leads_test}
+    username: ${ACC_TEST_DB_USERNAME:acc_leads}
+    password: ${ACC_TEST_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  mail:
+    host: localhost
+    port: 3025
+
+logging:
+  level:
+    bj.acc.api: INFO
+    org.hibernate.SQL: WARN
+app:
+  auth:
+    jwt-secret: acc-test-signing-key-used-only-for-automated-tests
+    secure-cookie: false
+
+management:
+  health:
+    mail:
+      enabled: false

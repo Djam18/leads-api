@@ -1,6 +1,6 @@
 ---
 title: Increment 1 — Authentication and roles
-version: 0.1
+version: 0.2
 status: draft
 date: 2026-12-15
 author: Developer
@@ -17,17 +17,18 @@ for this increment, per the Definition of Done.
 ## Scope
 
 - User stories: US-01 to US-04
-- Business rules touched: _(to fill when started)_
+- First slice: sign-in, session refresh and revocation, current account and role, login audit (US-01, US-02 and part of US-04).
+- Follow-up slice: admin account management, manually unlocking an account, invitations and password reset (US-01, US-03 and US-04).
 
 ## Demo script (target: 5 to 10 minutes)
 
-1. _(to fill before the demo)_
-2. _(...)_
-3. _(...)_
+1. Open the sign-in page and verify the generic error with incorrect credentials.
+2. Sign in as the initial admin and check the displayed role.
+3. Reload the page to restore the session, then sign out and verify the session is revoked.
 
 ## Delivered
 
-- _(date)_ — _(what was shown)_ — _(verdict: accepted / changes requested)_
+- 2026-12-13 — First login slice implemented and exercised locally on PostgreSQL 17. OpenAPI published. Client acceptance remains pending.
 
 ## Client feedback
 
@@ -53,3 +54,4 @@ for this increment, per the Definition of Done.
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Project Manager | Template created |
+| 0.2 | 2026-12-13 | Developer | Scoped the first login slice and its OpenAPI contract |

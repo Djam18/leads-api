@@ -1,6 +1,6 @@
 ---
 title: Test plan
-version: 0.1
+version: 0.2
 status: in progress
 date: 2026-12-15
 author: Testeur
@@ -26,10 +26,15 @@ filled increment by increment, as tests are written.
 
 ## Filled so far
 
-_(empty — filled as increments are delivered)_
+| TC | Type | US | Coverage |
+|---|---|---|---|
+| TC-US-01-session | integration | US-01, US-02, US-04 | Valid credentials, normalized email, role, login audit, cookie rotation and server-side revocation. |
+| TC-US-01-lock | integration | US-01 | Five failed attempts, generic denial including unknown accounts, recovery after the lock expires. |
+| TC-US-02-cookie-actions | integration | US-02 | Browser action header required and OpenAPI contract served. |
 
 ## Changelog
 
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-15 | Testeur | Created |
+| 0.2 | 2026-12-13 | Developer | Record the login and session regression tests |
