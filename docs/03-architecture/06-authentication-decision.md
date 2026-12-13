@@ -1,6 +1,6 @@
 # Authentification du portail ACC
 
-**Décision D-010 · 13 décembre 2026.** La branche `feature/connexion` applique la session serveur au premier parcours de connexion. Le [contrat OpenAPI](../05-ux-api/openapi.yaml) décrit les routes disponibles.
+**Décision D-010 · 13 décembre 2026.** La branche `feature/auth-connexion-session` applique la session serveur au premier parcours de connexion. Le [contrat OpenAPI](../05-ux-api/openapi.yaml) décrit les routes disponibles.
 
 ## Mécanisme cible
 

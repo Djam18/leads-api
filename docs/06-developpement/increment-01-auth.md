@@ -30,7 +30,7 @@ for this increment, per the Definition of Done.
 
 - 2026-12-13 — First login slice implemented and exercised locally on PostgreSQL 17. OpenAPI published. Client acceptance remains pending.
 
-- 2026-12-14 — The sign-in slice on `feature/connexion` uses the PostgreSQL-backed session, CSRF protection and the BCrypt-to-Argon2id migration. OpenAPI describes the cookie-based contract. Verified on PostgreSQL 17 with seven passing Maven tests and a separate V1-to-V2 migration check using existing account and session rows. The frontend build and design scan passed.
+- 2026-12-14 — The sign-in slice on `feature/auth-connexion-session` uses the PostgreSQL-backed session, CSRF protection and the BCrypt-to-Argon2id migration. OpenAPI describes the cookie-based contract. Verified on PostgreSQL 17 with seven passing Maven tests and a separate V1-to-V2 migration check using existing account and session rows. The frontend build and design scan passed.
 
 - 2026-12-14 — The sign-in test suite now covers bootstrap, the migration from a populated V1 schema, both session deadlines, account changes and the login form in Chromium. The local verification passed 24 Maven cases and 3 Chromium scenarios. The staging demo and acceptance remain pending.
 

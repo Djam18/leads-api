@@ -14,7 +14,7 @@
 - [Le socle Testcontainers](../../../api/src/test/java/bj/acc/api/AbstractIntegrationTest.java) existe. [Le test de démarrage](../../../api/src/test/java/bj/acc/api/ApiApplicationTests.java) n’en hérite pas et [la CI](../../../.github/workflows/ci.yml) démarre aussi un service PostgreSQL.
 - Vérification locale du 13 décembre 2026. `./mvnw -o -B verify` atteint le test de démarrage, puis échoue à la création du contexte Spring avec `Failed to determine a suitable driver class`. Le fichier `src/test/resources/application.yml` porte le même nom que la configuration principale et ne définit pas de connexion. Le placer dans le profil `test` et raccorder le test de démarrage à la connexion Testcontainers dans le premier lot.
 - Au démarrage du plan, le dépôt contenait le squelette Spring Boot. Le premier lot ajoute une migration d’identité, le parcours de connexion React et son contrat OpenAPI.
-- Le point de départ était la branche `develop`. Le premier lot se fait sur `feature/connexion`, conformément au [guide Git](../../04-setup-technique/branching.md), qui prévoit des branches courtes. La branche distante `master` contient un backend multitenant distinct. L’intégration des deux historiques reste une décision de projet avant une PR de livraison.
+- Le point de départ était la branche `develop`. Le parcours de connexion est livré sur `feature/auth-connexion-session`, conformément au [guide Git](../../04-setup-technique/branching.md), qui prévoit des branches courtes. La branche distante `master` contient un backend multitenant distinct. L’intégration des deux historiques reste une décision de projet avant une PR de livraison.
 
 ## Organisation proposée
 
@@ -56,6 +56,8 @@ Les [décisions portfolio D-005 à D-009](../../00-cadrage/06-key-decisions.md) 
 - **Validation** — Un nouvel environnement peut lancer l’API et les vérifications. Un test d’intégration utilise PostgreSQL 17, Flyway et la validation Hibernate.
 
 ## 1. Authentification et utilisateurs · US-01 à US-04
+
+Le lot [W-02, administration des comptes](../../05-ux-api/wireframes/W-02-utilisateurs.html) se poursuit sur `feature/auth-administration-comptes` à partir du parcours de connexion validé localement.
 
 - [ ] Créer `V1__identity.sql` pour utilisateurs, sessions et audit, avec amorçage du premier admin. Ajouter les jetons à usage unique dans la migration du lot invitations et réinitialisation.
 - [x] Exposer `POST /auth/login`, `POST /auth/logout`, `GET /auth/session` et `GET /auth/csrf` sur la branche de connexion. Conserver le verrouillage au cinquième échec pour 15 minutes.
