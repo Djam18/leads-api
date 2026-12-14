@@ -127,6 +127,21 @@ class ProspectsTests extends AbstractIntegrationTest {
     }
 
     @Test
+    void seedsFiftyFourRowsAndPreservesEditedAndArchivedFixtures() {
+        var fixture = new DemoProspects(sql);
+        fixture.run(null);
+        sql.sql("""
+                UPDATE prospects SET full_name = 'Démo modifiée', phone = '+2290197550012',
+                  email = 'modifie@acc.test', deleted_at = now()
+                WHERE email = 'prospect-demo-1@acc.test'
+                """).update();
+        fixture.run(null);
+        assertThat(sql.sql("SELECT count(*) FROM prospects").query(Long.class).single()).isEqualTo(54);
+        assertThat(sql.sql("SELECT full_name FROM prospects WHERE deleted_at IS NOT NULL").query(String.class).single())
+                .isEqualTo("Démo modifiée");
+    }
+
+    @Test
     void retrievesASearchedRecordAmongOneThousandProspects() throws Exception {
         sql.sql("""
                 INSERT INTO prospects (id, owner_id, full_name, phone, line_of_interest, email)
