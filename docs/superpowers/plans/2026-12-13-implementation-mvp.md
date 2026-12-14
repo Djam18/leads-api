@@ -13,7 +13,7 @@
 - [Le module Maven](../../../api/pom.xml) contient les dépendances Spring et JaCoCo. JaCoCo produit un rapport, et le seuil de couverture reste à configurer.
 - [Le socle Testcontainers](../../../api/src/test/java/bj/acc/api/AbstractIntegrationTest.java) fournit PostgreSQL 17 au [test de démarrage](../../../api/src/test/java/bj/acc/api/ApiApplicationTests.java) et aux tests d’intégration en [CI](../../../.github/workflows/ci.yml).
 - Au démarrage du plan, le dépôt contenait le squelette Spring Boot. Le premier lot ajoute une migration d’identité, le parcours de connexion React et son contrat OpenAPI.
-- Le point de départ était la branche `develop`. Le premier lot se fait sur `feature/auth-connexion-session`, conformément au [guide Git](../../04-setup-technique/branching.md), qui prévoit des branches courtes. La branche distante `master` contient un backend multitenant distinct. L’intégration des deux historiques reste une décision de projet avant une PR de livraison.
+- Le parcours de connexion et la CI/CD sont préparés sur `feature/auth-connexion-session` pour intégration à `develop`. La branche distante `master` contient un backend multitenant distinct. Voir la [stratégie Git](../../04-setup-technique/branching.md).
 
 ## Organisation proposée
 
@@ -56,10 +56,12 @@ Les [décisions portfolio D-005 à D-009](../../00-cadrage/06-key-decisions.md) 
 
 ## 1. Authentification et utilisateurs · US-01 à US-04
 
-- [ ] Créer `V1__identity.sql` pour utilisateurs, sessions et audit, avec amorçage du premier admin. Ajouter les jetons à usage unique dans la migration du lot invitations et réinitialisation.
+Le lot [W-02, administration des comptes](../../05-ux-api/wireframes/W-02-utilisateurs.html) se poursuit sur `feature/auth-administration-comptes` à partir du parcours de connexion validé localement.
+
+- [x] Créer les tables d’identité, de session et d’audit, avec amorçage du premier admin. Ajouter les liens à usage unique et la file des courriels dans `V3__account_administration.sql`.
 - [x] Exposer `POST /auth/login`, `POST /auth/logout`, `GET /auth/session` et `GET /auth/csrf` sur la branche de connexion. Conserver le verrouillage au cinquième échec pour 15 minutes.
-- [ ] Ajouter les opérations d’invitation et de réinitialisation, `/users` et l’action de déverrouillage. Tester la consommation unique des jetons et protéger transactionnellement le dernier admin actif.
-- [ ] Initialiser `front/` avec Vite et TypeScript. Livrer la connexion, la déconnexion et l’administration des comptes. Versionner le premier OpenAPI. Lancer le build frontend, son analyse statique et `devibe-scan front`.
+- [x] Ajouter les opérations d’invitation et de réinitialisation, `/users` et le déverrouillage. Tester la consommation unique des liens et protéger transactionnellement le dernier admin actif.
+- [x] Livrer la connexion, la déconnexion et W-02 dans `front/` avec Vite et TypeScript. Versionner OpenAPI et exécuter le build frontend, son analyse statique et `devibe-scan front`.
 - **Validation** — Un admin invite un utilisateur, la personne active son compte, se connecte et accède à son écran. Un rôle sans permission reçoit 403 et un accès révoqué reçoit 401.
 
 ## 2. Prospects · US-05 à US-09

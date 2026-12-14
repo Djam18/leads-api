@@ -5,7 +5,7 @@ Le [workflow GitHub Actions](../../.github/workflows/ci.yml) s’exécute sur le
 ## Intégration continue
 
 - **API.** Java 21 et `./mvnw -B verify`. Testcontainers fournit PostgreSQL 17. Les rapports Maven et JaCoCo sont joints à l’exécution.
-- **Frontend.** Node.js 22, `npm ci` et `npm run build`. Playwright exécute les scénarios Chromium sur une pile Compose isolée, avec le premier compte amorcé par l’API. La pile et ses volumes de test sont supprimés en fin de job.
+- **Frontend.** Node.js selon `.nvmrc`, `npm ci`, `npm run lint` et `npm run build`. Playwright exécute les scénarios Chromium sur une pile Compose isolée, avec le premier compte amorcé par l’API et les courriels de test capturés par Mailpit. La pile et ses volumes de test sont supprimés en fin de job.
 
 Les modifications d’API mettent à jour le contrat OpenAPI et les tests fonctionnels qui couvrent le changement. Suivre le seuil JaCoCo de 70 % sur la logique métier livrée. Dès le lot PDF, vérifier dans le document les champs publics attendus et l’absence des valeurs de commission.
 
