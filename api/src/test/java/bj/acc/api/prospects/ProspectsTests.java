@@ -45,6 +45,20 @@ class ProspectsTests extends AbstractIntegrationTest {
     }
 
     @Test
+    void filtersPipelineAndRejectsInvalidOrOutOfPortfolioTransitions() throws Exception {
+        String id = create(manager, input("Pipeline", "0197550044", null));
+        String route = ROOT + "/" + id + "/status";
+        var contact = Map.of("stage", "contacted", "version", 0);
+        write(patch(route), login(user("account_manager")), contact).andExpect(status().isForbidden());
+        write(patch(route), manager, Map.of("stage", "quoted", "version", 0)).andExpect(status().isConflict());
+        write(patch(route), manager, contact).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("contacted"));
+        write(patch(route), manager, contact).andExpect(status().isConflict());
+        mvc.perform(get(ROOT).cookie(manager).param("status", "contacted")).andExpect(jsonPath("$.total").value(1));
+        mvc.perform(get(ROOT + "/" + id + "/history").cookie(manager))
+                .andExpect(jsonPath("$[*].type").value(org.hamcrest.Matchers.hasItem("prospect.status")));
+    }
+
+    @Test
     void createsSearchesEditsAndRecordsHistoryAndNotes() throws Exception {
         var payload = input("Aïcha Dossou", "01 97 55 00 01", " Contact@ACC.TEST ");
         String id = create(manager, payload);

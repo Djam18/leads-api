@@ -4,7 +4,7 @@ on:
   push:
     branches: [develop]
   pull_request:
-    branches: [develop, 'fix/frontend-api-foundation', 'feature/prospect-*']
+    branches: [develop, 'fix/frontend-api-foundation', 'feature/prospect-*', 'feature/sales-pipeline']
   workflow_dispatch:
 
 permissions:

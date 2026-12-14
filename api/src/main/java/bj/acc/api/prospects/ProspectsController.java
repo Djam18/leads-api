@@ -43,9 +43,10 @@ class ProspectsController {
     Prospect.Page list(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor,
             @RequestParam(defaultValue = "") @Size(max = 254) String q,
             @RequestParam(required = false) Prospect.Line line,
+            @RequestParam(defaultValue = "") @jakarta.validation.constraints.Pattern(regexp = "|new|contacted|qualified|quoted|won|lost") String status,
             @RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "20", name = "per_page") @Min(1) @Max(50) int size) {
-        return prospects.list(actor, q, line, page, size);
+        return prospects.list(actor, q, line, status, page, size);
     }
 
     @GetMapping("/owners")
@@ -100,6 +101,12 @@ class ProspectsController {
     Prospect update(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor, @PathVariable UUID id,
             @Valid @RequestBody Prospect.Input input) {
         return prospects.update(actor, id, input);
+    }
+
+    @PatchMapping("/{id}/status")
+    Prospect transition(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor, @PathVariable UUID id,
+            @Valid @RequestBody Prospect.Transition transition) {
+        return prospects.transition(actor, id, transition);
     }
 
     @PatchMapping("/{id}/assignment")

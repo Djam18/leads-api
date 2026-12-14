@@ -34,6 +34,7 @@ class ProspectStore {
     private static final String SAVE_HEALTH = ProspectQueries.read("save-health");
     private static final String COUNT = ProspectQueries.read("count").formatted(SCOPE, FILTER);
     private static final String LIST = ProspectQueries.read("list").formatted(PROJECTION, SCOPE, FILTER);
+    private static final String CHANGE_STAGE = ProspectQueries.read("change-stage");
     private static final String FIND = ProspectQueries.read("find").formatted(PROJECTION);
     private static final String LOCK_PROSPECT = ProspectQueries.read("lock-prospect").formatted(FIND);
 
@@ -45,12 +46,16 @@ class ProspectStore {
         this.json = json;
     }
 
-    Prospect.Page list(SessionUser actor, String query, Line line, int page, int size) {
+    Prospect.Page list(SessionUser actor, String query, Line line, String stage, int page, int size) {
         long total = filter(scoped(COUNT, actor),
-                query, line).query(Long.class).single();
+                query, line, stage).query(Long.class).single();
         var items = filter(scoped(LIST, actor),
-                query, line).param("size", size).param("offset", (long) (page - 1) * size).query(ProspectStore::map).list();
+                query, line, stage).param("size", size).param("offset", (long) (page - 1) * size).query(ProspectStore::map).list();
         return new Prospect.Page(items, total, page, size);
+    }
+
+    void changeStage(UUID id, String stage) {
+        sql.sql(CHANGE_STAGE).param("id", id).param("stage", stage).update();
     }
 
     Row find(UUID id, boolean lock) {
@@ -131,14 +136,14 @@ class ProspectStore {
                 .param("dependants", health.numberOfDependants()).update();
     }
 
-    private static JdbcClient.StatementSpec filter(JdbcClient.StatementSpec spec, String query, Line line) {
+    private static JdbcClient.StatementSpec filter(JdbcClient.StatementSpec spec, String query, Line line, String stage) {
         String q = query.strip();
         String canonical = q.toLowerCase(java.util.Locale.ROOT);
         var matching = java.util.Arrays.stream(Line.values())
                 .filter(branch -> branch.label().toLowerCase(java.util.Locale.ROOT).contains(canonical))
                 .map(Line::name).toList();
         String digits = q.matches("[+0-9 .()\\-]+") ? q.replaceAll("[^0-9]", "") : "";
-        return spec.param("q", q).param("matchingLines", matching.isEmpty() ? List.of("") : matching).param("line", line == null ? "" : line.name()).param("digits", digits);
+        return spec.param("stage", stage).param("q", q).param("matchingLines", matching.isEmpty() ? List.of("") : matching).param("line", line == null ? "" : line.name()).param("digits", digits);
     }
 
     private JdbcClient.StatementSpec scoped(String query, SessionUser actor) {

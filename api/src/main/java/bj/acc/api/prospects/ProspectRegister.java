@@ -17,8 +17,8 @@ class ProspectRegister {
         this.store = store;
     }
 
-    Prospect.Page list(SessionUser actor, String q, Prospect.Line line, int page, int size) {
-        return store.list(actor, q, line, page, size);
+    Prospect.Page list(SessionUser actor, String q, Prospect.Line line, String stage, int page, int size) {
+        return store.list(actor, q, line, stage, page, size);
     }
 
     Prospect get(SessionUser actor, UUID id) {
@@ -104,6 +104,24 @@ class ProspectRegister {
         store.lockContacts(phoneKey(previous.phone()), emailKey(previous.email()));
         store.archive(id);
         store.audit(id, actor.id(), "prospect.archive", previous, null, null);
+    }
+
+    @Transactional
+    Prospect transition(SessionUser actor, UUID id, Prospect.Transition input) {
+        if (actor.role() != UserRole.ACCOUNT_MANAGER) throw ProspectProblem.forbidden();
+        var before = accessible(actor, id, true);
+        requireVersion(before, input.version());
+        String target = input.stage().code();
+        boolean allowed = switch (before.status()) {
+            case "new" -> target.equals("contacted");
+            case "contacted" -> target.equals("qualified") || target.equals("lost");
+            default -> false;
+        };
+        if (!allowed) throw new ProspectProblem(HttpStatus.CONFLICT, "PROSPECT_TRANSITION", "Ce changement de statut est indisponible.");
+        store.changeStage(id, target);
+        var after = accessible(actor, id, false);
+        store.audit(id, actor.id(), "prospect.status", before, after, null);
+        return after;
     }
 
     private Prospect accessible(SessionUser actor, UUID id, boolean lock) {
