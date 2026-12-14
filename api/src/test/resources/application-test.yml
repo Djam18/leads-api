@@ -22,6 +22,9 @@ logging:
     bj.acc.api: INFO
     org.hibernate.SQL: WARN
 app:
+  accounts:
+    mail-enabled: false
+    link-secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
   bootstrap:
     admin-email: ""
     admin-password: ""

@@ -38,8 +38,8 @@ Fetch `GET /auth/csrf` before `POST /auth/login` or `POST /auth/logout`. A succe
 
 | Resource | Endpoints |
 |---|---|
-| auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/csrf`, `GET /auth/session`. Invitations, resets and unlock actions are planned. |
-| users | `GET/POST /users`, `GET/PATCH/DELETE /users/{id}` |
+| auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/csrf`, `GET /auth/session`. Account activation and password reset use `POST /auth/activate` and `POST /auth/reset-password`. |
+| users | `GET/POST /users`, `PATCH /users/{id}`, `POST /users/{id}/{invite,disable,enable,unlock,reset-password}` |
 | prospects | `GET/POST /prospects`, `GET/PATCH/DELETE /prospects/{id}` |
 | follow-ups | `GET/POST /prospects/{id}/follow-ups`, `PATCH /follow-ups/{id}` |
 | quotes | `GET/POST /quotes`, `GET/PATCH /quotes/{id}`, `POST /quotes/{id}/submit`, `POST /quotes/{id}/approve`, `POST /quotes/{id}/reject`, `POST /quotes/{id}/send` |
@@ -51,7 +51,11 @@ Fetch `GET /auth/csrf` before `POST /auth/login` or `POST /auth/logout`. A succe
 
 ## Target contracts before implementation
 
-For user administration, define contracts for the searchable account list, invitation, role change, deactivation, unlock and password-reset request. Acceptance cases include a duplicate invitation, the last active admin, forbidden access and revocation after role change. The [W-02 wireframe](wireframes/W-02-utilisateurs.html) provides the UI reference.
+W-02 uses the session cookie and CSRF header. Only administrators may access `/users`. The list accepts `q`, `status`, `page` and `per_page` and returns `{items, total, page, perPage}`. Each account exposes its identity, role, status and latest email delivery state.
+
+`POST /users` creates a pending account and queues its invitation in the same transaction. `PATCH /users/{id}` edits the name and role. The action endpoints return the updated account. A duplicate email, an invalid account state or a mutation removing the last active administrator returns 409.
+
+The recipient submits `{token, password}` to the activation or reset route. An invitation lasts 48 hours and a reset lasts one hour. The token authorizes one use. Reissuing a link invalidates its predecessor. Invalid, expired, superseded and consumed links share the same response. The [W-02 wireframe](wireframes/W-02-utilisateurs.html) provides the UI reference.
 
 - Quote edits and workflow commands carry the expected revision. Return HTTP 409 with a stable conflict code when the revision changed. The UI loads the current revision and preserves the user’s unsaved input for review.
 - Confirming a dispatch twice for the same preparation returns the stored result. For replayable quote creation, the API binds the idempotency key to the actor, operation and request body. A key reused with a different body returns a conflict. Imports use the file digest and explicit normalisation mode as their replay key.

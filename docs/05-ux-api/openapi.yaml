@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: API ACC
-  version: 0.2.0
-  description: Connexion du portail ACC par session serveur.
+  version: 0.3.0
+  description: Sessions et administration des comptes du portail ACC.
 servers:
   - url: /api/v1
 paths:
@@ -81,6 +81,121 @@ paths:
           description: Session fermée.
         '403':
           $ref: '#/components/responses/AuthError'
+  /auth/activate:
+    post:
+      operationId: activateAccount
+      summary: Activer un compte invité.
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        $ref: '#/components/requestBodies/AccountCompletion'
+      responses:
+        '204': {description: Lien consommé et mot de passe enregistré.}
+        '400': {$ref: '#/components/responses/AccountError'}
+        '403': {$ref: '#/components/responses/AuthError'}
+  /auth/reset-password:
+    post:
+      operationId: completePasswordReset
+      summary: Définir un nouveau mot de passe.
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        $ref: '#/components/requestBodies/AccountCompletion'
+      responses:
+        '204': {description: Lien consommé et mot de passe enregistré.}
+        '400': {$ref: '#/components/responses/AccountError'}
+        '403': {$ref: '#/components/responses/AuthError'}
+  /users:
+    get:
+      operationId: listAccounts
+      summary: Rechercher les comptes du cabinet.
+      security: [{sessionCookie: []}]
+      parameters:
+        - name: q
+          in: query
+          schema: {type: string, maxLength: 254}
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/AccountStatus'}
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, default: 1}
+        - name: per_page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+      responses:
+        '200':
+          description: Page filtrée des comptes.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccountPage'}
+        '400': {$ref: '#/components/responses/AccountError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/AuthError'}
+    post:
+      operationId: inviteAccount
+      summary: Créer un compte en attente et mettre son invitation en file.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/AccountEdit'
+                - type: object
+                  required: [email]
+                  properties:
+                    email: {type: string, format: email, maxLength: 254}
+      responses:
+        '201': {$ref: '#/components/responses/AccountResponse'}
+        '400': {$ref: '#/components/responses/AccountError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/AuthError'}
+        '409': {$ref: '#/components/responses/AccountError'}
+        '503': {$ref: '#/components/responses/AccountError'}
+  /users/{id}:
+    patch:
+      operationId: updateAccount
+      summary: Modifier le nom et le rôle du compte.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountEdit'}
+      responses:
+        '200': {$ref: '#/components/responses/AccountResponse'}
+        '400': {$ref: '#/components/responses/AccountError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/AuthError'}
+        '404': {$ref: '#/components/responses/AccountError'}
+        '409': {$ref: '#/components/responses/AccountError'}
+  /users/{id}/{action}:
+    post:
+      operationId: changeAccountState
+      summary: Administrer l’état ou les liens d’un compte.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Csrf'
+        - name: action
+          in: path
+          required: true
+          schema: {type: string, enum: [invite, disable, enable, unlock, reset-password]}
+      responses:
+        '200': {$ref: '#/components/responses/AccountResponse'}
+        '400': {$ref: '#/components/responses/AccountError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/AuthError'}
+        '404': {$ref: '#/components/responses/AccountError'}
+        '409': {$ref: '#/components/responses/AccountError'}
+        '503': {$ref: '#/components/responses/AccountError'}
 components:
   securitySchemes:
     sessionCookie:
@@ -95,7 +210,38 @@ components:
       description: Jeton fourni par GET /auth/csrf pour la session courante.
       schema:
         type: string
+    AccountId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  requestBodies:
+    AccountCompletion:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [token, password]
+            properties:
+              token: {type: string, pattern: '^[A-Za-z0-9_-]{43}$'}
+              password: {type: string, format: password, minLength: 12, maxLength: 72}
   responses:
+    AccountResponse:
+      description: Compte du cabinet et état du dernier envoi.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CabinetAccount'}
+    AccountError:
+      description: Validation, conflit, compte introuvable ou service de courriel indisponible.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message]
+            properties:
+              code: {type: string}
+              message: {type: string}
     AuthError:
       description: Erreur d’authentification ou de validation.
       content:
@@ -115,3 +261,35 @@ components:
         email: {type: string, format: email}
         fullName: {type: string}
         role: {type: string, enum: [admin, sales_manager, account_manager, assistant]}
+    AccountStatus:
+      type: string
+      enum: [ACTIVE, INVITED, LOCKED, DISABLED]
+    AccountEdit:
+      type: object
+      required: [fullName, role]
+      properties:
+        fullName: {type: string, minLength: 1, maxLength: 120}
+        role: {type: string, enum: [admin, sales_manager, account_manager, assistant]}
+    CabinetAccount:
+      allOf:
+        - $ref: '#/components/schemas/SessionUser'
+        - type: object
+          required: [status, delivery]
+          properties:
+            status: {$ref: '#/components/schemas/AccountStatus'}
+            delivery:
+              type: [object, 'null']
+              required: [purpose, state]
+              properties:
+                purpose: {type: string, enum: [invite, reset]}
+                state: {type: string, enum: [queued, sent, failed, cancelled, expired]}
+    AccountPage:
+      type: object
+      required: [items, total, page, perPage]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/CabinetAccount'}
+        total: {type: integer}
+        page: {type: integer}
+        perPage: {type: integer}

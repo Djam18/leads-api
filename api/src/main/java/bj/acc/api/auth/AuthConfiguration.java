@@ -68,7 +68,9 @@ class AuthConfiguration {
                         .accessDeniedHandler((request, response, exception) ->
                                 AuthRequestFilter.writeError(response, 403, ApiError.FORBIDDEN, json)))
                 .authorizeHttpRequests(access -> access
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/logout",
+                                "/api/v1/auth/activate", "/api/v1/auth/reset-password").permitAll()
+                        .requestMatchers("/api/v1/users", "/api/v1/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf", "/actuator/health", "/openapi.yaml",
                                 "/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         .anyRequest().authenticated())

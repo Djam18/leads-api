@@ -32,6 +32,10 @@ spring:
 app:
   auth:
     secure-cookie: ${AUTH_SECURE_COOKIE:true}
+  accounts:
+    link-origin: ${ACCOUNT_LINK_ORIGIN:http://127.0.0.1:5173}
+    link-secret: ${ACCOUNT_LINK_SECRET:}
+    mail-from: ${ACCOUNT_MAIL_FROM:portail@acc.test}
   bootstrap:
     admin-email: ${ACC_ADMIN_EMAIL:}
     admin-password: ${ACC_ADMIN_PASSWORD:}
