@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useState } from 'react';
 import { roleLabels, type SessionUser } from './authTypes';
 
@@ -31,6 +32,7 @@ export function AccountPanel({ user, onLogout, onAdmin }: Props) {
         <div><dt>Adresse e-mail</dt><dd>{user.email}</dd></div>
         <div><dt>Rôle</dt><dd>{roleLabels[user.role]}</dd></div>
       </dl>
+      <Link to="/prospects" className="account-secondary account-panel-admin account-return">Voir les prospects</Link>
       {user.role === 'admin' && <button className="account-secondary account-panel-admin" type="button" onClick={onAdmin}>Administrer les comptes</button>}
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="primary-button" type="button" disabled={pending} onClick={signOut}>

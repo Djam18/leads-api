@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { auth, AuthError } from '@/api/auth';
-import { accountsKey, sessionKey } from '@/api/queryClient';
+import { accountsKey, prospectsKey, sessionKey } from '@/api/queryClient';
 import type { SessionUser, Credentials } from './authTypes';
 
 type SessionState =
@@ -30,6 +30,7 @@ export function useSession() {
 
   const restore = useCallback(() => {
     cache.removeQueries({ queryKey: accountsKey });
+    cache.removeQueries({ queryKey: prospectsKey });
     void cache.invalidateQueries({ queryKey: sessionKey });
   }, [cache]);
 
@@ -44,6 +45,7 @@ export function useSession() {
   async function saveSession(user: SessionUser | null) {
     await cache.cancelQueries({ queryKey: sessionKey });
     cache.removeQueries({ queryKey: accountsKey });
+    cache.removeQueries({ queryKey: prospectsKey });
     cache.setQueryData(sessionKey, user);
   }
 

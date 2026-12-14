@@ -3,6 +3,7 @@ import { AdminWorkspace } from './features/accounts/AdminWorkspace';
 import { AccountLinkPage, type AccountLink } from './features/auth/AccountLinkPage';
 import { AccountPanel } from './features/auth/AccountPanel';
 import { LoginForm } from './features/auth/LoginForm';
+import { ProspectWorkspace } from './features/prospects/ProspectWorkspace';
 import { useSession } from './features/auth/useSession';
 
 const administrationPath = '/admin/comptes';
@@ -12,13 +13,18 @@ function readAccountLink(hash: string): AccountLink | null {
   return route ? { action: route[1] === 'activation' ? 'activate' : 'reset-password', token: route[2] } : null;
 }
 
-function SessionScreen({ administration = false }: { administration?: boolean }) {
+function SessionScreen({ administration = false, prospects = false }: { administration?: boolean; prospects?: boolean }) {
   const { state, restore, login, logout } = useSession();
   const location = useLocation();
   const navigate = useNavigate();
   const link = readAccountLink(location.hash);
   const user = state.status === 'signedIn' ? state.user : null;
   const forbidden = administration && user !== null && user.role !== 'admin';
+
+  if (!link && prospects && user) {
+    return <ProspectWorkspace user={user}
+      onLogout={async () => { await logout(); void navigate('/', { replace: true }); }} />;
+  }
 
   if (!link && administration && user?.role === 'admin') {
     return <AdminWorkspace user={user} onBack={() => navigate('/')} onExpired={restore}
@@ -74,6 +80,7 @@ export function App() {
       <Route path="/" element={<SessionScreen />} />
       <Route path="/admin" element={<LegacyAdministration />} />
       <Route path={administrationPath} element={<SessionScreen administration />} />
+      <Route path="/prospects/:prospectId?" element={<SessionScreen prospects />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

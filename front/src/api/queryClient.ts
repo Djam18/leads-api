@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { AuthError } from './http';
 
 export const sessionKey = ['session'] as const;
+export const prospectsKey = ['prospects'] as const;
 export const accountsKey = ['accounts'] as const;
 
 export const queryClient = new QueryClient({
