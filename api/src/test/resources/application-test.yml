@@ -22,6 +22,8 @@ logging:
     bj.acc.api: INFO
     org.hibernate.SQL: WARN
 app:
+  demo:
+    accounts: false
   accounts:
     mail-enabled: false
     link-secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

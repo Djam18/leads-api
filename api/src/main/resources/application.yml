@@ -36,6 +36,9 @@ app:
     link-origin: ${ACCOUNT_LINK_ORIGIN:http://127.0.0.1:5173}
     link-secret: ${ACCOUNT_LINK_SECRET:}
     mail-from: ${ACCOUNT_MAIL_FROM:portail@acc.test}
+  demo:
+    accounts: ${ACC_DEMO_ACCOUNTS:false}
+    account-password: ${ACC_DEMO_ACCOUNT_PASSWORD:}
   bootstrap:
     admin-email: ${ACC_ADMIN_EMAIL:}
     admin-password: ${ACC_ADMIN_PASSWORD:}
