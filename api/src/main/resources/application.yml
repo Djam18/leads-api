@@ -38,6 +38,7 @@ app:
     mail-from: ${ACCOUNT_MAIL_FROM:portail@acc.test}
   demo:
     accounts: ${ACC_DEMO_ACCOUNTS:false}
+    prospects: ${ACC_DEMO_PROSPECTS:false}
     account-password: ${ACC_DEMO_ACCOUNT_PASSWORD:}
   bootstrap:
     admin-email: ${ACC_ADMIN_EMAIL:}
