@@ -1,6 +1,6 @@
 ---
 title: API contract
-version: 0.3
+version: 0.4
 status: in review
 date: 2026-12-15
 author: Technical Architect
@@ -40,7 +40,7 @@ Fetch `GET /auth/csrf` before `POST /auth/login` or `POST /auth/logout`. A succe
 |---|---|
 | auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/csrf`, `GET /auth/session`. Account activation and password reset use `POST /auth/activate` and `POST /auth/reset-password`. |
 | users | `GET/POST /users`, `PATCH /users/{id}`, `POST /users/{id}/{invite,disable,enable,unlock,reset-password}` |
-| prospects | `GET/POST /prospects`, `GET/PATCH/DELETE /prospects/{id}` |
+| prospects | `GET/POST /prospects`, `GET/PATCH/DELETE /prospects/{id}`, `PATCH /prospects/{id}/assignment`, `GET /prospects/{id}/history`, `POST /prospects/{id}/notes`, `GET /prospects/{owners,assistants}` |
 | follow-ups | `GET/POST /prospects/{id}/follow-ups`, `PATCH /follow-ups/{id}` |
 | quotes | `GET/POST /quotes`, `GET/PATCH /quotes/{id}`, `POST /quotes/{id}/submit`, `POST /quotes/{id}/approve`, `POST /quotes/{id}/reject`, `POST /quotes/{id}/send` |
 | quote offers | `POST /quotes/{id}/offers`, `PATCH /offers/{id}`, `DELETE /offers/{id}` |
@@ -48,6 +48,15 @@ Fetch `GET /auth/csrf` before `POST /auth/login` or `POST /auth/logout`. A succe
 | dashboard | `GET /dashboard/volumes`, `GET /dashboard/conversion` |
 | import | `POST /imports/prospects` |
 | config | `GET/POST /insurers`, `GET/POST /commission-rates` |
+
+## Prospect register
+
+The list accepts `q`, `line`, `page` and `per_page` and returns `{items, total, page, perPage}` within the caller’s portfolio. Account managers see prospects they own. Assistants see prospects assigned to them. Administrators and sales managers have a cabinet-wide view and can reassign prospects. Administrators alone can archive records.
+
+Creation stores the status `new` and normalizes Beninese phone numbers to `+22901…`. The conflict code `PROSPECT_DUPLICATE` returns only the matches the caller may open. A conflict can return an empty match list. Resubmit with `duplicateReason` to record an explicit override in the audit trail. The last observed `version` is required for editing, reassignment and archiving. An obsolete version returns `PROSPECT_STALE` and HTTP 409.
+
+Health prospects can carry beneficiary and dependant counts. Adding a note requires confirmation that the text contains no medical data. Notes and prospect changes appear together in chronological history.
+
 
 ## Target contracts before implementation
 
@@ -59,7 +68,7 @@ The recipient submits `{token, password}` to the activation or reset route. An i
 
 - Quote edits and workflow commands carry the expected revision. Return HTTP 409 with a stable conflict code when the revision changed. The UI loads the current revision and preserves the user’s unsaved input for review.
 - Confirming a dispatch twice for the same preparation returns the stored result. For replayable quote creation, the API binds the idempotency key to the actor, operation and request body. A key reused with a different body returns a conflict. Imports use the file digest and explicit normalisation mode as their replay key.
-- Planned routes also cover prospect history, dated notes, reassignment, targeted data exports and the accepted or rejected response on a sent quote. Confirm the request and response schema with each implementation lot.
+- Planned routes also cover targeted data exports and the accepted or rejected response on a sent quote. Confirm the request and response schema with each implementation lot.
 - PDFs, exports and protected data use `Cache-Control: no-store`. Error payloads reveal only information the caller may access.
 
 ## Changelog
@@ -69,3 +78,4 @@ The recipient submits `{token, password}` to the activation or reset route. An i
 | 0.1 | 2026-12-15 | Technical Architect | Created |
 | 0.2 | 2026-12-15 | Technical Architect | Spring Boot / springdoc-openapi note added |
 | 0.3 | 2026-12-13 | Developer | Published first login routes and versioned contract workflow |
+| 0.4 | 2026-12-14 | Developer | Published the prospect register and portfolio access rules |

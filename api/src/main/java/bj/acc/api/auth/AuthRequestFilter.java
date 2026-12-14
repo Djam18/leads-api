@@ -17,8 +17,6 @@ import tools.jackson.databind.ObjectMapper;
 
 final class AuthRequestFilter extends OncePerRequestFilter {
 
-    static final String CURRENT_USER = "bj.acc.api.auth.currentUser";
-
     private final AuthSessions sessions;
 
     AuthRequestFilter(AuthSessions sessions) {
@@ -38,7 +36,7 @@ final class AuthRequestFilter extends OncePerRequestFilter {
                 var context = SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(authenticated(principal, user.get()));
                 SecurityContextHolder.setContext(context);
-                request.setAttribute(CURRENT_USER, user.get());
+                request.setAttribute(SessionUser.REQUEST_ATTRIBUTE, user.get());
             }
         }
         chain.doFilter(request, response);

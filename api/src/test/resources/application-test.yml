@@ -24,6 +24,7 @@ logging:
 app:
   demo:
     accounts: false
+    prospects: false
   accounts:
     mail-enabled: false
     link-secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
