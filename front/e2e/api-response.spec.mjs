@@ -5,7 +5,7 @@ test('relaie les routes API distinctement des routes du portail', async ({ reque
   expect(session.status()).toBe(401);
   expect(session.headers()['content-type']).toContain('application/json');
 
-  const portal = await request.get('/admin/comptes');
+  const portal = await request.get('/prospects');
   expect(portal.ok()).toBe(true);
   expect(portal.headers()['content-type']).toContain('text/html');
 });
@@ -16,7 +16,7 @@ test('affiche un diagnostic si le serveur renvoie le HTML du portail au lieu du 
     contentType: 'text/html',
     body: '<!doctype html><title>ACC</title>',
   }));
-  await page.goto('/admin/comptes');
+  await page.goto('/prospects');
   await expect(page.getByRole('heading', { name: 'Espace indisponible' })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Vérifiez que le portail est relié à l’API.');
 });
