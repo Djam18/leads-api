@@ -125,3 +125,7 @@ Définir `ACC_E2E_URL` sur l’adresse du portail si elle diffère du port 5173.
 | Version | Date | Auteur | Changement |
 |---|---|---|---|
 | 0.1 | 2026-12-13 | Developer | Documenter le premier parcours et les deux modes de démarrage. |
+
+## Tester le pipeline et les relances
+
+Redémarrer l’API avec `ACC_DEMO_ACCOUNTS=true ACC_DEMO_PROSPECTS=true` comme pour le registre. Flyway applique V6. Le jeu ajoute quatre relances aux prospects de démonstration qui ont leur identifiant stable. Ouvrir `/prospects/pipeline` et utiliser un compte gestionnaire propriétaire pour changer un statut, ouvrir une fiche, planifier une relance et la terminer. Avec un compte responsable ou admin, ouvrir `/prospects/relances` pour vérifier les retards et le filtre par gestionnaire.
