@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: API ACC
-  version: 0.3.0
-  description: Sessions et administration des comptes du portail ACC.
+  version: 0.4.0
+  description: Sessions, comptes et registre des prospects du portail ACC.
 servers:
   - url: /api/v1
 paths:
@@ -196,6 +196,187 @@ paths:
         '404': {$ref: '#/components/responses/AccountError'}
         '409': {$ref: '#/components/responses/AccountError'}
         '503': {$ref: '#/components/responses/AccountError'}
+  /prospects:
+    get:
+      operationId: listProspects
+      summary: Rechercher dans les portefeuilles autorisés.
+      security: [{sessionCookie: []}]
+      parameters:
+        - name: q
+          in: query
+          schema: {type: string, maxLength: 254}
+        - name: line
+          in: query
+          schema: {$ref: '#/components/schemas/ProspectLine'}
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, default: 1}
+        - name: per_page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+      responses:
+        '200':
+          description: Page de prospects actifs.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProspectPage'}
+        '400': {$ref: '#/components/responses/ProspectError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+    post:
+      operationId: createProspect
+      summary: Créer une fiche au statut new.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        $ref: '#/components/requestBodies/ProspectInput'
+      responses:
+        '201': {$ref: '#/components/responses/ProspectResponse'}
+        '400': {$ref: '#/components/responses/ProspectError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/AuthError'}
+        '409': {$ref: '#/components/responses/ProspectError'}
+  /prospects/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ProspectId'
+    get:
+      operationId: getProspect
+      summary: Consulter une fiche autorisée.
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {$ref: '#/components/responses/ProspectResponse'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
+    patch:
+      operationId: updateProspect
+      summary: Modifier une fiche en indiquant sa version courante.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        $ref: '#/components/requestBodies/ProspectInput'
+      responses:
+        '200': {$ref: '#/components/responses/ProspectResponse'}
+        '400': {$ref: '#/components/responses/ProspectError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
+        '409': {$ref: '#/components/responses/ProspectError'}
+    delete:
+      operationId: archiveProspect
+      summary: Archiver une fiche. Réservé aux administrateurs.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+        - name: version
+          in: query
+          required: true
+          schema: {type: integer, minimum: 0}
+      responses:
+        '204': {description: Fiche archivée.}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
+        '409': {$ref: '#/components/responses/ProspectError'}
+  /prospects/{id}/assignment:
+    patch:
+      operationId: reassignProspect
+      summary: Attribuer une fiche à un gestionnaire et éventuellement à un assistant.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/ProspectId'
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ownerId, version]
+              properties:
+                ownerId: {type: string, format: uuid}
+                assistantId: {type: [string, 'null'], format: uuid}
+                version: {type: integer, minimum: 0}
+      responses:
+        '200': {$ref: '#/components/responses/ProspectResponse'}
+        '400': {$ref: '#/components/responses/ProspectError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
+        '409': {$ref: '#/components/responses/ProspectError'}
+  /prospects/{id}/history:
+    get:
+      operationId: prospectHistory
+      summary: Consulter les derniers événements et notes de la fiche.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/ProspectId'
+      responses:
+        '200':
+          description: Jusqu’à 100 événements, du plus récent au plus ancien.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ProspectEvent'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
+  /prospects/{id}/notes:
+    post:
+      operationId: addProspectNote
+      summary: Ajouter une note datée sans donnée médicale.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/ProspectId'
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note, noMedicalData]
+              properties:
+                note: {type: string, minLength: 1, maxLength: 1500}
+                noMedicalData: {type: boolean, const: true}
+      responses:
+        '204': {description: Note enregistrée.}
+        '400': {$ref: '#/components/responses/ProspectError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
+  /prospects/owners:
+    get:
+      operationId: listProspectOwners
+      summary: Gestionnaires actifs disponibles pour l’attribution.
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: Comptes disponibles.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ProspectPerson'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+  /prospects/assistants:
+    get:
+      operationId: listProspectAssistants
+      summary: Assistants actifs disponibles pour une affectation.
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: Comptes disponibles.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ProspectPerson'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
 components:
   securitySchemes:
     sessionCookie:
@@ -215,7 +396,17 @@ components:
       in: path
       required: true
       schema: {type: string, format: uuid}
+    ProspectId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
   requestBodies:
+    ProspectInput:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ProspectInput'}
     AccountCompletion:
       required: true
       content:
@@ -227,6 +418,24 @@ components:
               token: {type: string, pattern: '^[A-Za-z0-9_-]{43}$'}
               password: {type: string, format: password, minLength: 12, maxLength: 72}
   responses:
+    ProspectResponse:
+      description: Fiche prospect.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Prospect'}
+    ProspectError:
+      description: Erreur de validation, d’accès ou de conflit. En cas de doublon, seules les correspondances visibles sont indiquées.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, matches]
+            properties:
+              code: {type: string}
+              message: {type: string}
+              matches:
+                type: array
+                items: {$ref: '#/components/schemas/ProspectPerson'}
     AccountResponse:
       description: Compte du cabinet et état du dernier envoi.
       content:
@@ -293,3 +502,64 @@ components:
         total: {type: integer}
         page: {type: integer}
         perPage: {type: integer}
+    ProspectLine:
+      type: string
+      enum: [motor, health_individual, health_group, home, business, transit, liability]
+    ProspectPerson:
+      type: object
+      required: [id, fullName]
+      properties:
+        id: {type: string, format: uuid}
+        fullName: {type: string}
+    ProspectHealth:
+      type: [object, 'null']
+      required: [numberOfBeneficiaries, numberOfDependants]
+      properties:
+        numberOfBeneficiaries: {type: integer, minimum: 1}
+        numberOfDependants: {type: integer, minimum: 0}
+    ProspectInput:
+      type: object
+      required: [fullName, phone, lineOfInterest]
+      properties:
+        fullName: {type: string, minLength: 1, maxLength: 120}
+        phone: {type: string, maxLength: 40}
+        email: {type: [string, 'null'], format: email, maxLength: 254}
+        company: {type: [string, 'null'], maxLength: 120}
+        lineOfInterest: {$ref: '#/components/schemas/ProspectLine'}
+        source: {type: [string, 'null'], maxLength: 100}
+        ownerId: {type: [string, 'null'], format: uuid}
+        health: {$ref: '#/components/schemas/ProspectHealth'}
+        duplicateReason: {type: [string, 'null'], maxLength: 300}
+        version: {type: [integer, 'null'], minimum: 0}
+    Prospect:
+      allOf:
+        - $ref: '#/components/schemas/ProspectInput'
+        - type: object
+          required: [id, ownerId, ownerName, status, duplicateOverride, version, updatedAt]
+          properties:
+            id: {type: string, format: uuid}
+            ownerId: {type: string, format: uuid}
+            ownerName: {type: string}
+            assistantId: {type: [string, 'null'], format: uuid}
+            status: {type: string, enum: [new, contacted, qualified, quoted, won, lost]}
+            duplicateOverride: {type: boolean}
+            version: {type: integer, minimum: 0}
+            updatedAt: {type: string, format: date-time}
+    ProspectPage:
+      type: object
+      required: [items, total, page, perPage]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Prospect'}
+        total: {type: integer, minimum: 0}
+        page: {type: integer, minimum: 1}
+        perPage: {type: integer, minimum: 1}
+    ProspectEvent:
+      type: object
+      required: [type, at]
+      properties:
+        type: {type: string}
+        actor: {type: [string, 'null']}
+        note: {type: [string, 'null']}
+        at: {type: string, format: date-time}

@@ -60,7 +60,7 @@ class AuthController {
     }
 
     @GetMapping("/session")
-    ResponseEntity<SessionUser> session(@RequestAttribute(AuthRequestFilter.CURRENT_USER) SessionUser user) {
+    ResponseEntity<SessionUser> session(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser user) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(user);
     }
 

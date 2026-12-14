@@ -1,0 +1,2 @@
+%s
+FOR UPDATE OF p
