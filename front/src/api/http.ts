@@ -8,7 +8,8 @@ export async function apiRequest(path: string, init?: RequestInit) {
   let response: Response;
   try {
     response = await fetch(`/api/v1/${path}`, { credentials: 'same-origin', ...init });
-  } catch {
+  } catch (error) {
+    if (init?.signal?.aborted) throw error;
     throw new AuthError(0, 'Le portail est indisponible. Réessayez dans un instant.');
   }
 

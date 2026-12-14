@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const initialPassword = 'Mot de passe initial 2026';
 const newPassword = 'Nouveau mot de passe 2026';
@@ -92,6 +93,8 @@ test('invite, renvoie le lien et active un compte sans accès à W‑02', async 
   await complete(recipient, current, initialPassword, 'Activer mon compte', 'Compte activé');
   await signIn(recipient, account.email, initialPassword);
   await expect(recipient.getByRole('button', { name: 'Administrer les comptes' })).toHaveCount(0);
+  await recipient.goto('/admin/comptes');
+  await expect(recipient.getByRole('heading', { name: 'Accès réservé' })).toBeVisible();
   await recipient.close();
 });
 
@@ -160,4 +163,54 @@ test('protège le dernier administrateur et garde le registre lisible sur mobile
   await directory.getByRole('button', { name: 'Effacer les filtres' }).click();
   await expect(page.getByText('Aucun compte ne correspond à ces filtres.')).not.toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('recharge directement la route d’administration en conservant les filtres et la pagination', async ({ page }) => {
+  await page.goto('/admin?statut=ACTIVE');
+  await expect(page).toHaveURL(/\/admin\/comptes\?statut=ACTIVE$/);
+  await expect(page.getByRole('heading', { name: 'Se connecter' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Adresse e-mail' }).fill(process.env.ACC_ADMIN_EMAIL);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(process.env.ACC_ADMIN_PASSWORD);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+
+  const directory = page.getByRole('region', { name: 'Comptes du cabinet' });
+  await expect(directory.getByLabel('Statut')).toHaveValue('ACTIVE');
+  const firstAccount = directory.getByRole('row').nth(1).getByRole('button');
+  await expect(firstAccount).toBeVisible();
+  const previous = await firstAccount.textContent();
+  if (!previous) throw new Error('Le premier compte de la page doit avoir un libellé.');
+  await directory.getByRole('button', { name: 'Suivante' }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(directory.getByText(/Page 2 sur/)).toBeVisible();
+  await expect(firstAccount).not.toHaveText(previous);
+
+  await page.reload();
+  await expect(page).toHaveURL(/statut=ACTIVE&page=2$/);
+  await expect(directory.getByLabel('Statut')).toHaveValue('ACTIVE');
+  await expect(directory.getByText(/Page 2 sur/)).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/admin\/comptes\?statut=ACTIVE$/);
+  await expect(directory.getByText(/Page 1 sur/)).toBeVisible();
+  await expect(firstAccount).toHaveText(previous);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const pagination = directory.getByRole('navigation', { name: 'Pagination des comptes' });
+  const previousButton = await pagination.getByRole('button', { name: 'Précédente' }).boundingBox();
+  const nextButton = await pagination.getByRole('button', { name: 'Suivante' }).boundingBox();
+  expect(previousButton).not.toBeNull();
+  expect(nextButton?.y).toBe(previousButton?.y);
+});
+
+
+test('le registre et la fenêtre d’invitation passent les contrôles d’accessibilité', async ({ page }) => {
+  await admin(page);
+  await expect(page.getByRole('region', { name: 'Comptes du cabinet' }).getByRole('row').nth(1)).toBeVisible();
+  const scan = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const registry = await scan();
+  expect(registry.violations.map(({ id }) => id)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Inviter un utilisateur' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const dialog = await scan();
+  expect(dialog.violations.map(({ id }) => id)).toEqual([]);
 });

@@ -148,3 +148,25 @@
   .account-table .status-label { font-size: .70rem; }
   .account-table .account-row-target span { font-size: .75rem; }
 }
+
+.account-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .42rem;
+  white-space: nowrap;
+}
+.account-icon-button svg { flex-shrink: 0; }
+.directory-page-summary { display: grid; gap: .18rem; margin-inline: auto; text-align: center; }
+.directory-page-summary span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.account-return { display: inline-flex; align-items: center; text-decoration: none; }
+.account-return:focus-visible { outline: 2px solid #216393; outline-offset: 2px; }
+
+@media (max-width: 610px) {
+  .directory-pagination {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .directory-page-summary { grid-area: 1 / 1 / 2 / -1; margin: 0; }
+  .directory-pagination .account-icon-button { justify-content: center; }
+}

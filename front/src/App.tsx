@@ -1,29 +1,28 @@
-import { useEffect, useState } from 'react';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { AdminWorkspace } from './features/accounts/AdminWorkspace';
 import { AccountLinkPage, type AccountLink } from './features/auth/AccountLinkPage';
 import { AccountPanel } from './features/auth/AccountPanel';
 import { LoginForm } from './features/auth/LoginForm';
 import { useSession } from './features/auth/useSession';
 
-function readAccountLink(): AccountLink | null {
-  const route = window.location.hash.match(/^#(activation|reinitialisation)\/([^/]+)$/);
+const administrationPath = '/admin/comptes';
+
+function readAccountLink(hash: string): AccountLink | null {
+  const route = hash.match(/^#(activation|reinitialisation)\/([^/]+)$/);
   return route ? { action: route[1] === 'activation' ? 'activate' : 'reset-password', token: route[2] } : null;
 }
 
-export function App() {
+function SessionScreen({ administration = false }: { administration?: boolean }) {
   const { state, restore, login, logout } = useSession();
-  const [link, setLink] = useState(readAccountLink);
-  const [administration, setAdministration] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const link = readAccountLink(location.hash);
+  const user = state.status === 'signedIn' ? state.user : null;
+  const forbidden = administration && user !== null && user.role !== 'admin';
 
-  useEffect(() => {
-    const locationChanged = () => setLink(readAccountLink());
-    window.addEventListener('hashchange', locationChanged);
-    return () => window.removeEventListener('hashchange', locationChanged);
-  }, []);
-
-  if (!link && administration && state.status === 'signedIn' && state.user.role === 'admin') {
-    return <AdminWorkspace user={state.user} onBack={() => setAdministration(false)} onExpired={restore}
-      onLogout={async () => { await logout(); setAdministration(false); }} />;
+  if (!link && administration && user?.role === 'admin') {
+    return <AdminWorkspace user={user} onBack={() => navigate('/')} onExpired={restore}
+      onLogout={async () => { await logout(); void navigate('/', { replace: true }); }} />;
   }
 
   return (
@@ -37,8 +36,7 @@ export function App() {
       </header>
       <main className="workspace-main">
         {link && <AccountLinkPage key={link.token} link={link} onBack={() => {
-          window.history.replaceState(null, '', window.location.pathname + window.location.search);
-          setLink(null);
+          void navigate('/', { replace: true });
           restore();
         }} />}
         {!link && state.status === 'loading' && <p role="status">Ouverture de l’espace…</p>}
@@ -50,10 +48,33 @@ export function App() {
           </section>
         )}
         {!link && state.status === 'signedOut' && <LoginForm onLogin={login} />}
-        {!link && state.status === 'signedIn' && (
-          <AccountPanel user={state.user} onLogout={logout} onAdmin={() => setAdministration(true)} />
+        {!link && forbidden && (
+          <section className="auth-panel" aria-labelledby="auth-title">
+            <h1 id="auth-title">Accès réservé</h1>
+            <p>L’administration des comptes est réservée aux administrateurs du cabinet.</p>
+            <Link to="/" className="account-secondary account-return">Revenir à votre compte</Link>
+          </section>
+        )}
+        {!link && user && !administration && (
+          <AccountPanel user={user} onLogout={logout} onAdmin={() => navigate(administrationPath)} />
         )}
       </main>
     </div>
+  );
+}
+
+function LegacyAdministration() {
+  const { search } = useLocation();
+  return <Navigate to={administrationPath + search} replace />;
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<SessionScreen />} />
+      <Route path="/admin" element={<LegacyAdministration />} />
+      <Route path={administrationPath} element={<SessionScreen administration />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

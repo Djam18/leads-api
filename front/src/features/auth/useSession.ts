@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import { auth, AuthError } from '../../api/auth';
+import { accountsKey, sessionKey } from '../../api/queryClient';
 import type { SessionUser, Credentials } from './authTypes';
 
 type SessionState =
@@ -8,47 +10,50 @@ type SessionState =
   | { status: 'signedOut' }
   | { status: 'signedIn'; user: SessionUser };
 
-let initialSession: Promise<SessionUser> | undefined;
+async function readSession(signal: AbortSignal) {
+  try {
+    return await auth.session(signal);
+  } catch (error) {
+    if (error instanceof AuthError && error.status === 401) return null;
+    throw error;
+  }
+}
 
 export function useSession() {
-  const [state, setState] = useState<SessionState>({ status: 'loading' });
+  const cache = useQueryClient();
+  const session = useQuery({
+    queryKey: sessionKey,
+    queryFn: ({ signal }) => readSession(signal),
+    staleTime: 0,
+    retry: false,
+  });
 
-  const restore = useCallback((isActive: () => boolean = () => true) => {
-    setState({ status: 'loading' });
-    const request = initialSession ??= auth.session().finally(() => {
-      initialSession = undefined;
-    });
-    request.then((user) => {
-      if (isActive()) setState({ status: 'signedIn', user });
-    }, (error: unknown) => {
-      if (!isActive()) return;
-      if (error instanceof AuthError && error.status === 401) {
-        setState({ status: 'signedOut' });
-      } else {
-        setState({
-          status: 'unavailable',
-          message: error instanceof Error ? error.message : 'Le service est indisponible.',
-        });
-      }
-    });
-  }, []);
+  const restore = useCallback(() => {
+    cache.removeQueries({ queryKey: accountsKey });
+    void cache.invalidateQueries({ queryKey: sessionKey });
+  }, [cache]);
 
-  useEffect(() => {
-    let active = true;
-    restore(() => active);
-    return () => {
-      active = false;
-    };
-  }, [restore]);
+  const state: SessionState = session.isError
+    ? { status: 'unavailable', message: session.error.message }
+    : session.isPending
+      ? { status: 'loading' }
+      : session.data
+        ? { status: 'signedIn', user: session.data }
+        : { status: 'signedOut' };
+
+  async function saveSession(user: SessionUser | null) {
+    await cache.cancelQueries({ queryKey: sessionKey });
+    cache.removeQueries({ queryKey: accountsKey });
+    cache.setQueryData(sessionKey, user);
+  }
 
   async function login(credentials: Credentials) {
-    const user = await auth.login(credentials);
-    setState({ status: 'signedIn', user });
+    await saveSession(await auth.login(credentials));
   }
 
   async function logout() {
     await auth.logout();
-    setState({ status: 'signedOut' });
+    await saveSession(null);
   }
 
   return { state, restore, login, logout };

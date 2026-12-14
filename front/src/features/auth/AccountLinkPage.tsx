@@ -25,7 +25,7 @@ export function AccountLinkPage({ link, onBack }: { link: AccountLink; onBack: (
     setPending(true);
     try {
       await auth.completeLink(link.action, link.token, password);
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       setCompleted(true);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Ce lien est indisponible.');

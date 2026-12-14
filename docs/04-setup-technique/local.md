@@ -13,7 +13,7 @@ Les wireframes [W-01 Connexion](../05-ux-api/wireframes/W-01-connexion.html) et 
 
 ## Utiliser PostgreSQL et Mailpit déjà disponibles
 
-Prérequis pour les deux applications. Java 21 et Node.js 22.12 ou supérieur dans la série 22.
+Prérequis pour les deux applications. Java 21 et Node.js 22.23.3, la version de `.nvmrc` utilisée en CI. Avec nvm, exécuter `nvm install` puis `nvm use` depuis le dépôt.
 
 | Composant | Adresse locale |
 |---|---|
@@ -66,6 +66,21 @@ Générer une clé Base64 avec `openssl rand -base64 32` et renseigner `ACCOUNT_
 
 Après connexion avec l’administrateur, ouvrir **Administrer les comptes**, puis **Inviter un utilisateur**. Ouvrir le lien dans une autre fenêtre depuis Mailpit. Le registre indique l’état du dernier envoi et permet de relancer un lien expiré ou un envoi en échec.
 
+## Remplir la base de démo W‑02
+
+Sur une base de développement avec un administrateur actif, démarrer l’API une fois avec `ACC_DEMO_ACCOUNTS=true`. Flyway prépare le schéma avant l’insertion. Le jeu ajoute 54 adresses `demo-01@acc.test` à `demo-54@acc.test` et couvre les quatre statuts. À 20 comptes par page, le registre dispose de trois pages. Un nouveau lancement préserve les comptes déjà présents et leurs modifications. Les verrouillages de la fixture expirent après 15 minutes, comme en utilisation normale.
+
+```bash
+set -a
+. ./.env
+[ ! -f ./.env.acc ] || . ./.env.acc
+set +a
+cd api
+ACC_DEMO_ACCOUNTS=true ./mvnw spring-boot:run
+```
+
+`ACC_DEMO_ACCOUNT_PASSWORD` définit le mot de passe des comptes actifs au moment de leur création. Sans ce paramètre, le jeu utilise un mot de passe aléatoire. Pour Compose, renseigner les mêmes variables dans `.env.compose` et recréer le service API. La CI active le jeu de données sur sa base jetable.
+
 ## Tester la connexion dans le navigateur
 
 Avec Spring et Vite démarrés et un compte de test actif, lancer ces commandes depuis la racine. Les tests utilisent le compte de `.env.acc` pour le parcours de connexion et créent le navigateur à la demande.
@@ -80,7 +95,7 @@ npx playwright install chromium --only-shell
 npm run test:e2e
 ```
 
-Définir `ACC_E2E_URL` sur l’adresse du portail si elle diffère du port 5173. Définir `ACC_MAILPIT_URL` si Mailpit écoute ailleurs que sur `http://127.0.0.1:8025`, par exemple `http://127.0.0.1:18025` avec Compose. Exécuter la suite navigateur sur une base de test dont le compte amorcé est le seul administrateur actif.
+Définir `ACC_E2E_URL` sur l’adresse du portail si elle diffère du port 5173. Définir `ACC_MAILPIT_URL` si Mailpit écoute ailleurs que sur `http://127.0.0.1:8025`, par exemple `http://127.0.0.1:18025` avec Compose. Exécuter la suite navigateur sur une base de test dont le compte amorcé est le seul administrateur actif et dont le jeu W‑02 est chargé.
 
 ## Historique des versions
 

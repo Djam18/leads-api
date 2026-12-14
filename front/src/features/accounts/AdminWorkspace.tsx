@@ -1,3 +1,4 @@
+import { UserRoundPlus } from 'lucide-react';
 import { useState } from 'react';
 import type { SessionUser } from '../auth/authTypes';
 import { AccountDetail } from './AccountDetail';
@@ -13,7 +14,7 @@ export function AdminWorkspace({ user, onBack, onLogout, onExpired }: {
   onLogout: () => Promise<void>;
   onExpired: () => void;
 }) {
-  const directory = useDirectory(onExpired);
+  const directory = useDirectory(user.id, onExpired);
   const [dialog, setDialog] = useState<AccountDialogMode>();
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -21,7 +22,7 @@ export function AdminWorkspace({ user, onBack, onLogout, onExpired }: {
   function saved(account: CabinetAccount, message: string) {
     setDialog(undefined);
     setNotice(message);
-    directory.refresh(account);
+    directory.refresh(account, dialog?.type === 'invite');
     if (account.id === user.id && (account.role !== user.role || account.status === 'DISABLED')) {
       onExpired();
     }
@@ -39,7 +40,7 @@ export function AdminWorkspace({ user, onBack, onLogout, onExpired }: {
       <main className="admin-main">
         <div className="admin-title">
           <div><h1>Administration des comptes</h1><p>Gérez les accès au portail du cabinet.</p></div>
-          <button className="account-primary" onClick={() => { setNotice(''); setDialog({ type: 'invite' }); }}>Inviter un utilisateur</button>
+          <button className="account-primary account-icon-button" onClick={() => { setNotice(''); setDialog({ type: 'invite' }); }}><UserRoundPlus size={18} aria-hidden="true" /> Inviter un utilisateur</button>
         </div>
         {notice && <p className="admin-notice" role="status">{notice}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
