@@ -12,22 +12,25 @@ audience: Project team, Client
 **Why this document?** To log what was actually delivered, demoed, and accepted
 for this increment, per the Definition of Done.
 
-<!-- FILL AT STEP 6 (when the increment is developed) -->
-
 ## Scope
 
 - User stories: US-05 to US-09
-- Business rules touched: _(to fill when started)_
+- BR-09 covers duplicate detection and overrides. Portfolio access follows the [access matrix](../02-modelisation/04-access-matrix.md).
 
 ## Demo script (target: 5 to 10 minutes)
 
-1. _(to fill before the demo)_
-2. _(...)_
-3. _(...)_
+1. Sign in as a portfolio manager. Search by contact name, phone or line of interest, then reload the second page of the unfiltered register.
+2. Create a prospect with an existing phone number. Review the warning, enter a reason and confirm the override.
+3. Edit the prospect and add a dated note. Open the history and reload the fiche.
+4. Sign in as an administrator. Reassign a fiche, download the active register as CSV and archive the fiche.
 
 ## Delivered
 
-- _(date)_ — _(what was shown)_ — _(verdict: accepted / changes requested)_
+- The register, fiche and forms are available at `/prospects`. The V4 migration and the demo dataset are documented in the [local setup guide](../04-setup-technique/local.md#remplir-le-registre-des-prospects).
+- The history shows prospect changes and notes. Pipeline transitions and follow-ups are scheduled for increment 3. Quote events are scheduled for increment 4.
+- Local verification passed 41 API tests and 14 Chromium scenarios. JaCoCo measured 89.5% line coverage and 77.3% branch coverage for the prospects package.
+- A local run of 300 searches over 1,000 prospects with 15 sessions measured p95 at 507 ms while Maven tests were still running and 314 ms after they finished. The reference workload with a concurrent import is scheduled for the import increment.
+- The demo seed lives in `db/seed/prospects`. V5 adds a PostgreSQL queue for the CSV, and administrators can follow the request after reloading the register.
 
 ## Client feedback
 
@@ -41,11 +44,11 @@ for this increment, per the Definition of Done.
 
 - [ ] All stories demonstrated on staging
 - [ ] Client accepted in writing
-- [ ] Test cases added to `07-tests/02-test-plan.md`
+- [x] Test cases added to `07-tests/02-test-plan.md`
 - [ ] CI green on final commit
-- [ ] Coverage ≥ 70% on business logic
-- [ ] Documentation updated
-- [ ] `openapi.yaml` updated
+- [x] Coverage ≥ 70% on business logic
+- [x] Documentation updated
+- [x] `openapi.yaml` updated
 - [ ] Tagged as `v0.2.0` and added to `changelog.md`
 
 ## Changelog

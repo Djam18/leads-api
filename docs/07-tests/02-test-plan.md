@@ -43,6 +43,7 @@ Exécuter les tests Spring avec `mvn verify` dans `api/`. Le [guide local](../04
 
 | Niveau | Cas automatisés |
 |---|---|
-| API et PostgreSQL | Création, recherche et pagination sur 1 000 fiches, édition, version obsolète, historique, notes datées, effectifs santé, archivage. |
-| Droits et concurrence | Accès par portefeuille, affectation d’un assistant, archivage réservés à l’administrateur, CSRF, normalisation des coordonnées, masquage des doublons hors portefeuille, dérogation auditée et créations concurrentes. |
-| Navigateur | Création, édition, persistance de la note après rechargement, dérogation, attribution, archivage. Rechargement direct de la page 2, récupération d’un lien de pagination périmé et contrôle Axe du registre mobile. |
+| API et PostgreSQL | Création, recherche et pagination sur 1 000 fiches, édition, version obsolète, historique, notes datées, effectifs santé, archivage et contenu de l’export CSV. |
+| Droits et concurrence | Accès par portefeuille, affectation d’un assistant, export et archivage réservés à l’administrateur, CSRF, normalisation des coordonnées, masquage des doublons hors portefeuille, dérogation auditée et créations concurrentes. |
+| Navigateur | Création, édition, persistance de la note après rechargement, dérogation, attribution, téléchargement CSV et archivage. Rechargement direct de la page 2, récupération d’un lien de pagination périmé et contrôle Axe du registre mobile. |
+| Seed et export asynchrone | Seed rejouable avec conservation des modifications et archives. Demande d’export dédupliquée, contrôle CSRF, état persistant au rechargement, cloisonnement par administrateur, expiration du CSV, reprise après expiration du verrou et échec après trois tentatives. |

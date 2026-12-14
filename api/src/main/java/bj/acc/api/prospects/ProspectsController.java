@@ -9,6 +9,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -30,9 +32,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RequestMapping("/api/v1/prospects")
 class ProspectsController {
     private final ProspectRegister prospects;
+    private final ProspectExportQueue exports;
 
-    ProspectsController(ProspectRegister prospects) {
+    ProspectsController(ProspectRegister prospects, ProspectExportQueue exports) {
         this.prospects = prospects;
+        this.exports = exports;
     }
 
     @GetMapping
@@ -52,6 +56,32 @@ class ProspectsController {
     @GetMapping("/assistants")
     List<Prospect.Person> assistants(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor) {
         return prospects.assistants(actor);
+    }
+
+    @PostMapping("/exports")
+    ResponseEntity<ProspectExportQueue.ExportStatus> enqueueExport(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor) {
+        var job = exports.enqueue(actor);
+        return ResponseEntity.accepted().location(URI.create("/api/v1/prospects/exports/" + job.id()))
+                .cacheControl(CacheControl.noStore()).body(job);
+    }
+
+    @GetMapping("/exports/latest")
+    ResponseEntity<LatestExport> latestExport(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new LatestExport(exports.latest(actor).orElse(null)));
+    }
+
+    @GetMapping("/exports/{id}")
+    ResponseEntity<ProspectExportQueue.ExportStatus> exportStatus(
+            @RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor, @PathVariable UUID id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(exports.status(actor, id));
+    }
+
+    @GetMapping("/exports/{id}/file")
+    ResponseEntity<byte[]> downloadExport(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor, @PathVariable UUID id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=prospects.csv")
+                .body(exports.file(actor, id));
     }
 
     @PostMapping
@@ -111,4 +141,5 @@ class ProspectsController {
     }
 
     record ErrorBody(String code, String message, List<ProspectProblem.Match> matches) {}
+    record LatestExport(ProspectExportQueue.ExportStatus job) {}
 }
