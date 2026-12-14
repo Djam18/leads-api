@@ -124,7 +124,7 @@ class ProspectRegister {
         return after;
     }
 
-    private Prospect accessible(SessionUser actor, UUID id, boolean lock) {
+    Prospect accessible(SessionUser actor, UUID id, boolean lock) {
         var row = store.find(id, lock);
         if (!ProspectStore.visible(actor, row.prospect().ownerId(), row.assistant())) throw ProspectProblem.forbidden();
         return row.prospect();
