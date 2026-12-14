@@ -1,11 +1,11 @@
-import type { Credentials, SessionUser } from '../features/auth/authTypes';
-import { apiRequest, apiWrite } from './http';
+import type { Credentials, SessionUser } from '@/features/auth/authTypes';
+import { apiJson, apiRequest, apiWrite } from './http';
 
 export { AuthError } from './http';
 
 export const auth = {
-  login: async (credentials: Credentials): Promise<SessionUser> => (await apiWrite('auth/login', 'POST', credentials)).json(),
-  session: async (signal: AbortSignal): Promise<SessionUser> => (await apiRequest('auth/session', { signal })).json(),
+  login: async (credentials: Credentials): Promise<SessionUser> => apiJson(apiWrite('auth/login', 'POST', credentials)),
+  session: async (signal: AbortSignal): Promise<SessionUser> => apiJson(apiRequest('auth/session', { signal })),
   logout: (): Promise<Response> => apiWrite('auth/logout', 'POST'),
   completeLink: (action: 'activate' | 'reset-password', token: string, password: string) =>
     apiWrite(`auth/${action}`, 'POST', { token, password }),

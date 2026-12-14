@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
-import { roleLabels } from '../auth/authTypes';
+import { roleLabels } from '@/features/auth/authTypes';
 import { statusLabels, type AccountStatus } from './accountTypes';
 import type { useDirectory } from './useDirectory';
 

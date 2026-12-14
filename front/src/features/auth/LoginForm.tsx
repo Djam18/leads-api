@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { AuthError } from '../../api/auth';
+import { AuthError } from '@/api/auth';
 import type { Credentials } from './authTypes';
 
 interface Props {

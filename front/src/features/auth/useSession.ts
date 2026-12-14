@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { auth, AuthError } from '../../api/auth';
-import { accountsKey, sessionKey } from '../../api/queryClient';
+import { auth, AuthError } from '@/api/auth';
+import { accountsKey, sessionKey } from '@/api/queryClient';
 import type { SessionUser, Credentials } from './authTypes';
 
 type SessionState =
