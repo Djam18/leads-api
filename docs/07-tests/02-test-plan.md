@@ -38,3 +38,11 @@ Exécuter les tests Spring avec `mvn verify` dans `api/`. Le [guide local](../04
 | API et PostgreSQL | Liste filtrée et paginée, validation, doublons, invitation, livraison avec reprise bornée, réémission, activation, expiration et usage unique, réinitialisation, révocation, déverrouillage, désactivation et réactivation. |
 | Droits et concurrence | Accès anonyme et non administrateur, CSRF manquant, protection du dernier administrateur sous mutations concurrentes, consommation concurrente d’un même lien. |
 | Navigateur et SMTP | Invitation réelle dans Mailpit, remplacement du lien, activation, droits du compte activé, gestion du rôle et du statut, déverrouillage et réinitialisation, recherche sans résultat, navigation mobile, accès direct et rechargement de la page 2, filtres conservés, contrôles d’accessibilité Axe du registre et du formulaire. |
+
+## Prospects · US‑05 à US‑09
+
+| Niveau | Cas automatisés |
+|---|---|
+| API et PostgreSQL | Création, recherche et pagination sur 1 000 fiches, édition, version obsolète, historique, notes datées, effectifs santé, archivage. |
+| Droits et concurrence | Accès par portefeuille, affectation d’un assistant, archivage réservés à l’administrateur, CSRF, normalisation des coordonnées, masquage des doublons hors portefeuille, dérogation auditée et créations concurrentes. |
+| Navigateur | Création, édition, persistance de la note après rechargement, dérogation, attribution, archivage. Rechargement direct de la page 2, récupération d’un lien de pagination périmé et contrôle Axe du registre mobile. |

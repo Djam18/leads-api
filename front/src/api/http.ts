@@ -1,5 +1,5 @@
 export class AuthError extends Error {
-  constructor(readonly status: number, message: string, readonly code?: string) {
+  constructor(readonly status: number, message: string, readonly code?: string, readonly matches?: { id: string; fullName: string }[]) {
     super(message);
   }
 }
@@ -21,9 +21,9 @@ export async function apiRequest(path: string, init?: RequestInit) {
   }
 
   if (!response.ok) {
-    const error: { code?: string; message?: string } | null =
+    const error: { code?: string; message?: string; matches?: { id: string; fullName: string }[] } | null =
       isJson(response) ? await response.json().catch(() => null) : null;
-    throw new AuthError(response.status, error?.message ?? 'Le service est indisponible. Réessayez dans un instant.', error?.code);
+    throw new AuthError(response.status, error?.message ?? 'Le service est indisponible. Réessayez dans un instant.', error?.code, error?.matches);
   }
   if (response.status !== 204 && !isJson(response)) {
     throw new AuthError(response.status,
@@ -42,7 +42,7 @@ export async function apiJson<T>(request: Promise<Response>): Promise<T> {
   }
 }
 
-export async function apiWrite(path: string, method: 'POST' | 'PATCH', body?: object) {
+export async function apiWrite(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: object) {
   const csrf = await apiJson<{ headerName: string; token: string }>(apiRequest('auth/csrf'));
   const headers = new Headers({ [csrf.headerName]: csrf.token });
   if (body) headers.set('Content-Type', 'application/json');
