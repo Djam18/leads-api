@@ -164,7 +164,7 @@ only to `admin` and `sales_manager` roles (BR-04).
 
 | Record | Purpose and integrity |
 |---|---|
-| Session and account action token | One current refresh-token digest per session. Track issue, idle expiry and revocation. Invitation and reset digests are unique, expiring and consumed atomically. Keep only minimal protected delivery material while an SMTP task is pending. |
+| Session and account action token | Spring Session JDBC persists the portal session. Check its issue time, idle expiry and the account authentication version. Invitation and reset digests are unique, expiring and consumed atomically. Keep only minimal protected delivery material while an SMTP task is pending. |
 | Prospect note and assignment | Dated notes record author and prospect. Assistant assignments are explicit and scoped. Keep ownership history through audit. Index active prospect contact keys for shared duplicate checks. |
 | Quote sequence and revision | A counter row is unique per local year. Track quote revision, business owner, branch, expected expiry and optional predecessor. Every offer belongs to one quote. Scope the recommendation and accepted offer to the same quote, and freeze the sent offers. |
 | Approval and dispatch | Keep submitter, approver, decision, comment, revision and timestamp. Store one active preparation with public snapshot, PDF bytes and checksum. Store one confirmed dispatch per quote with preparation ID, channel, timestamp and owner at dispatch. Acceptance stores the chosen offer and time. |

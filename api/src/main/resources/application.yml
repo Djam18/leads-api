@@ -1,59 +1,58 @@
 spring:
   application:
     name: acc-api
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/leads_dev}
-    username: ${DB_USERNAME:leads}
-    password: ${DB_PASSWORD:leads_dev}
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:5432}/${PG_DB:leads_dev}}
+    username: ${DB_USERNAME:${PG_USER:leads}}
+    password: ${DB_PASSWORD:${PG_PASSWORD:}}
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-    properties:
-      hibernate:
-        format_sql: true
   flyway:
     enabled: true
-    locations: classpath:db/migration
-    baseline-on-migrate: false
+  session:
+    jdbc:
+      initialize-schema: never
+    timeout: 8h
   mail:
-    host: ${MAIL_HOST:localhost}
-    port: ${MAIL_PORT:1026}
+    host: ${MAIL_HOST:127.0.0.1}
+    port: ${MAIL_PORT:1025}
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     properties:
-      mail.smtp.auth: false
-      mail.smtp.starttls.enable: false
-  security:
-    jwt:
-      secret: ${JWT_SECRET:dev-secret-change-me-in-prod-minimum-32-chars}
-      expiration-ms: 900000        # 15 minutes
-      refresh-expiration-ms: 28800000  # 8 heures
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 2000
+      mail.smtp.timeout: 2000
+      mail.smtp.writetimeout: 2000
+
+app:
+  auth:
+    secure-cookie: ${AUTH_SECURE_COOKIE:true}
+  bootstrap:
+    admin-email: ${ACC_ADMIN_EMAIL:}
+    admin-password: ${ACC_ADMIN_PASSWORD:}
 
 server:
-  port: 8080
-  request:
-    header:
-      forwarded:
-        strategy: web-server
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health
   endpoint:
     health:
-      show-details: when-authorized
+      show-details: never
+  health:
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
 
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
-  api-docs:
-    path: /v3/api-docs
-
-logging:
-  level:
-    bj.acc.api: DEBUG
-    org.springframework.security: INFO
-    org.hibernate.SQL: DEBUG
+    url: /openapi.yaml

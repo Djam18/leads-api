@@ -22,6 +22,8 @@ under 30 minutes, and to define the workflow every commit must follow.
 | — | [Contribuer](../CONTRIBUTING.md) | Commit conventions, PR rules |
 | — | [Guide frontend](frontend-workflow.md) | Boucle locale, design, vérification et outillage par lot |
 
+| — | [Guide frontend](frontend-workflow.md) | Boucle locale, design, vérification et outillage par lot |
+
 ## Changelog
 
 | Version | Date | Author | Change |

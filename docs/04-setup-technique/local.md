@@ -1,33 +1,83 @@
-# Démarrage local ACC
+---
+title: Démarrage local ACC
+version: 0.1
+status: in review
+date: 2026-12-13
+author: Developer
+audience: Developers
+---
 
-## Choisir le parcours
+# Développement local
 
-| Checkout | Ce qu’il contient | Ce qu’on peut vérifier |
-|---|---|---|
-| `develop` | Socle Spring Boot et documentation cible. | Démarrage du backend avec PostgreSQL, état Actuator et wireframes HTML. |
-| `feature/connexion` | Prototype React, API de connexion JWT, migration Flyway d’identité et pile Compose. | Se connecter, consulter son compte, recharger la session et se déconnecter. |
+Les wireframes [W-01 Connexion](../05-ux-api/wireframes/W-01-connexion.html) et [W-02 Utilisateurs](../05-ux-api/wireframes/W-02-utilisateurs.html) s’ouvrent directement dans le navigateur.
 
-Le choix de branche change les commandes disponibles. La [session serveur opaque](../03-architecture/06-authentication-decision.md) est la cible de conception.
+## Utiliser PostgreSQL et Mailpit déjà disponibles
 
-## Socle sur `develop`
+Prérequis pour les deux applications. Java 21 et Node.js 22.12 ou supérieur dans la série 22.
 
-Java 21, PostgreSQL joignable et Maven Wrapper dans `api/`. Utiliser une base de développement dédiée. Fournir les variables `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` depuis l’environnement local, puis démarrer :
+| Composant | Adresse locale |
+|---|---|
+| Interface Vite | http://127.0.0.1:5173 |
+| API Spring Boot | http://127.0.0.1:8080 |
+| PostgreSQL | `127.0.0.1:5432`, base `leads_dev`, rôle `leads` |
+| Mailpit | SMTP `127.0.0.1:1025`, boîte http://localhost:8025 |
+
+Créer ou compléter un fichier d’environnement local ignoré par Git à partir de [l’exemple](../../.env.example). Renseigner les variables PostgreSQL existantes et `ACC_ADMIN_PASSWORD` avec au moins 12 caractères. Le fichier `.env` est compatible s’il utilise les clés de l’exemple. Pour conserver un fichier PostgreSQL existant, configurer l’authentification dans un fichier local distinct, par exemple `.env.acc`, et le charger après `.env`. Sur un schéma vide, Flyway initialise la base. L’application crée le premier compte admin si les paramètres d’amorçage sont renseignés et qu’aucun utilisateur n’existe.
+
+Dans un premier terminal, depuis la racine du projet, charger le ou les fichiers locaux nécessaires avant de démarrer Java.
 
 ```bash
+set -a
+. ./.env
+# Si les paramètres d’authentification sont dans un fichier distinct
+[ ! -f ./.env.acc ] || . ./.env.acc
+set +a
 cd api
 ./mvnw spring-boot:run
 ```
 
-Le socle expose la [santé Actuator](http://localhost:8080/actuator/health) et configure Swagger UI. La vérification Maven utilise sa propre configuration de test. La [CI sur develop](../../.github/workflows/ci.yml) lance `verify` sur Java 21 avec un service PostgreSQL 16. PostgreSQL 17 est la cible du projet et le choix du prototype. Le passage de la CI à cette version suit l’intégration du premier parcours.
+Dans un second terminal, depuis la racine.
 
-Les wireframes [W-01 Connexion](../05-ux-api/wireframes/W-01-connexion.html) et [W-02 Utilisateurs](../05-ux-api/wireframes/W-02-utilisateurs.html) s’ouvrent directement dans le navigateur.
+```bash
+cd front
+npm ci
+npm run dev
+```
 
-## Démo complète depuis `feature/connexion`
+Ouvrir [l’interface locale](http://127.0.0.1:5173) puis se connecter avec le compte amorcé. Vite redirige `/api` vers Spring Boot. Pour un essai sans Compose, utiliser le mot de passe du compte local. Sur une base amorcée avec `.env.acc`, il s’agit de la valeur `ACC_ADMIN_PASSWORD` utilisée lors du premier démarrage. Modifier cette valeur après l’amorçage ne change pas le mot de passe enregistré. Le réglage `AUTH_SECURE_COOKIE=false` convient aux essais HTTP sur le poste. Sous HTTPS, conserver `true`.
 
-Dans un checkout qui contient le prototype, utiliser Java 21, Node.js 22.12 ou supérieur dans la série 22, PostgreSQL 17 et Mailpit. Le [guide de démo](../10-deploiement/05-demo-portfolio.md) précise les données à préparer.
+[Swagger UI](http://127.0.0.1:8080/swagger-ui.html) affiche le [contrat versionné](../05-ux-api/openapi.yaml). Ajouter ou modifier les opérations, les schémas et les exemples dans le même lot que le code.
 
-- **Avec Compose** : copier `.env.compose.example` vers `.env.compose` et remplir les paramètres locaux, dont le secret JWT et le compte initial de démonstration. Lancer `docker compose --env-file .env.compose up --build` depuis la racine. Par défaut, l’application et Mailpit sont disponibles sur `127.0.0.1:8080` et `127.0.0.1:18025`.
-- **Avec les services du poste** : utiliser `.env.example` comme référence sur cette branche et fournir les paramètres PostgreSQL, `JWT_SECRET` et `ACC_ADMIN_PASSWORD`. Charger les variables avant de lancer `./mvnw spring-boot:run` depuis `api/`. Dans un autre terminal, lancer `npm ci` puis `npm run dev` depuis `front/`. Vite redirige `/api` vers Spring. Ouvrir `127.0.0.1:5173`. Pour le protocole HTTP de développement local uniquement, régler `AUTH_SECURE_COOKIE=false`.
-- **Pour les tests du prototype** : lancer `./mvnw verify` depuis `api/`. Le prototype peut utiliser Testcontainers ou une base de test dédiée via `ACC_TEST_DB_URL`, `ACC_TEST_DB_USERNAME` et `ACC_TEST_DB_PASSWORD`. Utiliser une base distincte de la base de démonstration.
+Pour exécuter les tests avec le serveur PostgreSQL existant, charger `ACC_TEST_DB_URL`, `ACC_TEST_DB_USERNAME` et `ACC_TEST_DB_PASSWORD` pour une base de test distincte, puis lancer `./mvnw verify` dans `api/`. Sans URL de test, la suite utilise Testcontainers comme en CI. Vérifier la connexion SMTP avec `MAIL_HEALTH_ENABLED=true` dans la configuration locale. La première version de la connexion n’envoie pas de courriel. Les invitations et les réinitialisations arrivent dans le lot suivant.
 
-Le [contrat OpenAPI de référence](../05-ux-api/openapi.yaml) décrit la version JWT du prototype.
+## Clone avec Docker Compose
+
+Copier [l’exemple Compose](../../.env.compose.example) vers `.env.compose` et renseigner le mot de passe de la base et celui du premier compte. Depuis la racine du clone.
+
+```bash
+docker compose --env-file .env.compose up --build
+```
+
+La pile de démonstration publie l’application sur http://127.0.0.1:8080 et Mailpit sur http://127.0.0.1:18025. Le PostgreSQL du clone reste interne au réseau Compose. Ajuster `COMPOSE_HTTP_PORT` ou `COMPOSE_MAILPIT_UI_PORT` si ces ports sont occupés.
+
+## Tester la connexion dans le navigateur
+
+Avec Spring et Vite démarrés et un compte de test actif, lancer ces commandes depuis la racine. Les tests utilisent le compte de `.env.acc` pour le parcours de connexion et créent le navigateur à la demande.
+
+```bash
+set -a
+. ./.env.acc
+set +a
+cd front
+npm ci
+npx playwright install chromium --only-shell
+npm run test:e2e
+```
+
+Si Vite écoute sur un autre port, définir `ACC_E2E_URL` sur l’adresse du portail.
+
+## Historique des versions
+
+| Version | Date | Auteur | Changement |
+|---|---|---|---|
+| 0.1 | 2026-12-13 | Developer | Documenter le premier parcours et les deux modes de démarrage. |

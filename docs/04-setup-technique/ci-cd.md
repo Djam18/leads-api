@@ -1,10 +1,16 @@
 # CI/CD
 
-Sur `develop`, la CI vérifie le backend avec Maven Wrapper et un service PostgreSQL 16. La CI de `feature/connexion` ajoute le build frontend. Le workflow versionné de chaque branche décrit ses étapes effectivement automatisées. [Workflow CI](../../.github/workflows/ci.yml)
+Le [workflow GitHub Actions](../../.github/workflows/ci.yml) s’exécute sur les PR vers `develop`, sur les pushs vers `develop` et sur déclenchement manuel.
 
-## Cible par incrément
+## Intégration continue
 
-- API avec Java 21 et `./mvnw -B verify` depuis `api/`. Les tests d’intégration utilisent PostgreSQL 17, Testcontainers en CI et Flyway. La couverture JaCoCo vise 70 % de la logique métier livrée.
-- Frontend avec `npm ci` et `npm run build` depuis `front/`. Étendre avec les scénarios d’interface correspondant à l’incrément.
-- Le changement d’API met à jour le contrat publié et les tests fonctionnels dans le même changement. Dès le lot PDF, extraire le texte du PDF généré et vérifier les données publiques attendues ainsi que l’absence des valeurs de commission.
-- Publier des images immuables identifiées par le commit. Promouvoir la même version de staging vers la démo après les vérifications et consigner la version précédente. Exécuter les migrations Flyway selon la [procédure](../10-deploiement/01-deployment-procedure.md).
+- **API.** Java 21 et `./mvnw -B verify`. Testcontainers fournit PostgreSQL 17. Les rapports Maven et JaCoCo sont joints à l’exécution.
+- **Frontend.** Node.js 22, `npm ci` et `npm run build`. Playwright exécute les scénarios Chromium sur une pile Compose isolée, avec le premier compte amorcé par l’API. La pile et ses volumes de test sont supprimés en fin de job.
+
+Les modifications d’API mettent à jour le contrat OpenAPI et les tests fonctionnels qui couvrent le changement. Suivre le seuil JaCoCo de 70 % sur la logique métier livrée. Dès le lot PDF, vérifier dans le document les champs publics attendus et l’absence des valeurs de commission.
+
+## Livraison continue
+
+Après validation de la CI sur un push vers `develop`, le workflow publie les images `ghcr.io/djam18/leads-api-backend:<commit>` et `ghcr.io/djam18/leads-api-frontend:<commit>`. La publication utilise le jeton GitHub du job. Choisir la même révision, ou les digests correspondants, pour les deux services lors de la promotion.
+
+Le déploiement de la démo suit la [procédure de déploiement](../10-deploiement/01-deployment-procedure.md) et le test de restauration. Aucune cible d’hébergement n’est configurée dans GitHub Actions.

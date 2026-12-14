@@ -14,18 +14,16 @@ protection, and audit are enforced, before any code is written.
 
 ## Authentication
 
-The authentication bullets describe the JWT prototype on `feature/connexion` and its account-management requirements. `develop` carries the design and backend baseline. The [authentication decision](06-authentication-decision.md) describes the server-side session target. Scope the migration and CSRF tests to the implementation lot.
+The [authentication decision](06-authentication-decision.md) defines the portal session and its migration.
 
-- Passwords hashed with BCrypt (Spring Security default), cost 12.
-  Argon2 is an acceptable alternative if performance allows (NFR-11).
-- Account lock after 5 failed attempts for 15 min (US-01).
-- Access JWT, 15 min expiry, HS256 signature with a rotating key.
-- Refresh tokens rotate on use. The HttpOnly, Secure, SameSite=Strict cookie carries the token. PostgreSQL holds its digest and session. Eight hours of inactivity ends the session. Logout, deactivation and role change revoke the session server-side. Invalid, unknown, locked and disabled accounts share the same public authentication error.
+- Argon2id hashes new passwords. A successful login upgrades existing BCrypt hashes.
+- Five failed attempts lock the account for 15 minutes. Invalid, unknown, locked and disabled accounts share the same public error.
+- PostgreSQL stores the session. The HttpOnly, SameSite=Lax cookie identifies it and is Secure under HTTPS. Spring Security validates a CSRF token for writes. Eight hours of inactivity or twelve hours since sign-in ends the session.
 - Password reset via email only, single-use token, 1h expiry.
 
 ## Authorisation
 
-- The JWT identifies the active session. Protected requests verify revocation, user status and current role before applying ownership and permissions.
+- Protected requests verify the session, account status and current role before applying ownership and permissions.
 - Server-side checks on every endpoint per `04-access-matrix.md` (NFR-13).
 - Method-level `@PreAuthorize` on service methods for cross-cutting rules
   (e.g. `@PreAuthorize("hasRole('SALES_MANAGER')")` on approval methods).

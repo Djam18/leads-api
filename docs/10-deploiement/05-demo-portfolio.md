@@ -2,7 +2,7 @@
 
 ## Mode de référence
 
-Depuis un checkout de `feature/connexion`, démarrer la pile **locale** décrite dans le [guide local](../04-setup-technique/local.md) avec PostgreSQL et Mailpit, via Compose ou les services du poste. Cette option réutilise la machine et la connexion disponibles. Elle permet de voir la vraie interface, les réponses de l’API, les écritures en base et les messages de test. L’instance de démonstration contient des données synthétiques et des comptes dédiés.
+Démarrer la pile **locale** décrite dans le [guide local](../04-setup-technique/local.md) avec PostgreSQL et Mailpit, via Compose ou les services du poste. Cette option réutilise la machine et la connexion disponibles. Elle permet de voir la vraie interface, les réponses de l’API, les écritures en base et les messages de test. L’instance de démonstration contient des données synthétiques et des comptes dédiés.
 
 | Besoin | Option | Limite à consigner |
 |---|---|---|
@@ -20,6 +20,6 @@ Offres vérifiées sur les pages officielles le 13 décembre 2026. Pour un parta
 3. Montrer le scénario normal et un refus attendu. Faire essayer le parcours à la personne qui évalue le lot si elle est disponible.
 4. Dans le [journal de l’incrément](../06-developpement/README.md), consigner date, commit, mode de démo, étapes, résultat des vérifications, retour et décision. Associer une capture ou une courte vidéo d’un jeu synthétique si la démo est asynchrone.
 
-## Première démo sur `feature/connexion`
+## Première démo disponible
 
-La connexion et l’écran de compte sont démontrables dans le prototype. Sur `develop`, ouvrir les wireframes pour une revue de conception. Le [lot authentification](../06-developpement/increment-01-auth.md) décrit la connexion valide, la restauration de session et la déconnexion. Le prochain lot doit permettre à un admin d’inviter un utilisateur et de vérifier ses droits. Les [wireframes W-02](../05-ux-api/wireframes/W-02-utilisateurs.html) présentent ce parcours à l’état de proposition.
+La connexion et l’écran de compte existent. Le [lot authentification](../06-developpement/increment-01-auth.md) décrit la connexion valide, la restauration de session et la déconnexion. Le prochain lot doit permettre à un admin d’inviter un utilisateur et de vérifier ses droits. Les [wireframes W-02](../05-ux-api/wireframes/W-02-utilisateurs.html) présentent ce parcours à l’état de proposition.

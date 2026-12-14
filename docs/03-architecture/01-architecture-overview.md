@@ -35,7 +35,7 @@ flowchart LR
 ## Request flow example — create a quote
 
 1. Browser posts `POST /api/v1/quotes` with prospect id and basic fields.
-2. Spring Security validates the JWT, verifies prospect ownership (BR-06).
+2. Spring Security validates the server-side session, verifies prospect ownership (BR-06).
 3. Service layer generates quote number (`QTYYYY-NNNN`) inside a
    `@Transactional` block using the counter row for the local business year (BR-01).
 4. Repository inserts the quote in `draft` with `validity_until = today + 30` (BR-05).

@@ -1,0 +1,57 @@
+name: acc-leads
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: leads_dev
+      POSTGRES_USER: leads
+      POSTGRES_PASSWORD: ${COMPOSE_DB_PASSWORD:?Définissez COMPOSE_DB_PASSWORD}
+    volumes:
+      - acc_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "leads", "-d", "leads_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:${COMPOSE_MAILPIT_UI_PORT:-18025}:8025"
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/leads_dev
+      DB_USERNAME: leads
+      DB_PASSWORD: ${COMPOSE_DB_PASSWORD:?Définissez COMPOSE_DB_PASSWORD}
+      AUTH_SECURE_COOKIE: "false"
+      ACC_ADMIN_EMAIL: ${ACC_ADMIN_EMAIL:-admin@acc.test}
+      ACC_ADMIN_PASSWORD: ${ACC_ADMIN_PASSWORD:?Définissez ACC_ADMIN_PASSWORD}
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  front:
+    build:
+      context: front
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${COMPOSE_HTTP_PORT:-8080}:80"
+
+volumes:
+  acc_postgres:

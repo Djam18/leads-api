@@ -18,7 +18,7 @@ folder. This file explains what is not obvious in the YAML.
 ## Conventions
 
 - Base path: `/api/v1`
-- Auth: `Authorization: Bearer <jwt>`
+- Auth: same-origin `acc_session` cookie and the `X-CSRF-TOKEN` header for writes
 - Errors: `{ "code": "…", "message": "…", "details": {…} }`
 - Pagination: `?page=1&per_page=50`, response has `items`, `total`, `page`, `per_page`
 - Dates: ISO 8601. Amounts: integers in XOF (BR-08).
@@ -26,17 +26,19 @@ folder. This file explains what is not obvious in the YAML.
 
 ## Implementation note
 
-[The versioned OpenAPI](openapi.yaml) is the reference from `feature/connexion` at commit `c67e2b7`. The prototype serves it through Swagger UI. On `develop` the YAML is a design reference until the authentication implementation is integrated. Update it and the regression tests together when the implementation changes.
+Spring Boot serves the committed contract at `/openapi.yaml`, and the project's
+Swagger UI loads it. Only implemented endpoints appear in the YAML. Update the
+YAML, request and response expectations, and relevant regression tests with
+every API change. Increment the document version when the published contract
+changes.
 
-The prototype implements `POST /auth/login`, `POST /auth/refresh`,
-`GET /auth/session` and `POST /auth/logout`. Login, refresh and logout require
-`X-ACC-Client: 1` and use the same origin in the web application.
+Fetch `GET /auth/csrf` before `POST /auth/login` or `POST /auth/logout`. A successful login opens a new session and returns the current account. Use `GET /auth/session` to restore the account after reloading the portal.
 
 ## Resource list (MVP)
 
 | Resource | Endpoints |
 |---|---|
-| auth | `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `GET /auth/session`. Invitations, resets and unlock actions are planned. |
+| auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/csrf`, `GET /auth/session`. Invitations, resets and unlock actions are planned. |
 | users | `GET/POST /users`, `GET/PATCH/DELETE /users/{id}` |
 | prospects | `GET/POST /prospects`, `GET/PATCH/DELETE /prospects/{id}` |
 | follow-ups | `GET/POST /prospects/{id}/follow-ups`, `PATCH /follow-ups/{id}` |
@@ -48,8 +50,6 @@ The prototype implements `POST /auth/login`, `POST /auth/refresh`,
 | config | `GET/POST /insurers`, `GET/POST /commission-rates` |
 
 ## Target contracts before implementation
-
-Authentication is expected to move to an opaque same-origin session cookie. The [migration decision](../03-architecture/06-authentication-decision.md) defines which Bearer and refresh operations are replaced. The OpenAPI reference describes the JWT prototype.
 
 For user administration, define contracts for the searchable account list, invitation, role change, deactivation, unlock and password-reset request. Acceptance cases include a duplicate invitation, the last active admin, forbidden access and revocation after role change. The [W-02 wireframe](wireframes/W-02-utilisateurs.html) provides the UI reference.
 

@@ -1,10 +1,6 @@
 # Authentification du portail ACC
 
-**Décision de conception cible · 13 décembre 2026.** Le prototype sur `feature/connexion` utilise le mécanisme décrit dans la première section. Sur `develop`, cette décision et le contrat de référence documentent la transition avant intégration du parcours. Le passage à la cible sera livré et testé dans un lot d’implémentation distinct, avant la première livraison publique de l’incrément.
-
-## Connexion disponible sur `feature/connexion`
-
-React garde un JWT d’accès de 15 minutes en mémoire. Le cookie `acc_refresh` transporte le jeton opaque de renouvellement et le serveur change sa valeur à chaque renouvellement réussi. Chaque requête protégée vérifie le JWT et consulte la session PostgreSQL. Les opérations qui manipulent le cookie exigent l’en-tête `X-ACC-Client` dans le périmètre du prototype. Voir le [contrat de référence](../05-ux-api/openapi.yaml).
+**Décision D-010 · 13 décembre 2026.** La branche `feature/auth-connexion-session` applique la session serveur au premier parcours de connexion. Le [contrat OpenAPI](../05-ux-api/openapi.yaml) décrit les routes disponibles.
 
 ## Mécanisme cible
 
@@ -25,6 +21,6 @@ Retenir la **session serveur avec cookie opaque** pour le portail React et Sprin
 
 ## Transition
 
-Adapter React, Spring et OpenAPI dans le même lot. Préserver les utilisateurs et les hachages existants. Déployer d’abord le stockage de session et vérifier la migration Flyway avec un compte existant. À la bascule de la démo, révoquer les anciennes sessions et demander une reconnexion explicite. Documenter le retrait du contrat de renouvellement avant la première livraison publique. Si une version a déjà des consommateurs externes, prévoir une période de compatibilité et une notification avant de retirer une route publiée.
+Flyway crée les tables Spring Session et révoque les anciennes sessions JWT dans la migration `V2__server_sessions.sql`. Les comptes et leurs hachages restent en base. Les personnes connectées à l’ancien prototype doivent se reconnecter. React obtient le jeton CSRF auprès de `GET /api/v1/auth/csrf` avant la connexion ou la déconnexion. La connexion remplace la session anonyme par une nouvelle session et change le jeton CSRF associé.
 
 [OWASP · Sessions](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · [OWASP · Mots de passe](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [OWASP · Autorisation](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [Spring Security · CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html)

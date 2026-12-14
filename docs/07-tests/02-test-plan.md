@@ -4,9 +4,8 @@ Scénarios cibles pour les lots concernés. Renseigner le résultat et la versio
 
 | Scénario | Résultat attendu |
 |---|---|
-| Session serveur et CSRF (cible) | Une écriture authentifiée avec un jeton CSRF valide est traitée. Sans jeton valide elle est refusée. La durée absolue et l’inactivité entraînent la déconnexion. La réinitialisation, la désactivation et le changement de rôle révoquent les sessions concernées. |
+| Session serveur et CSRF | Une connexion valide remplace la session anonyme. Un jeton CSRF absent ou invalide reçoit 403. La déconnexion, la durée absolue et l’inactivité mettent fin à la session. La réinitialisation, la désactivation et le changement de rôle révoquent les sessions concernées. |
 | Administration des comptes | Inviter, activer, changer un rôle et désactiver un compte. Vérifier que le dernier admin actif reste protégé et qu’un compte non admin ne peut exécuter les actions. |
-| Session révoquée (prototype JWT) | Après déconnexion ou désactivation, un JWT de la session révoquée reçoit 401. Deux renouvellements concurrentiels du même jeton produisent un seul renouvellement valide. |
 | Doublon béninois | Les formes nationale et internationale ont la même clé. Le mode historique transforme un ancien numéro béninois à huit chiffres. Hors portefeuille, le résultat ne divulgue aucun identifiant ni champ. |
 | Écritures concurrentes sur coordonnées | Deux créations concurrentes avec la même clé et sans dérogation ne créent qu’un prospect. L’import réutilise cette règle. |
 | Numérotation de devis | Des créations concurrentes restent uniques. La première création de l’année civile à Cotonou démarre une nouvelle séquence. |
@@ -19,3 +18,15 @@ Scénarios cibles pour les lots concernés. Renseigner le résultat et la versio
 | Reprise | Restaurer la démo sur un nouvel hôte à partir de la copie hors hôte. Mesurer l’âge du dernier état restauré et la durée jusqu’à la réussite des parcours critiques. |
 
 Relier ces cas aux US et BR du lot lors de l’implémentation. Voir les [exigences non fonctionnelles](../01-specification/04-non-functional-requirements.md) et la [recette](../09-recette/01-uat-plan.md).
+
+## Connexion
+
+| Niveau | Cas automatisés |
+|---|---|
+| Amorçage | Base vide, normalisation de l’adresse, hachage Argon2id, configuration absente ou invalide, relance sans modification du compte, base contenant déjà un utilisateur. |
+| Migration | Passage d’une base V1 peuplée à V2, conservation du compte et du hachage, révocation de l’ancienne session JWT. |
+| API et PostgreSQL | Validation des saisies, erreur générique, verrouillage à cinq échecs, limite de 15 minutes, audit, migration BCrypt à la connexion, CSRF, restauration et révocation de session, expiration absolue et par inactivité. |
+| Droits et révocation | Révocation après changement de rôle ou de mot de passe, désactivation et archivage. |
+| Navigateur | Affichage et masquage du mot de passe, refus de connexion et formulaire encore utilisable, connexion, rechargement et déconnexion. |
+
+Exécuter les tests Spring avec `mvn verify` dans `api/`. Le [guide local](../04-setup-technique/local.md) décrit l’exécution des tests navigateur avec un compte de test.
