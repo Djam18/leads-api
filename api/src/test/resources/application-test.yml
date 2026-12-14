@@ -22,6 +22,8 @@ logging:
     bj.acc.api: INFO
     org.hibernate.SQL: WARN
 app:
+  prospects:
+    export-worker-enabled: false
   demo:
     accounts: false
     prospects: false

@@ -102,6 +102,8 @@ Flyway applique les migrations, puis le jeu ajoute 54 prospects fictifs sur plus
 
 Dans le portail Vite, ouvrir [Prospects](http://127.0.0.1:5173/prospects) avec le compte admin pour voir les trois pages. Rechercher `Adèle`, ouvrir une fiche et actualiser la page pour vérifier le maintien de la session et de la route.
 
+Avec ce même compte, cliquer sur **Exporter en CSV**. La migration V5 crée la file PostgreSQL. Le processus Spring prend en charge un export à la fois et le registre affiche le lien lorsque le CSV est prêt. Le téléchargement est réservé à l’administrateur qui l’a demandé et reste disponible une heure. Le CSV est limité à 8 Mio.
+
 ## Tester les parcours dans le navigateur
 
 Avec Spring et Vite démarrés et un compte de test actif, lancer ces commandes depuis la racine. Les tests utilisent le compte de `.env.acc` pour le parcours de connexion et créent le navigateur à la demande.
