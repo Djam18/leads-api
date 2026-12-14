@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { randomInt, randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 
 async function openRegister(page) {
   await page.goto('/prospects');
@@ -82,7 +83,7 @@ test('garde page et connexion au rechargement et contrôle le rendu mobile', asy
   expect(audit.violations.map(item => item.id)).toEqual([]);
 });
 
-test('attribue et archive une fiche depuis le registre', async ({ page }) => {
+test('attribue, exporte et archive une fiche depuis le registre', async ({ page }) => {
   const name = `Salomé ${randomUUID().slice(0, 8)}`;
   await openRegister(page);
   await page.getByRole('link', { name: 'Nouveau prospect' }).click();
@@ -100,6 +101,17 @@ test('attribue et archive une fiche depuis le registre', async ({ page }) => {
   await page.getByRole('searchbox').fill(name);
   await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
   await expect(page.getByRole('link', { name })).toBeVisible();
+  const submitted = page.waitForResponse(response => response.url().endsWith('/prospects/exports')
+    && response.request().method() === 'POST');
+  await page.getByRole('button', { name: /Exporter en CSV|Nouveau CSV/ }).click();
+  expect((await submitted).status()).toBe(202);
+  await page.reload();
+  const downloadLink = page.getByRole('link', { name: 'Télécharger le CSV' });
+  await expect(downloadLink).toBeVisible({ timeout: 15_000 });
+  const downloadPromise = page.waitForEvent('download');
+  await downloadLink.click();
+  const download = await downloadPromise;
+  expect(await readFile(await download.path(), 'utf8')).toContain(name);
   await page.getByRole('link', { name }).click();
   await page.getByRole('button', { name: 'Archiver', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmer l’archivage' }).click();

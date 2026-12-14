@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router';
 import { prospectsApi } from '@/api/prospects';
 import { prospectsKey } from '@/api/queryClient';
 import type { SessionUser } from '@/features/auth/authTypes';
+import { ProspectExportControl } from './ProspectExportControl';
 import { lines, statuses, type Line } from './prospectTypes';
 
 export function ProspectDirectory({ user }: { user: SessionUser }) {
@@ -49,6 +50,7 @@ export function ProspectDirectory({ user }: { user: SessionUser }) {
       <header className="prospects-heading">
         <div><h1>Prospects</h1><p>Retrouver un contact et reprendre le suivi de son dossier.</p></div>
         <div className="prospects-heading-actions">
+          {user.role === 'admin' && <ProspectExportControl userId={user.id} />}
           <Link className="prospects-button primary" to={{ pathname: '/prospects/nouveau', search: back }}><UserRoundPlus size={18} aria-hidden="true" /> Nouveau prospect</Link>
         </div>
       </header>

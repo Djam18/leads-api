@@ -1,7 +1,21 @@
 import type { Line, Person, Prospect, ProspectEvent, ProspectInput, ProspectPage } from '@/features/prospects/prospectTypes';
 import { apiJson, apiRequest, apiWrite } from './http';
 
+export type ProspectExport = {
+  id: string;
+  state: 'queued' | 'running' | 'ready' | 'failed';
+  requestedAt: string;
+  expiresAt: string | null;
+  failureCode: string | null;
+};
+
 export const prospectsApi = {
+  latestExport(signal: AbortSignal): Promise<{ job: ProspectExport | null }> {
+    return apiJson(apiRequest('prospects/exports/latest', { signal }));
+  },
+  requestExport(): Promise<ProspectExport> {
+    return apiJson(apiWrite('prospects/exports', 'POST'));
+  },
   async list(query: string, line: Line | '', page: number, signal: AbortSignal): Promise<ProspectPage> {
     const parameters = new URLSearchParams({ q: query, page: String(page) });
     if (line) parameters.set('line', line);
