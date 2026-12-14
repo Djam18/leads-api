@@ -1,6 +1,6 @@
 import { UserRoundPlus } from 'lucide-react';
 import { useState } from 'react';
-import type { SessionUser } from '../auth/authTypes';
+import type { SessionUser } from '@/features/auth/authTypes';
 import { AccountDetail } from './AccountDetail';
 import { AccountDialog, type AccountDialogMode } from './AccountDialog';
 import { AccountDirectory } from './AccountDirectory';

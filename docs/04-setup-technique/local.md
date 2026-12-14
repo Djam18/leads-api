@@ -46,6 +46,8 @@ npm run dev
 
 Ouvrir [l’interface locale](http://127.0.0.1:5173) puis se connecter avec le compte amorcé. Vite redirige `/api` vers Spring Boot. Pour un essai sans Compose, utiliser le mot de passe du compte local. Sur une base amorcée avec `.env.acc`, il s’agit de la valeur `ACC_ADMIN_PASSWORD` utilisée lors du premier démarrage. Modifier cette valeur après l’amorçage ne change pas le mot de passe enregistré. Le réglage `AUTH_SECURE_COOKIE=false` convient aux essais HTTP sur le poste. Sous HTTPS, conserver `true`.
 
+Si le portail affiche un format de réponse inattendu, vérifier le relais avec `curl -i http://127.0.0.1:5173/api/v1/auth/session`. Sans session, la réponse attendue est `401 application/json`. Si le port renvoie la page HTML du portail, arrêter le processus Vite actif dans son terminal et relancer `npm --prefix front run dev` depuis la racine.
+
 [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) affiche le [contrat versionné](../05-ux-api/openapi.yaml). Ajouter ou modifier les opérations, les schémas et les exemples dans le même lot que le code.
 
 Pour exécuter les tests avec le serveur PostgreSQL existant, charger `ACC_TEST_DB_URL`, `ACC_TEST_DB_USERNAME` et `ACC_TEST_DB_PASSWORD` pour une base de test distincte, puis lancer `./mvnw verify` dans `api/`. Sans URL de test, la suite utilise Testcontainers comme en CI. Vérifier la connexion SMTP avec `MAIL_HEALTH_ENABLED=true` dans la configuration locale. Les invitations et réinitialisations sont envoyées à Mailpit dans la démo.

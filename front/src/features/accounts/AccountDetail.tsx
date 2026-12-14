@@ -1,4 +1,4 @@
-import { roleLabels } from '../auth/authTypes';
+import { roleLabels } from '@/features/auth/authTypes';
 import { actionLabels, type AccountDialogMode } from './AccountDialog';
 import { statusLabels, type AccountAction, type AccountStatus, type CabinetAccount } from './accountTypes';
 
