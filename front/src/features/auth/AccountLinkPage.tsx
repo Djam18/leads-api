@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { auth } from '../../api/auth';
+import { auth } from '@/api/auth';
 
 export interface AccountLink {
   action: 'activate' | 'reset-password';

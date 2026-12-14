@@ -12,6 +12,12 @@ export default defineConfig(
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
     ],
-    rules: { '@typescript-eslint/no-explicit-any': 'error', 'no-console': 'error' },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-console': 'error',
+      'no-restricted-imports': ['error', {
+        patterns: [{ group: ['../../**'], message: 'Use @/ for imports across feature directories.' }],
+      }],
+    },
   },
 );

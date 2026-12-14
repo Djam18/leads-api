@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { accountsApi } from '../../api/accounts';
-import { AuthError } from '../../api/http';
-import { accountsKey } from '../../api/queryClient';
+import { accountsApi } from '@/api/accounts';
+import { AuthError } from '@/api/http';
+import { accountsKey } from '@/api/queryClient';
 import { statusLabels, type AccountStatus, type CabinetAccount } from './accountTypes';
 
 function readStatus(value: string | null): AccountStatus | '' {

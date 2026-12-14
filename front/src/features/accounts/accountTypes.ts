@@ -1,4 +1,4 @@
-import type { SessionUser } from '../auth/authTypes';
+import type { SessionUser } from '@/features/auth/authTypes';
 
 export type Role = SessionUser['role'];
 export type AccountStatus = 'ACTIVE' | 'INVITED' | 'LOCKED' | 'DISABLED';

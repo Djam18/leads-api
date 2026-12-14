@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { accountsApi } from '../../api/accounts';
-import { roleLabels } from '../auth/authTypes';
+import { accountsApi } from '@/api/accounts';
+import { roleLabels } from '@/features/auth/authTypes';
 import type { AccountAction, CabinetAccount, Role } from './accountTypes';
 
 export type AccountDialogMode =

@@ -9,6 +9,8 @@
 
 ## Organisation de l’état
 
+Importer les modules d’autres fonctionnalités avec `@/`, par exemple `@/api/queryClient`. TypeScript et Vite associent cet alias à `front/src`. Les fichiers voisins utilisent `./`. ESLint bloque les imports qui remontent de deux niveaux ou plus.
+
 React Router porte les routes et l’état partageable dans l’URL. Pour W‑02, `/admin/comptes` conserve la recherche, le statut et la page au rechargement. Caddy sert le point d’entrée React pour cette route.
 
 TanStack Query porte la session et les résultats de l’API. Le registre garde les lignes visibles pendant un changement de page, utilise une clé liée à l’administrateur courant et invalide ses résultats après une mutation. La connexion, la déconnexion et le rétablissement de session évacuent le cache du registre. Garder en React l’état propre au composant, comme les champs d’un formulaire ou le dialogue affiché. Spring Security vérifie les droits à chaque requête protégée.
