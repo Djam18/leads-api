@@ -50,6 +50,8 @@ Si le portail affiche un format de réponse inattendu, vérifier le relais avec 
 
 [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) affiche le [contrat versionné](../05-ux-api/openapi.yaml). Ajouter ou modifier les opérations, les schémas et les exemples dans le même lot que le code.
 
+Les requêtes d’exécution du registre se trouvent dans `api/src/main/resources/sql/prospects`. Le dépôt Java les charge à l’initialisation et lie les paramètres avec `JdbcClient`. Les migrations Flyway restent dans `db/migration`. Swagger UI est servi par springdoc et Maven copie son contrat dans `target/classes/static`. L’application React est dans `front`.
+
 Pour exécuter les tests avec le serveur PostgreSQL existant, charger `ACC_TEST_DB_URL`, `ACC_TEST_DB_USERNAME` et `ACC_TEST_DB_PASSWORD` pour une base de test distincte, puis lancer `./mvnw verify` dans `api/`. Sans URL de test, la suite utilise Testcontainers comme en CI. Vérifier la connexion SMTP avec `MAIL_HEALTH_ENABLED=true` dans la configuration locale. Les invitations et réinitialisations sont envoyées à Mailpit dans la démo.
 
 ## Clone avec Docker Compose
@@ -83,7 +85,24 @@ ACC_DEMO_ACCOUNTS=true ./mvnw spring-boot:run
 
 `ACC_DEMO_ACCOUNT_PASSWORD` définit le mot de passe des comptes actifs au moment de leur création. Sans ce paramètre, le jeu utilise un mot de passe aléatoire. Pour Compose, renseigner les mêmes variables dans `.env.compose` et recréer le service API. La CI active le jeu de données sur sa base jetable.
 
-## Tester la connexion dans le navigateur
+## Remplir le registre des prospects
+
+Sur une base de développement, arrêter l’API et la relancer avec le jeu de démo. Depuis la racine du dépôt.
+
+```bash
+set -a
+. ./.env
+[ ! -f ./.env.acc ] || . ./.env.acc
+set +a
+cd api
+ACC_DEMO_ACCOUNTS=true ACC_DEMO_PROSPECTS=true ./mvnw spring-boot:run
+```
+
+Flyway applique les migrations, puis le jeu ajoute 54 prospects fictifs sur plusieurs branches et les distribue entre les gestionnaires actifs. Les fichiers SQL sont dans `api/src/main/resources/db/seed/prospects`. Le jeu est désactivé par défaut et un redémarrage conserve les fiches déjà présentes, modifiées ou archivées. Un gestionnaire actif suffit pour utiliser uniquement `ACC_DEMO_PROSPECTS=true`.
+
+Dans le portail Vite, ouvrir [Prospects](http://127.0.0.1:5173/prospects) avec le compte admin pour voir les trois pages. Rechercher `Adèle`, ouvrir une fiche et actualiser la page pour vérifier le maintien de la session et de la route.
+
+## Tester les parcours dans le navigateur
 
 Avec Spring et Vite démarrés et un compte de test actif, lancer ces commandes depuis la racine. Les tests utilisent le compte de `.env.acc` pour le parcours de connexion et créent le navigateur à la demande.
 
@@ -97,7 +116,7 @@ npx playwright install chromium --only-shell
 npm run test:e2e
 ```
 
-Définir `ACC_E2E_URL` sur l’adresse du portail si elle diffère du port 5173. Définir `ACC_MAILPIT_URL` si Mailpit écoute ailleurs que sur `http://127.0.0.1:8025`, par exemple `http://127.0.0.1:18025` avec Compose. Exécuter la suite navigateur sur une base de test dont le compte amorcé est le seul administrateur actif et dont le jeu W‑02 est chargé.
+Définir `ACC_E2E_URL` sur l’adresse du portail si elle diffère du port 5173. Définir `ACC_MAILPIT_URL` si Mailpit écoute ailleurs que sur `http://127.0.0.1:8025`, par exemple `http://127.0.0.1:18025` avec Compose. Exécuter la suite navigateur sur une base de test dont le compte amorcé est le seul administrateur actif et dont les jeux de démo comptes et prospects sont chargés.
 
 ## Historique des versions
 
