@@ -4,9 +4,10 @@ import { roleLabels, type SessionUser } from './authTypes';
 interface Props {
   user: SessionUser;
   onLogout: () => Promise<void>;
+  onAdmin: () => void;
 }
 
-export function AccountPanel({ user, onLogout }: Props) {
+export function AccountPanel({ user, onLogout, onAdmin }: Props) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
 
@@ -30,6 +31,7 @@ export function AccountPanel({ user, onLogout }: Props) {
         <div><dt>Adresse e-mail</dt><dd>{user.email}</dd></div>
         <div><dt>Rôle</dt><dd>{roleLabels[user.role]}</dd></div>
       </dl>
+      {user.role === 'admin' && <button className="account-secondary account-panel-admin" type="button" onClick={onAdmin}>Administrer les comptes</button>}
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="primary-button" type="button" disabled={pending} onClick={signOut}>
         {pending ? 'Déconnexion en cours…' : 'Se déconnecter'}

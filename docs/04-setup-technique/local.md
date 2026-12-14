@@ -48,7 +48,7 @@ Ouvrir [l’interface locale](http://127.0.0.1:5173) puis se connecter avec le c
 
 [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) affiche le [contrat versionné](../05-ux-api/openapi.yaml). Ajouter ou modifier les opérations, les schémas et les exemples dans le même lot que le code.
 
-Pour exécuter les tests avec le serveur PostgreSQL existant, charger `ACC_TEST_DB_URL`, `ACC_TEST_DB_USERNAME` et `ACC_TEST_DB_PASSWORD` pour une base de test distincte, puis lancer `./mvnw verify` dans `api/`. Sans URL de test, la suite utilise Testcontainers comme en CI. Vérifier la connexion SMTP avec `MAIL_HEALTH_ENABLED=true` dans la configuration locale. La première version de la connexion n’envoie pas de courriel. Les invitations et les réinitialisations arrivent dans le lot suivant.
+Pour exécuter les tests avec le serveur PostgreSQL existant, charger `ACC_TEST_DB_URL`, `ACC_TEST_DB_USERNAME` et `ACC_TEST_DB_PASSWORD` pour une base de test distincte, puis lancer `./mvnw verify` dans `api/`. Sans URL de test, la suite utilise Testcontainers comme en CI. Vérifier la connexion SMTP avec `MAIL_HEALTH_ENABLED=true` dans la configuration locale. Les invitations et réinitialisations sont envoyées à Mailpit dans la démo.
 
 ## Clone avec Docker Compose
 
@@ -59,6 +59,12 @@ docker compose --env-file .env.compose up --build
 ```
 
 La pile de démonstration publie l’application sur http://127.0.0.1:8080 et Mailpit sur http://127.0.0.1:18025. Le PostgreSQL du clone reste interne au réseau Compose. Ajuster `COMPOSE_HTTP_PORT` ou `COMPOSE_MAILPIT_UI_PORT` si ces ports sont occupés.
+
+## Tester W‑02 avec Mailpit
+
+Générer une clé Base64 avec `openssl rand -base64 32` et renseigner `ACCOUNT_LINK_SECRET` dans `.env.acc` ou `.env.compose`. Conserver la même clé entre les redémarrages. Après un changement de clé, réémettre les liens des courriels encore en attente. Les liens déjà remis restent valables jusqu’à leur expiration ou leur remplacement. `ACCOUNT_LINK_ORIGIN` désigne le portail accessible au destinataire, par défaut `http://127.0.0.1:5173` avec Vite et le port HTTP exposé avec Compose. `ACCOUNT_MAIL_FROM` configure l’expéditeur.
+
+Après connexion avec l’administrateur, ouvrir **Administrer les comptes**, puis **Inviter un utilisateur**. Ouvrir le lien dans une autre fenêtre depuis Mailpit. Le registre indique l’état du dernier envoi et permet de relancer un lien expiré ou un envoi en échec.
 
 ## Tester la connexion dans le navigateur
 
@@ -74,7 +80,7 @@ npx playwright install chromium --only-shell
 npm run test:e2e
 ```
 
-Si Vite écoute sur un autre port, définir `ACC_E2E_URL` sur l’adresse du portail.
+Définir `ACC_E2E_URL` sur l’adresse du portail si elle diffère du port 5173. Définir `ACC_MAILPIT_URL` si Mailpit écoute ailleurs que sur `http://127.0.0.1:8025`, par exemple `http://127.0.0.1:18025` avec Compose. Exécuter la suite navigateur sur une base de test dont le compte amorcé est le seul administrateur actif.
 
 ## Historique des versions
 

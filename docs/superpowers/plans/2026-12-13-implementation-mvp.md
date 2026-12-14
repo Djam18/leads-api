@@ -58,10 +58,10 @@ Les [décisions portfolio D-005 à D-009](../../00-cadrage/06-key-decisions.md) 
 
 Le lot [W-02, administration des comptes](../../05-ux-api/wireframes/W-02-utilisateurs.html) se poursuit sur `feature/auth-administration-comptes` à partir du parcours de connexion validé localement.
 
-- [ ] Créer `V1__identity.sql` pour utilisateurs, sessions et audit, avec amorçage du premier admin. Ajouter les jetons à usage unique dans la migration du lot invitations et réinitialisation.
+- [x] Créer les tables d’identité, de session et d’audit, avec amorçage du premier admin. Ajouter les liens à usage unique et la file des courriels dans `V3__account_administration.sql`.
 - [x] Exposer `POST /auth/login`, `POST /auth/logout`, `GET /auth/session` et `GET /auth/csrf` sur la branche de connexion. Conserver le verrouillage au cinquième échec pour 15 minutes.
-- [ ] Ajouter les opérations d’invitation et de réinitialisation, `/users` et l’action de déverrouillage. Tester la consommation unique des jetons et protéger transactionnellement le dernier admin actif.
-- [ ] Initialiser `front/` avec Vite et TypeScript. Livrer la connexion, la déconnexion et l’administration des comptes. Versionner le premier OpenAPI. Lancer le build frontend, son analyse statique et `devibe-scan front`.
+- [x] Ajouter les opérations d’invitation et de réinitialisation, `/users` et le déverrouillage. Tester la consommation unique des liens et protéger transactionnellement le dernier admin actif.
+- [x] Livrer la connexion, la déconnexion et W-02 dans `front/` avec Vite et TypeScript. Versionner OpenAPI et exécuter le build frontend, son analyse statique et `devibe-scan front`.
 - **Validation** — Un admin invite un utilisateur, la personne active son compte, se connecte et accède à son écran. Un rôle sans permission reçoit 403 et un accès révoqué reçoit 401.
 
 ## 2. Prospects · US-05 à US-09

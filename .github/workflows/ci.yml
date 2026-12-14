@@ -47,6 +47,8 @@ jobs:
       ACC_ADMIN_EMAIL: ci-admin@acc.test
       ACC_ADMIN_PASSWORD: acc-ci-admin-fixture
       ACC_E2E_URL: http://127.0.0.1:8080
+      ACC_MAILPIT_URL: http://127.0.0.1:18025
+      ACCOUNT_LINK_SECRET: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
     defaults:
       run:
         working-directory: front

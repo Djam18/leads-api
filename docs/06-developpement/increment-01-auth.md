@@ -35,6 +35,8 @@ for this increment, per the Definition of Done.
 
 - 2026-12-14 — The sign-in test suite now covers bootstrap, the migration from a populated V1 schema, both session deadlines, account changes and the login form in Chromium. The local verification passed 24 Maven cases and 3 Chromium scenarios. The staging demo and acceptance remain pending.
 
+- 2026-12-14 — W-02 adds the user register, invitations and activation, role changes, deactivation and reactivation, unlock and password reset. The API and Chromium scenarios cover SMTP delivery through Mailpit, single-use links and the last active administrator rule.
+
 ## Client feedback
 
 - _(to fill after the demo)_
