@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ACC
-  version: 0.4.0
+  version: 0.5.0
   description: Sessions, comptes et registre des prospects du portail ACC.
 servers:
   - url: /api/v1
@@ -347,6 +347,77 @@ paths:
         '401': {$ref: '#/components/responses/AuthError'}
         '403': {$ref: '#/components/responses/ProspectError'}
         '404': {$ref: '#/components/responses/ProspectError'}
+  /prospects/exports:
+    post:
+      operationId: requestProspectExport
+      summary: Mettre en file un export des prospects actifs. Réservé aux administrateurs.
+      description: Une demande déjà en attente ou en cours est réutilisée.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      responses:
+        '202':
+          description: Demande enregistrée.
+          headers:
+            Location:
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProspectExport'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+  /prospects/exports/latest:
+    get:
+      operationId: getLatestProspectExport
+      summary: Retrouver le dernier export demandé par l’administrateur connecté.
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: Export courant ou absence d’export.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [job]
+                properties:
+                  job:
+                    anyOf:
+                      - $ref: '#/components/schemas/ProspectExport'
+                      - type: 'null'
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+  /prospects/exports/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ProspectExportId'
+    get:
+      operationId: getProspectExport
+      summary: Lire l’état de son export.
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: État de la demande.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProspectExport'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
+  /prospects/exports/{id}/file:
+    parameters:
+      - $ref: '#/components/parameters/ProspectExportId'
+    get:
+      operationId: downloadProspectExport
+      summary: Télécharger son CSV lorsqu’il est prêt.
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: CSV UTF-8, disponible une heure après sa génération.
+          content:
+            text/csv:
+              schema: {type: string}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
   /prospects/owners:
     get:
       operationId: listProspectOwners
@@ -392,6 +463,11 @@ components:
       schema:
         type: string
     AccountId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ProspectExportId:
       name: id
       in: path
       required: true
@@ -505,6 +581,15 @@ components:
     ProspectLine:
       type: string
       enum: [motor, health_individual, health_group, home, business, transit, liability]
+    ProspectExport:
+      type: object
+      required: [id, state, requestedAt, expiresAt, failureCode]
+      properties:
+        id: {type: string, format: uuid}
+        state: {type: string, enum: [queued, running, ready, failed]}
+        requestedAt: {type: string, format: date-time}
+        expiresAt: {type: [string, 'null'], format: date-time}
+        failureCode: {type: [string, 'null'], enum: [generation_failed, too_large, access_revoked, null]}
     ProspectPerson:
       type: object
       required: [id, fullName]

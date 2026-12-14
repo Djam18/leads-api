@@ -1,6 +1,6 @@
 ---
 title: API contract
-version: 0.4
+version: 0.5
 status: in review
 date: 2026-12-15
 author: Technical Architect
@@ -41,6 +41,7 @@ Fetch `GET /auth/csrf` before `POST /auth/login` or `POST /auth/logout`. A succe
 | auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/csrf`, `GET /auth/session`. Account activation and password reset use `POST /auth/activate` and `POST /auth/reset-password`. |
 | users | `GET/POST /users`, `PATCH /users/{id}`, `POST /users/{id}/{invite,disable,enable,unlock,reset-password}` |
 | prospects | `GET/POST /prospects`, `GET/PATCH/DELETE /prospects/{id}`, `PATCH /prospects/{id}/assignment`, `GET /prospects/{id}/history`, `POST /prospects/{id}/notes`, `GET /prospects/{owners,assistants}` |
+| prospect exports | `POST /prospects/exports`, `GET /prospects/exports/latest`, `GET /prospects/exports/{id}`, `GET /prospects/exports/{id}/file` |
 | follow-ups | `GET/POST /prospects/{id}/follow-ups`, `PATCH /follow-ups/{id}` |
 | quotes | `GET/POST /quotes`, `GET/PATCH /quotes/{id}`, `POST /quotes/{id}/submit`, `POST /quotes/{id}/approve`, `POST /quotes/{id}/reject`, `POST /quotes/{id}/send` |
 | quote offers | `POST /quotes/{id}/offers`, `PATCH /offers/{id}`, `DELETE /offers/{id}` |
@@ -51,12 +52,13 @@ Fetch `GET /auth/csrf` before `POST /auth/login` or `POST /auth/logout`. A succe
 
 ## Prospect register
 
-The list accepts `q`, `line`, `page` and `per_page` and returns `{items, total, page, perPage}` within the caller’s portfolio. Account managers see prospects they own. Assistants see prospects assigned to them. Administrators and sales managers have a cabinet-wide view and can reassign prospects. Administrators alone can archive records.
+The list accepts `q`, `line`, `page` and `per_page` and returns `{items, total, page, perPage}` within the caller’s portfolio. Account managers see prospects they own. Assistants see prospects assigned to them. Administrators and sales managers have a cabinet-wide view and can reassign prospects. Administrators alone can archive records and download the global CSV.
 
 Creation stores the status `new` and normalizes Beninese phone numbers to `+22901…`. The conflict code `PROSPECT_DUPLICATE` returns only the matches the caller may open. A conflict can return an empty match list. Resubmit with `duplicateReason` to record an explicit override in the audit trail. The last observed `version` is required for editing, reassignment and archiving. An obsolete version returns `PROSPECT_STALE` and HTTP 409.
 
 Health prospects can carry beneficiary and dependant counts. Adding a note requires confirmation that the text contains no medical data. Notes and prospect changes appear together in chronological history.
 
+`POST /prospects/exports` returns 202 with a status URL in `Location`. PostgreSQL retains one current export per administrator. Repeated requests while it is queued or running return the same job. Its requester can download the finished CSV for up to one hour. Starting another export replaces the finished one.
 
 ## Target contracts before implementation
 
@@ -79,3 +81,4 @@ The recipient submits `{token, password}` to the activation or reset route. An i
 | 0.2 | 2026-12-15 | Technical Architect | Spring Boot / springdoc-openapi note added |
 | 0.3 | 2026-12-13 | Developer | Published first login routes and versioned contract workflow |
 | 0.4 | 2026-12-14 | Developer | Published the prospect register and portfolio access rules |
+| 0.5 | 2026-12-14 | Developer | Added status and download routes for queued CSV exports |

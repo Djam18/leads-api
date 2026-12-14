@@ -20,7 +20,7 @@ flowchart LR
     Front -->|Same origin REST| API[Spring Boot]
     API --> DB[(PostgreSQL 17 and final PDFs)]
     API --> Mail[SMTP]
-    Scheduler[Expiry and account mail jobs] --> API
+    Scheduler[Account mail, CSV export and expiry jobs] --> API
 ```
 
 ## Layers
@@ -30,7 +30,7 @@ flowchart LR
 | Front | UI, routing, client-side form validation | Any access control decision |
 | API (Spring Boot) | Business rules (BR-xx), auth, persistence, PDF generation | UI logic |
 | DB | Data integrity (constraints, FK) | Business rules that span tables |
-| Scheduled jobs | Quote expiry and account mail delivery | Interactive writes |
+| Scheduled jobs | Account mail delivery, prospect CSV generation and planned quote expiry | Interactive writes |
 
 ## Request flow example — create a quote
 
@@ -45,7 +45,7 @@ flowchart LR
 ## Non-goals
 
 - No microservices. Single Spring Boot service.
-- Scheduled jobs use PostgreSQL for durable account mail tasks. Keep PostgreSQL as the source of truth for transactions and user-facing indicators.
+- Account mail and prospect CSV jobs persist in PostgreSQL. The export worker claims one job per poll. A worker can reclaim an unfinished job after its lease expires. CSV generation reads contacts in batches and stores the result for one hour. Interactive requests enqueue work, check its status or return a finished file.
 - No caching layer. PostgreSQL queries are fast enough for 15 users.
 
 ## Design decisions and boundaries

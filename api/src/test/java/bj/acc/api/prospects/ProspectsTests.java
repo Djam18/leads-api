@@ -32,6 +32,8 @@ class ProspectsTests extends AbstractIntegrationTest {
     @Autowired JdbcClient sql;
     @Autowired ObjectMapper json;
     @Autowired PasswordEncoder passwords;
+    @Autowired ProspectExportQueue exportQueue;
+    @Autowired ProspectExportWorker exportWorker;
 
     private UUID managerId;
     private Cookie manager;
@@ -110,7 +112,7 @@ class ProspectsTests extends AbstractIntegrationTest {
     }
 
     @Test
-    void limitsAssignmentAndArchivalAndChecksCsrf() throws Exception {
+    void limitsAssignmentExportAndArchivalAndChecksCsrf() throws Exception {
         String id = create(manager, input("=Contact sensible", "0197550004", null));
         UUID assistantId = user("assistant");
         Cookie assistant = login(assistantId);
@@ -127,6 +129,58 @@ class ProspectsTests extends AbstractIntegrationTest {
     }
 
     @Test
+    void preparesCsvInTheBackgroundAndOnlyTheRequestingAdminCanDownloadIt() throws Exception {
+        create(manager, input("=Contact sensible", "0197550004", null));
+        var admin = login(user("admin"));
+        var other = login(user("admin"));
+        var exports = ROOT + "/exports";
+        mvc.perform(get(exports + "/latest").cookie(manager)).andExpect(status().isForbidden());
+        write(post(exports), manager, null).andExpect(status().isForbidden());
+        mvc.perform(post(exports).cookie(admin)).andExpect(status().isForbidden());
+        var job = write(post(exports), admin, null).andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.state").value("queued")).andReturn().getResponse();
+        String location = job.getHeader("Location");
+        assertThat(location).startsWith(exports + "/");
+        write(post(exports), admin, null).andExpect(status().isAccepted()).andExpect(header().string("Location", location));
+        mvc.perform(get(location + "/file").cookie(admin)).andExpect(status().isNotFound());
+        mvc.perform(get(location).cookie(other)).andExpect(status().isNotFound());
+        assertThat(exportWorker.processNext()).isTrue();
+        mvc.perform(get(exports + "/latest").cookie(admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.job.state").value("ready"));
+        mvc.perform(get(location + "/file").cookie(other)).andExpect(status().isNotFound());
+        mvc.perform(get(location + "/file").cookie(admin)).andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", "attachment; filename=prospects.csv"))
+                .andExpect(content().string(containsString("'=Contact sensible")));
+        sql.sql("UPDATE prospect_export_jobs SET finished_at = now() - interval '2 hours' WHERE id = :id")
+                .param("id", UUID.fromString(location.substring(location.lastIndexOf('/') + 1))).update();
+        mvc.perform(get(location + "/file").cookie(admin)).andExpect(status().isNotFound());
+        exportQueue.reap();
+        assertThat(sql.sql("SELECT count(*) FROM prospect_export_jobs").query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void reclaimsExpiredLeasesAndStopsAfterThreeAttempts() throws Exception {
+        var admin = login(user("admin"));
+        var response = write(post(ROOT + "/exports"), admin, null).andReturn().getResponse();
+        var old = exportQueue.claim().orElseThrow();
+        assertThat(exportQueue.claim()).isEmpty();
+        expireClaim(old.id());
+        var next = exportQueue.claim().orElseThrow();
+        assertThat(next.attempts()).isEqualTo(2);
+        exportQueue.ready(old, new byte[]{1});
+        mvc.perform(get(response.getHeader("Location")).cookie(admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("running"));
+        exportQueue.failed(next, "generation_failed", true);
+        assertThat(exportQueue.claim()).isEmpty();
+        expireClaim(old.id());
+        exportQueue.claim().orElseThrow();
+        expireClaim(old.id());
+        exportQueue.reap();
+        mvc.perform(get(response.getHeader("Location")).cookie(admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("failed"));
+    }
+
+    @Test
     void seedsFiftyFourRowsAndPreservesEditedAndArchivedFixtures() {
         var fixture = new DemoProspects(sql);
         fixture.run(null);
@@ -139,6 +193,10 @@ class ProspectsTests extends AbstractIntegrationTest {
         assertThat(sql.sql("SELECT count(*) FROM prospects").query(Long.class).single()).isEqualTo(54);
         assertThat(sql.sql("SELECT full_name FROM prospects WHERE deleted_at IS NOT NULL").query(String.class).single())
                 .isEqualTo("Démo modifiée");
+    }
+
+    private void expireClaim(UUID id) {
+        sql.sql("UPDATE prospect_export_jobs SET available_at = now() WHERE id = :id").param("id", id).update();
     }
 
     @Test

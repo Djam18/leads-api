@@ -17,6 +17,10 @@ spring:
     jdbc:
       initialize-schema: never
     timeout: 8h
+  task:
+    scheduling:
+      pool:
+        size: 2
   mail:
     host: ${MAIL_HOST:127.0.0.1}
     port: ${MAIL_PORT:1025}
