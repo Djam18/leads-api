@@ -40,10 +40,14 @@ test('crée et modifie une fiche puis ajoute une note persistante', async ({ pag
   await expect(page.getByText('Atelier Adjani')).toBeVisible();
   await page.getByLabel('Ajouter une note').fill('Rappeler le contact la semaine prochaine.');
   await page.getByLabel('Cette note ne contient aucune donnée médicale.').check();
+  const savedNote = page.waitForResponse(response => /\/prospects\/[^/]+\/notes$/.test(response.url())
+    && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Enregistrer la note' }).click();
-  await expect(page.getByText('Rappeler le contact la semaine prochaine.')).toBeVisible();
+  expect((await savedNote).status()).toBe(204);
+  const historyNote = page.getByRole('listitem').filter({ hasText: 'Rappeler le contact la semaine prochaine.' });
+  await expect(historyNote).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Rappeler le contact la semaine prochaine.')).toBeVisible();
+  await expect(historyNote).toBeVisible();
 });
 
 test('signale les doublons et exige une dérogation explicite', async ({ page }) => {
