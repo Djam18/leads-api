@@ -32,10 +32,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RequestMapping("/api/v1/prospects")
 class ProspectsController {
     private final ProspectRegister prospects;
+    private final FollowUps followUps;
     private final ProspectExportQueue exports;
 
-    ProspectsController(ProspectRegister prospects, ProspectExportQueue exports) {
+    ProspectsController(ProspectRegister prospects, ProspectExportQueue exports, FollowUps followUps) {
         this.prospects = prospects;
+        this.followUps = followUps;
         this.exports = exports;
     }
 
@@ -113,6 +115,25 @@ class ProspectsController {
     Prospect assign(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor, @PathVariable UUID id,
             @Valid @RequestBody Prospect.Assignment assignment) {
         return prospects.assign(actor, id, assignment);
+    }
+
+    @GetMapping("/{id}/follow-ups")
+    List<FollowUps.Entry> followUps(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor, @PathVariable UUID id) {
+        return followUps.list(actor, id);
+    }
+
+    @PostMapping("/{id}/follow-ups")
+    ResponseEntity<Void> planFollowUp(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor, @PathVariable UUID id,
+            @Valid @RequestBody FollowUps.Plan plan) {
+        followUps.plan(actor, id, plan);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/follow-ups/{followUp}/complete")
+    ResponseEntity<Void> completeFollowUp(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor,
+            @PathVariable UUID id, @PathVariable UUID followUp) {
+        followUps.complete(actor, id, followUp);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}/history")
