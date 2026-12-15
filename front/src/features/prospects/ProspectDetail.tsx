@@ -1,3 +1,4 @@
+import { QuoteDraftPanel } from './QuoteDraftPanel';
 import { FollowUpPanel } from './FollowUpPanel';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Archive, ChevronLeft, PencilLine } from 'lucide-react';
@@ -79,6 +80,7 @@ export function ProspectDetail({ user, id }: { user: SessionUser; id: string }) 
           </section>
           <section className="prospect-board prospect-sheet" aria-labelledby="history-title">
             <FollowUpPanel user={user} id={id} />
+            <QuoteDraftPanel userId={user.id} id={id} />
             <h2 id="history-title">Historique</h2>
             <form className="note-form" onSubmit={submitNote}>
               <label>Ajouter une note<textarea value={note} onChange={event => setNote(event.target.value)} required maxLength={1500} rows={3} /></label>

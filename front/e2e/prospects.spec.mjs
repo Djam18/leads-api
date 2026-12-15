@@ -136,3 +136,16 @@ test('ouvre le pipeline au clavier et conserve la vue des retards au rechargemen
   await expect(page.getByRole('heading', { name: 'Relances en retard' })).toBeVisible();
   await expect(page.getByText('Confirmer le besoin')).toBeVisible();
 });
+
+test('crée un brouillon depuis un prospect et retrouve sa validité après rechargement', async ({ page }) => {
+  await openRegister(page);
+  await page.getByRole('row').nth(1).getByRole('link').click();
+  const panel = page.getByRole('region', { name: 'Brouillons de devis' });
+  await panel.getByRole('button', { name: 'Créer un brouillon' }).click();
+  const number = panel.getByText(/^QT\d{4}-\d{4}$/).first();
+  await expect(number).toBeVisible();
+  const draftNumber = await number.textContent();
+  await page.reload();
+  await expect(panel.getByText(draftNumber, { exact: true })).toBeVisible();
+  await expect(panel.getByLabel('Valable jusqu’au').first()).not.toHaveValue('');
+});

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ACC
-  version: 0.6.0
+  version: 0.7.0
   description: Sessions, comptes et registre des prospects du portail ACC.
 servers:
   - url: /api/v1
@@ -520,6 +520,56 @@ paths:
       responses:
         '200': {description: Page de retards par gestionnaire.}
         '403': {$ref: '#/components/responses/ProspectError'}
+  /prospects/{id}/quotes:
+    parameters:
+      - $ref: '#/components/parameters/ProspectId'
+    get:
+      summary: Lister les 50 derniers brouillons de devis d’une fiche.
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: Brouillons du prospect.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/QuoteDraft'}
+    post:
+      summary: Créer un brouillon de devis depuis une fiche prospect.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      responses:
+        '201':
+          description: Brouillon numéroté.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/QuoteDraft'}
+  /prospects/{id}/quotes/{quote}:
+    patch:
+      summary: Modifier la validité d’un brouillon à la révision attendue.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/ProspectId'
+        - $ref: '#/components/parameters/Csrf'
+        - {name: quote, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision, validityUntil]
+              properties:
+                revision: {type: integer, minimum: 1}
+                validityUntil: {type: string, format: date}
+      responses:
+        '200':
+          description: Brouillon mis à jour.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/QuoteDraft'}
+        '409': {description: Révision périmée ou brouillon indisponible.}
 components:
   securitySchemes:
     sessionCookie:
@@ -610,6 +660,15 @@ components:
               code: {type: string, enum: [AUTH_REQUIRED, AUTH_INVALID, AUTH_INVALID_REQUEST, AUTH_FORBIDDEN]}
               message: {type: string}
   schemas:
+    QuoteDraft:
+      type: object
+      required: [id, number, line, revision, validityUntil]
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: string}
+        line: {$ref: '#/components/schemas/ProspectLine'}
+        revision: {type: integer}
+        validityUntil: {type: string, format: date}
     SessionUser:
       type: object
       required: [id, email, fullName, role]
