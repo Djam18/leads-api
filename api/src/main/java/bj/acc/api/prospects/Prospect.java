@@ -15,6 +15,12 @@ record Prospect(UUID id, UUID ownerId, String ownerName, UUID assistantId, Strin
                 String company, Line lineOfInterest, String status, String source, Health health,
                 boolean duplicateOverride, int version, OffsetDateTime updatedAt) {
 
+    enum Stage { new_prospect, contacted, qualified, quoted, won, lost;
+        String code() { return this == new_prospect ? "new" : name(); }
+    }
+
+    record Transition(@NotNull Stage stage, @NotNull @Min(0) Integer version) {}
+
     enum Line {
         motor, health_individual, health_group, home, business, transit, liability;
 

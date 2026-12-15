@@ -16,10 +16,14 @@ export const prospectsApi = {
   requestExport(): Promise<ProspectExport> {
     return apiJson(apiWrite('prospects/exports', 'POST'));
   },
-  async list(query: string, line: Line | '', page: number, signal: AbortSignal): Promise<ProspectPage> {
+  async list(query: string, line: Line | '', page: number, signal: AbortSignal, status = ''): Promise<ProspectPage> {
     const parameters = new URLSearchParams({ q: query, page: String(page) });
+    if (status) parameters.set('status', status);
     if (line) parameters.set('line', line);
     return apiJson(apiRequest(`prospects?${parameters}`, { signal }));
+  },
+  transition(id: string, stage: string, version: number): Promise<Prospect> {
+    return apiJson(apiWrite(`prospects/${id}/status`, 'PATCH', { stage, version }));
   },
   async detail(id: string, signal: AbortSignal): Promise<Prospect> {
     return apiJson(apiRequest(`prospects/${id}`, { signal }));

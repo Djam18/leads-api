@@ -111,3 +111,8 @@
 
 .prospect-export { display: grid; gap: .4rem; }
 .prospect-export .prospect-export-status { font-size: .83rem; }
+
+.pipeline-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; align-items: start; }
+.pipeline-card { padding: .75rem 0; border-top: 1px solid var(--prospect-line); }
+.pipeline-card p { margin: .4rem 0; color: var(--prospect-muted); }
+.pipeline-card button { margin: .25rem .25rem 0 0; }
