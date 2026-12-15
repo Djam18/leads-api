@@ -1,3 +1,4 @@
+import { OverdueFollowUps } from './OverdueFollowUps';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import type { SessionUser } from '@/features/auth/authTypes';
@@ -19,6 +20,7 @@ export function ProspectWorkspace({ user, onLogout }: { user: SessionUser; onLog
         <nav aria-label="Espace de travail">
           <Link aria-current="page" to="/prospects">Prospects</Link>
           <Link to="/prospects/pipeline">Pipeline</Link>
+          {(user.role === "admin" || user.role === "sales_manager") && <Link to="/prospects/relances">Retards</Link>}
           {user.role === 'admin' && <Link to="/admin/comptes">Comptes</Link>}
           <button onClick={() => { void onLogout().catch((failure: unknown) =>
             setError(failure instanceof Error ? failure.message : 'Déconnexion indisponible.')); }}>Se déconnecter</button>
@@ -26,7 +28,7 @@ export function ProspectWorkspace({ user, onLogout }: { user: SessionUser; onLog
       </header>
       <main className="prospect-main">
         {error && <p role="alert" className="form-error">{error}</p>}
-        {!prospectId ? <ProspectDirectory user={user} /> : prospectId === 'pipeline' ? <PipelineBoard user={user} /> : prospectId === 'nouveau' ? <>
+        {!prospectId ? <ProspectDirectory user={user} /> : prospectId === 'relances' ? <OverdueFollowUps user={user} /> : prospectId === 'pipeline' ? <PipelineBoard user={user} /> : prospectId === 'nouveau' ? <>
           <Link className="prospect-back" to={{ pathname: '/prospects', search }}>← Registre des prospects</Link>
           <header className="prospects-heading"><div><h1>Nouveau prospect</h1><p>Enregistrer les coordonnées et le besoin du contact.</p></div></header>
           <section className="prospect-board prospect-sheet prospect-create"><ProspectForm user={user} /></section>

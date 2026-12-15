@@ -45,6 +45,25 @@ class ProspectsTests extends AbstractIntegrationTest {
     }
 
     @Test
+    void tracksOverdueFollowUpsAndCompletesThemIdempotently() throws Exception {
+        String id = create(manager, input("Relances", "0197550045", null));
+        String route = ROOT + "/" + id + "/follow-ups";
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Porto-Novo"));
+        write(post(route), manager, Map.of("reason", "Hier", "dueAt", today.minusDays(1).toString()))
+                .andExpect(status().isNoContent());
+        write(post(route), manager, Map.of("reason", "Aujourd’hui", "dueAt", today.toString()))
+                .andExpect(status().isNoContent());
+        var rows = mvc.perform(get(route).cookie(manager)).andReturn().getResponse();
+        String followUp = json.readTree(rows.getContentAsString()).get(0).get("id").asString();
+        Cookie supervisor = login(user("sales_manager"));
+        mvc.perform(get(ROOT + "/follow-ups/overdue").cookie(manager)).andExpect(status().isForbidden());
+        mvc.perform(get(ROOT + "/follow-ups/overdue").cookie(supervisor)).andExpect(jsonPath("$.items.length()").value(1));
+        write(patch(route + "/" + followUp + "/complete"), manager, null).andExpect(status().isNoContent());
+        write(patch(route + "/" + followUp + "/complete"), manager, null).andExpect(status().isNoContent());
+        mvc.perform(get(ROOT + "/follow-ups/overdue").cookie(supervisor)).andExpect(jsonPath("$.items.length()").value(0));
+    }
+
+    @Test
     void filtersPipelineAndRejectsInvalidOrOutOfPortfolioTransitions() throws Exception {
         String id = create(manager, input("Pipeline", "0197550044", null));
         String route = ROOT + "/" + id + "/status";

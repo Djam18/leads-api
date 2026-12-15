@@ -16,6 +16,7 @@ class DemoProspects implements ApplicationRunner {
     private static final String LOCK_DEMO = ProspectQueries.seed("lock-demo");
     private static final String INSERT_DEMO = ProspectQueries.seed("insert-demo");
 
+    private static final String FOLLOW_UPS = ProspectQueries.seed("follow-ups");
     private final JdbcClient sql;
 
     DemoProspects(JdbcClient sql) {
@@ -35,5 +36,6 @@ class DemoProspects implements ApplicationRunner {
         for (int i = 0; i < owners.size(); i++) {
             sql.sql(INSERT_DEMO).param("owner", owners.get(i)).param("count", owners.size()).param("position", i).update();
         }
+        sql.sql(FOLLOW_UPS).update();
     }
 }

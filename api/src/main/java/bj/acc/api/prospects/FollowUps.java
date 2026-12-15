@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class FollowUps {
+    private static final String OVERDUE = ProspectQueries.read("follow-ups/overdue");
     private static final String LIST = ProspectQueries.read("follow-ups/list");
     private static final String INSERT = ProspectQueries.read("follow-ups/insert");
     private static final String COMPLETE = ProspectQueries.read("follow-ups/complete");
@@ -33,6 +34,16 @@ class FollowUps {
         prospects.get(actor, prospect);
         return sql.sql(LIST).param("prospect", prospect).query(FollowUps::map).list();
     }
+
+    OverduePage overdue(SessionUser actor, UUID owner, int page) {
+        if (!ProspectStore.wide(actor)) throw ProspectProblem.forbidden();
+        var today = LocalDate.now(java.time.ZoneId.of("Africa/Porto-Novo"));
+        var entries = sql.sql(OVERDUE).param("owner", owner).param("today", today)
+                .param("offset", (page - 1L) * 50).query(FollowUps::map).list();
+        return new OverduePage(entries.stream().limit(50).toList(), entries.size() > 50);
+    }
+
+    record OverduePage(List<Entry> items, boolean hasNext) {}
 
     @Transactional
     void plan(SessionUser actor, UUID prospect, Plan plan) {

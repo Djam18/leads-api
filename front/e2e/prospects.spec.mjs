@@ -125,3 +125,14 @@ test('propose la dernière page disponible après un lien de pagination périmé
   await page.getByRole('button', { name: 'Dernière page disponible' }).click();
   await expect(page.getByText(/Page (\d+) sur \1$/)).toBeVisible();
 });
+
+test('ouvre le pipeline au clavier et conserve la vue des retards au rechargement', async ({ page }) => {
+  await openRegister(page);
+  await page.getByRole('link', { name: 'Pipeline', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Pipeline commercial' })).toBeVisible();
+  await page.getByRole('link', { name: 'Retards', exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Relances en retard' })).toBeVisible();
+  await expect(page.getByText('Confirmer le besoin')).toBeVisible();
+});
