@@ -12,6 +12,11 @@ export type FollowUp = {
 };
 
 export const followUpsApi = {
+  overdue(page: number, owner: string, signal: AbortSignal): Promise<{ items: FollowUp[]; hasNext: boolean }> {
+    const params = new URLSearchParams({ page: String(page) });
+    if (owner) params.set("owner", owner);
+    return apiJson(apiRequest(`prospects/follow-ups/overdue?${params}`, { signal }));
+  },
   list(id: string, signal: AbortSignal): Promise<FollowUp[]> {
     return apiJson(apiRequest(`prospects/${id}/follow-ups`, { signal }));
   },

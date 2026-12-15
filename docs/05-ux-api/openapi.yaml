@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ACC
-  version: 0.5.0
+  version: 0.6.0
   description: Sessions, comptes et registre des prospects du portail ACC.
 servers:
   - url: /api/v1
@@ -208,6 +208,9 @@ paths:
         - name: line
           in: query
           schema: {$ref: '#/components/schemas/ProspectLine'}
+        - name: status
+          in: query
+          schema: {type: string, enum: [new, contacted, qualified, quoted, won, lost]}
         - name: page
           in: query
           schema: {type: integer, minimum: 1, default: 1}
@@ -447,6 +450,75 @@ paths:
                 type: array
                 items: {$ref: '#/components/schemas/ProspectPerson'}
         '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+  /prospects/{id}/status:
+    patch:
+      summary: Modifier le statut d’un prospect de son portefeuille.
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/ProspectId'
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stage, version]
+              properties:
+                stage: {type: string, enum: [contacted, qualified, lost]}
+                version: {type: integer, minimum: 0}
+      responses:
+        '200': {$ref: '#/components/responses/ProspectResponse'}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '409': {$ref: '#/components/responses/ProspectError'}
+  /prospects/{id}/follow-ups:
+    parameters:
+      - $ref: '#/components/parameters/ProspectId'
+    get:
+      summary: Lire les relances du prospect.
+      responses:
+        '200': {description: Relances de la fiche.}
+        '403': {$ref: '#/components/responses/ProspectError'}
+    post:
+      summary: Planifier une relance.
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dueAt, reason]
+              properties:
+                dueAt: {type: string, format: date}
+                reason: {type: string, minLength: 1, maxLength: 300}
+      responses:
+        '204': {description: Relance planifiée.}
+        '403': {$ref: '#/components/responses/ProspectError'}
+  /prospects/{id}/follow-ups/{followUp}/complete:
+    patch:
+      summary: Terminer une relance. Répéter la demande conserve la date d’achèvement.
+      parameters:
+        - $ref: '#/components/parameters/ProspectId'
+        - $ref: '#/components/parameters/Csrf'
+        - name: followUp
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '204': {description: Relance terminée.}
+        '403': {$ref: '#/components/responses/ProspectError'}
+        '404': {$ref: '#/components/responses/ProspectError'}
+  /prospects/follow-ups/overdue:
+    get:
+      summary: Lire les relances ouvertes dont l’échéance précède la date locale.
+      parameters:
+        - {name: owner, in: query, schema: {type: string, format: uuid}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+      responses:
+        '200': {description: Page de retards par gestionnaire.}
         '403': {$ref: '#/components/responses/ProspectError'}
 components:
   securitySchemes:

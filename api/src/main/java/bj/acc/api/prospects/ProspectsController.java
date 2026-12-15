@@ -117,6 +117,12 @@ class ProspectsController {
         return prospects.assign(actor, id, assignment);
     }
 
+    @GetMapping("/follow-ups/overdue")
+    FollowUps.OverduePage overdue(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor,
+            @RequestParam(required = false) UUID owner, @RequestParam(defaultValue = "1") @Min(1) int page) {
+        return followUps.overdue(actor, owner, page);
+    }
+
     @GetMapping("/{id}/follow-ups")
     List<FollowUps.Entry> followUps(@RequestAttribute(SessionUser.REQUEST_ATTRIBUTE) SessionUser actor, @PathVariable UUID id) {
         return followUps.list(actor, id);
