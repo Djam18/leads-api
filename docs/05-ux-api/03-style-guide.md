@@ -21,4 +21,10 @@ Une couleur d’état est associée à un texte, par exemple « Actif », « Inv
 - Premiers composants à documenter à partir de W-01 et W-02 : bouton, champ, champ mot de passe, message d’erreur, tableau de comptes, statut et confirmation. Pour chacun, montrer le libellé, le focus, l’état désactivé, le chargement et l’erreur selon les cas. Vérifier les noms accessibles, la navigation au clavier et la visibilité du focus.
 - Employer les mêmes verbes entre maquette, code et démo, par exemple « Inviter un utilisateur » puis « Envoyer l’invitation ». Les messages expliquent l’action possible et les états restent compréhensibles sur petit écran.
 
-Le [CSS actuel](../../front/src/styles.css) est la source de ce qui est déjà implémenté. Les [wireframes](01-wireframes.md) documentent les dispositions à discuter. Quand une maquette Penpot introduit un nouveau rôle visuel ou un composant, reporter le choix ici et relier le fichier à la story du lot.
+Le [CSS actuel](../../front/src/styles.css) est la source de ce qui est déjà implémenté. Les [wireframes](01-wireframes.md) documentent les dispositions à discuter. Pour tout nouveau rôle visuel ou composant, reporter le choix ici et relier la planche à la story du lot.
+
+## Application aux planches HTML
+
+Les [maquettes](02-mockups.md) appliquent la palette de référence. Elles ajoutent les surfaces d’état `#FFF1EF` pour l’erreur, `#E9F2F9` pour l’attente et `#E8F5EF` pour le succès, toujours avec libellé. Le focus utilise un contour `#006998` sur surface claire. La navigation ACC garde le bandeau bleu marine. Les titres de page vont de 26 à 36 px, les libellés denses gardent 14 px ou plus, et les contrôles ont une hauteur minimale de 44 px.
+
+Le comparatif aligne les critères sur des lignes communes et indique la recommandation dans l’en-tête de colonne. Sur écran étroit, la page reste à une colonne et le tableau défile dans sa région. Les formulaires passent en une colonne. En implémentation, associer chaque erreur à son champ, annoncer le résultat des mutations et replacer le focus au bon endroit lors d’un retour de dialogue.

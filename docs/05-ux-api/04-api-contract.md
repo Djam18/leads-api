@@ -56,7 +56,7 @@ The list accepts `q`, `line`, `page` and `per_page` and returns `{items, total, 
 
 Creation stores the status `new` and normalizes Beninese phone numbers to `+22901…`. The conflict code `PROSPECT_DUPLICATE` returns only the matches the caller may open. A conflict can return an empty match list. Resubmit with `duplicateReason` to record an explicit override in the audit trail. The last observed `version` is required for editing, reassignment and archiving. An obsolete version returns `PROSPECT_STALE` and HTTP 409.
 
-Health prospects can carry beneficiary and dependant counts. Adding a note requires confirmation that the text contains no medical data. Notes and prospect changes appear together in chronological history.
+Health prospects can carry beneficiary and dependant counts. For health prospects, adding a note requires confirmation that the text contains no medical data. Notes and prospect changes appear together in chronological history.
 
 `POST /prospects/exports` returns 202 with a status URL in `Location`. PostgreSQL retains one current export per administrator. Repeated requests while it is queued or running return the same job. Its requester can download the finished CSV for up to one hour. Starting another export replaces the finished one.
 

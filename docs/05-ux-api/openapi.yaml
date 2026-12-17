@@ -340,10 +340,10 @@ paths:
           application/json:
             schema:
               type: object
-              required: [note, noMedicalData]
+              required: [note]
               properties:
                 note: {type: string, minLength: 1, maxLength: 1500}
-                noMedicalData: {type: boolean, const: true}
+                noMedicalData: {type: boolean, description: Doit être vrai pour une branche santé.}
       responses:
         '204': {description: Note enregistrée.}
         '400': {$ref: '#/components/responses/ProspectError'}
