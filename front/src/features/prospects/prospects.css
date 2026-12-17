@@ -116,3 +116,25 @@
 .pipeline-card { padding: .75rem 0; border-top: 1px solid var(--prospect-line); }
 .pipeline-card p { margin: .4rem 0; color: var(--prospect-muted); }
 .pipeline-card button { margin: .25rem .25rem 0 0; }
+
+.pipeline-lane {
+  --error-ink: #7d2424;
+  --error-surface: #fff1ef;
+  --pending-surface: #e9f2f9;
+  --success-ink: #205941;
+  --success-surface: #e8f5ef;
+}
+.pipeline-lane { border-top: 3px solid var(--prospect-accent); background: #e9eff3; }
+.pipeline-lane .pipeline-card { background: white; border: 1px solid var(--prospect-line); margin-top: .6rem; padding: .75rem; border-radius: 4px; }
+.pipeline-filter { max-width: 18rem; margin-bottom: 1rem; }
+.pipeline-board { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.pipeline-card, .pipeline-lane { overflow-wrap: anywhere; }
+.pipeline-card > a { font-weight: 650; }
+.pipeline-card button { min-height: 44px; }
+.pipeline-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .85rem; }
+.pipeline-pagination span { font-size: .85rem; color: var(--prospect-muted); }
+.pipeline-lane .ui-state { padding: .65rem .8rem; border-inline-start: 3px solid; overflow-wrap: anywhere; }
+.pipeline-lane .ui-state.pending { background: var(--pending-surface); color: var(--prospect-accent); }
+.pipeline-lane .ui-state.error { background: var(--error-surface); color: var(--error-ink); }
+.pipeline-lane .ui-state.success { background: var(--success-surface); color: var(--success-ink); }
+.pipeline-lane .ui-state p { margin: 0; }
