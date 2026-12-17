@@ -23,29 +23,32 @@ const formatter = new Intl.DateTimeFormat('fr-BJ', {
 });
 
 export function ProspectDetail({ user, id }: { user: SessionUser; id: string }) {
-  const { search } = useLocation();
+  const { search, state } = useLocation();
   const key = [...prospectsKey, user.id];
   const record = useQuery({
     queryKey: [...key, 'detail', id],
-    queryFn: ({ signal }) => prospectsApi.detail(id, signal),
+    // Let a fiche read finish in the cache across React’s development remount.
+    queryFn: () => prospectsApi.detail(id),
   });
   const timeline = useQuery({
     queryKey: [...key, 'history', id],
-    queryFn: ({ signal }) => prospectsApi.history(id, signal),
+    queryFn: () => prospectsApi.history(id),
     enabled: record.isSuccess,
   });
   const [editing, setEditing] = useState(false);
   const cache = useQueryClient();
   const addNote = useMutation({
-    mutationFn: (data: { note: string; confirmed: boolean }) => prospectsApi.note(id, data.note, data.confirmed),
+    mutationFn: (data: { note: string; confirmed?: boolean }) => prospectsApi.note(id, data.note, data.confirmed),
     onSuccess: () => cache.invalidateQueries({ queryKey: [...key, 'history', id] }),
   });
   const [note, setNote] = useState('');
   const [confirmed, setConfirmed] = useState(false);
 
+  const health = record.data?.lineOfInterest === 'health_individual' || record.data?.lineOfInterest === 'health_group';
+
   function submitNote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    addNote.mutate({ note, confirmed }, {
+    addNote.mutate({ note, confirmed: health ? confirmed : undefined }, {
       onSuccess: () => { setNote(''); setConfirmed(false); },
     });
   }
@@ -53,6 +56,7 @@ export function ProspectDetail({ user, id }: { user: SessionUser; id: string }) 
   return (
     <>
       <Link className="prospect-back" to={{ pathname: '/prospects', search }}><ChevronLeft aria-hidden="true" size={18} /> Registre des prospects</Link>
+      {typeof state?.overdueSearch === 'string' && <Link className="prospect-back" to={{ pathname: '/prospects/relances', search: state.overdueSearch }}>Retour aux retards</Link>}
       {record.isPending && <p role="status">Chargement de la fiche…</p>}
       {record.isError && <div className="prospect-empty" role="alert">{record.error.message} <button className="prospects-button neutral" onClick={() => void record.refetch()}>Réessayer</button></div>}
       {record.data && <>
@@ -79,18 +83,17 @@ export function ProspectDetail({ user, id }: { user: SessionUser; id: string }) 
             </>}
           </section>
           <section className="prospect-board prospect-sheet" aria-labelledby="history-title">
-            <FollowUpPanel user={user} id={id} />
-            <QuoteDraftPanel userId={user.id} id={id} />
             <h2 id="history-title">Historique</h2>
             <form className="note-form" onSubmit={submitNote}>
               <label>Ajouter une note<textarea value={note} onChange={event => setNote(event.target.value)} required maxLength={1500} rows={3} /></label>
-              <label className="prospect-check"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} required /> Cette note ne contient aucune donnée médicale.</label>
+              {health && <label className="prospect-check"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} required /> Cette note ne contient aucune donnée médicale.</label>}
               {addNote.isError && <p role="alert" className="form-error">{addNote.error.message}</p>}
               {addNote.isSuccess && <p role="status">Note ajoutée.</p>}
               <button className="prospects-button primary" disabled={addNote.isPending}>Enregistrer la note</button>
             </form>
             {timeline.isPending && <p role="status">Chargement de l’historique…</p>}
             {timeline.isError && <p role="alert">{timeline.error.message}</p>}
+            {timeline.data?.length === 0 && <p>Aucun événement dans l’historique.</p>}
             {timeline.data && <ol className="prospect-timeline">{timeline.data.map((event, index) => (
               <li key={`${event.at}-${event.type}-${index}`}>
                 <p><strong>{actions[event.type] ?? event.type}</strong></p>
@@ -100,6 +103,8 @@ export function ProspectDetail({ user, id }: { user: SessionUser; id: string }) 
               </li>
             ))}</ol>}
           </section>
+          <FollowUpPanel user={user} id={id} />
+          <QuoteDraftPanel userId={user.id} id={id} />
         </div>
       </>}
     </>

@@ -18,9 +18,9 @@ export function ProspectWorkspace({ user, onLogout }: { user: SessionUser; onLog
       <header className="prospect-masthead">
         <Link className="prospect-brand" to="/"><strong aria-hidden="true">ACC</strong><span>Agossou Courtage &amp; Conseil</span></Link>
         <nav aria-label="Espace de travail">
-          <Link aria-current="page" to="/prospects">Prospects</Link>
-          <Link to="/prospects/pipeline">Pipeline</Link>
-          {(user.role === "admin" || user.role === "sales_manager") && <Link to="/prospects/relances">Retards</Link>}
+          <Link aria-current={prospectId !== 'pipeline' && prospectId !== 'relances' ? 'page' : undefined} to="/prospects">Prospects</Link>
+          <Link aria-current={prospectId === 'pipeline' ? 'page' : undefined} to="/prospects/pipeline">Pipeline</Link>
+          {(user.role === "admin" || user.role === "sales_manager") && <Link aria-current={prospectId === 'relances' ? 'page' : undefined} to="/prospects/relances">Retards</Link>}
           {user.role === 'admin' && <Link to="/admin/comptes">Comptes</Link>}
           <button onClick={() => { void onLogout().catch((failure: unknown) =>
             setError(failure instanceof Error ? failure.message : 'Déconnexion indisponible.')); }}>Se déconnecter</button>

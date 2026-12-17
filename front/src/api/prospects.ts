@@ -25,10 +25,10 @@ export const prospectsApi = {
   transition(id: string, stage: string, version: number): Promise<Prospect> {
     return apiJson(apiWrite(`prospects/${id}/status`, 'PATCH', { stage, version }));
   },
-  async detail(id: string, signal: AbortSignal): Promise<Prospect> {
+  async detail(id: string, signal?: AbortSignal): Promise<Prospect> {
     return apiJson(apiRequest(`prospects/${id}`, { signal }));
   },
-  async history(id: string, signal: AbortSignal): Promise<ProspectEvent[]> {
+  async history(id: string, signal?: AbortSignal): Promise<ProspectEvent[]> {
     return apiJson(apiRequest(`prospects/${id}/history`, { signal }));
   },
   async people(kind: 'owners' | 'assistants', signal: AbortSignal): Promise<Person[]> {
@@ -37,7 +37,7 @@ export const prospectsApi = {
   async save(input: ProspectInput, id?: string): Promise<Prospect> {
     return apiJson(apiWrite(id ? `prospects/${id}` : 'prospects', id ? 'PATCH' : 'POST', input));
   },
-  async note(id: string, note: string, noMedicalData: boolean) {
+  async note(id: string, note: string, noMedicalData?: boolean) {
     await apiWrite(`prospects/${id}/notes`, 'POST', { note, noMedicalData });
   },
   async assign(id: string, ownerId: string, assistantId: string | null, version: number) {

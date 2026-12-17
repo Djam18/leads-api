@@ -17,7 +17,7 @@ export const followUpsApi = {
     if (owner) params.set("owner", owner);
     return apiJson(apiRequest(`prospects/follow-ups/overdue?${params}`, { signal }));
   },
-  list(id: string, signal: AbortSignal): Promise<FollowUp[]> {
+  list(id: string, signal?: AbortSignal): Promise<FollowUp[]> {
     return apiJson(apiRequest(`prospects/${id}/follow-ups`, { signal }));
   },
   plan(id: string, fields: { dueAt: string; reason: string }) {

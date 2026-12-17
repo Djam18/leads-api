@@ -116,3 +116,41 @@
 .pipeline-card { padding: .75rem 0; border-top: 1px solid var(--prospect-line); }
 .pipeline-card p { margin: .4rem 0; color: var(--prospect-muted); }
 .pipeline-card button { margin: .25rem .25rem 0 0; }
+
+.prospect-workspace {
+  --prospect-ink: #142c3e;
+  --prospect-muted: var(--muted);
+  --prospect-line: #ccd7df;
+  --prospect-accent: var(--action);
+  background: var(--paper);
+}
+.prospect-masthead { border-bottom-width: 4px; }
+.prospect-masthead nav a, .prospect-masthead nav button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.prospect-main :focus-visible { outline-color: var(--focus); }
+.prospects-button,
+.prospect-main input:not([type="checkbox"]), .prospect-main select { min-height: 44px; }
+.prospect-board { border-radius: 5px; }
+.prospect-panel-header { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; justify-content: space-between; }
+.prospect-panel-header h2 { margin-bottom: 0; }
+.quote-draft-list, .overdue-groups { display: grid; gap: 1rem; margin-block: 1rem; }
+.quote-draft .prospect-facts { margin: 0; }
+.overdue-filter { max-width: 24rem; }
+.overdue-table { overflow-x: auto; }
+.overdue-table .prospect-table { min-width: 32rem; }
+.overdue-table time { white-space: nowrap; }
+.overdue-badge { color: var(--error-ink); background: var(--error-surface); }
+.pipeline-lane { border-top: 3px solid var(--action); background: #e9eff3; }
+.pipeline-lane .pipeline-card { background: white; border: 1px solid var(--prospect-line); margin-top: .6rem; padding: .75rem; border-radius: 4px; }
+.prospect-timeline .prospect-status + button { margin-inline-start: .5rem; }
+
+.pipeline-filter { max-width: 18rem; margin-bottom: 1rem; }
+.pipeline-board { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.pipeline-card, .pipeline-lane { overflow-wrap: anywhere; }
+.pipeline-card > a { font-weight: 650; }
+.pipeline-card button { min-height: 44px; }
+.pipeline-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .85rem; }
+.pipeline-pagination span { font-size: .85rem; color: var(--prospect-muted); }

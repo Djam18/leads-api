@@ -128,3 +128,26 @@ button:focus-visible, input:focus-visible { outline: 2px solid #216393; outline-
   .workspace-name { margin-top: .35rem; font-size: .92rem; }
   .workspace-main { align-items: start; padding-top: 3rem; }
 }
+
+/* Visual states shared by the ACC screens. */
+:root {
+  --focus: #006998;
+  --error-ink: #7d2424;
+  --error-surface: #fff1ef;
+  --pending-surface: #e9f2f9;
+  --success-ink: #205941;
+  --success-surface: #e8f5ef;
+}
+h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); }
+.auth-panel {
+  background: white;
+  border: 1px solid #ccd7df;
+  border-top: 3px solid var(--navy);
+  border-radius: 5px;
+  padding: clamp(1rem, 4vw, 1.75rem);
+}
+.ui-state { padding: .65rem .8rem; border-inline-start: 3px solid; overflow-wrap: anywhere; }
+.ui-state.pending { background: var(--pending-surface); color: var(--action); }
+.ui-state.error { background: var(--error-surface); color: var(--error-ink); }
+.ui-state.success { background: var(--success-surface); color: var(--success-ink); }
+.ui-state p { margin: 0; }

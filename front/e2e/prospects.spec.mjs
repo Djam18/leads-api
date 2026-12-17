@@ -40,7 +40,7 @@ test('crée et modifie une fiche puis ajoute une note persistante', async ({ pag
   await page.getByRole('button', { name: 'Enregistrer le prospect' }).click();
   await expect(page.getByText('Atelier Adjani')).toBeVisible();
   await page.getByLabel('Ajouter une note').fill('Rappeler le contact la semaine prochaine.');
-  await page.getByLabel('Cette note ne contient aucune donnée médicale.').check();
+  await expect(page.getByLabel('Cette note ne contient aucune donnée médicale.')).toHaveCount(0);
   const savedNote = page.waitForResponse(response => /\/prospects\/[^/]+\/notes$/.test(response.url())
     && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Enregistrer la note' }).click();
