@@ -170,3 +170,6 @@
   .directory-page-summary { grid-area: 1 / 1 / 2 / -1; margin: 0; }
   .directory-pagination .account-icon-button { justify-content: center; }
 }
+
+.admin-title h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); }
+.admin-workspace .account-primary, .admin-workspace .account-secondary, .admin-workspace .account-danger { min-height: 44px; }

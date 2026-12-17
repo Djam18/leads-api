@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 2; padding: .5rem; background: white; color: black; }
+.skip:focus { top: 1rem; }
+:focus-visible { outline: 3px solid var(--focus, #222); outline-offset: 3px; }
+.masthead { display: flex; align-items: center; gap: 1rem; padding: .85rem clamp(1rem, 4vw, 3rem); }
+.atlas { display: grid; grid-template-columns: minmax(200px, 17rem) minmax(0, 1fr); gap: clamp(1rem, 4vw, 3rem); max-width: 95rem; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem); }
+nav { position: sticky; top: 1.5rem; align-self: start; max-height: 90vh; overflow: auto; padding: .25rem; }
+nav h2 { font-size: 1rem; }
+nav ul { margin: .4rem 0 1rem; padding-left: 1.6rem; }
+nav a { display: inline-block; padding-block: .3rem; }
+summary { cursor: pointer; padding-block: .43rem; }
+h1 { margin: .25rem 0 .5rem; }
+h2 { margin: 0 0 1rem; }
+.intro { margin-bottom: 2rem; }
+.frame { margin-bottom: 2rem; scroll-margin-top: 1rem; }
+.context { margin: 0 0 .4rem; }
+@media (max-width: 780px) {
+  .atlas { display: block; }
+  nav { position: static; max-height: none; margin-bottom: 1.5rem; }
+}

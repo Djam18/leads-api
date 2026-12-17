@@ -24,6 +24,8 @@ Prérequis pour les deux applications. Java 21 et Node.js 22.23.3, la version de
 
 Créer ou compléter un fichier d’environnement local ignoré par Git à partir de [l’exemple](../../.env.example). Renseigner les variables PostgreSQL existantes et `ACC_ADMIN_PASSWORD` avec au moins 12 caractères. Le fichier `.env` est compatible s’il utilise les clés de l’exemple. Pour conserver un fichier PostgreSQL existant, configurer l’authentification dans un fichier local distinct, par exemple `.env.acc`, et le charger après `.env`. Sur un schéma vide, Flyway initialise la base. L’application crée le premier compte admin si les paramètres d’amorçage sont renseignés et qu’aucun utilisateur n’existe.
 
+Depuis la racine, `./scripts/dev.sh` lance Spring Boot et Vite avec les services PostgreSQL et Mailpit locaux. Utiliser `./scripts/dev.sh api` ou `./scripts/dev.sh front` pour les lancer séparément. Arrêter les processus avec `Ctrl+C`.
+
 Dans un premier terminal, depuis la racine du projet, charger le ou les fichiers locaux nécessaires avant de démarrer Java.
 
 ```bash

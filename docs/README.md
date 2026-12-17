@@ -12,6 +12,6 @@ Pour reprendre une tâche dans une nouvelle discussion, partir du [contexte cour
 4. Consulter le [contrat cible](05-ux-api/04-api-contract.md), le [contrat publié](05-ux-api/openapi.yaml) et le [plan de tests](07-tests/02-test-plan.md).
 5. Voir la [topologie cible](03-architecture/04-deployment-topology.md), le [démarrage local](04-setup-technique/local.md) et le [plan de reprise](10-deploiement/03-backup-restore.md).
 
-Les prochaines livraisons s’appuient sur la [décision d’authentification](03-architecture/06-authentication-decision.md), les [wireframes](05-ux-api/01-wireframes.md), le [guide de développement frontend](04-setup-technique/frontend-workflow.md) et le [guide de démonstration](10-deploiement/05-demo-portfolio.md).
+Les prochaines livraisons s’appuient sur la [décision d’authentification](03-architecture/06-authentication-decision.md), les [dossier de conception frontend](05-ux-api/README.md), le [guide de développement frontend](04-setup-technique/frontend-workflow.md) et le [guide de démonstration](10-deploiement/05-demo-portfolio.md).
 
 Les décisions du scénario sont consignées dans le [registre des décisions](00-cadrage/06-key-decisions.md). Les validations dépendant d’un cabinet ou d’un environnement réel figurent dans les [points ouverts](00-cadrage/07-open-points.md).

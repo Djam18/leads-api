@@ -40,7 +40,7 @@ test('crée et modifie une fiche puis ajoute une note persistante', async ({ pag
   await page.getByRole('button', { name: 'Enregistrer le prospect' }).click();
   await expect(page.getByText('Atelier Adjani')).toBeVisible();
   await page.getByLabel('Ajouter une note').fill('Rappeler le contact la semaine prochaine.');
-  await page.getByLabel('Cette note ne contient aucune donnée médicale.').check();
+  await expect(page.getByLabel('Cette note ne contient aucune donnée médicale.')).toHaveCount(0);
   const savedNote = page.waitForResponse(response => /\/prospects\/[^/]+\/notes$/.test(response.url())
     && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Enregistrer la note' }).click();
@@ -135,4 +135,17 @@ test('ouvre le pipeline au clavier et conserve la vue des retards au rechargemen
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Relances en retard' })).toBeVisible();
   await expect(page.getByText('Confirmer le besoin')).toBeVisible();
+});
+
+test('crée un brouillon depuis un prospect et retrouve sa validité après rechargement', async ({ page }) => {
+  await openRegister(page);
+  await page.getByRole('row').nth(1).getByRole('link').click();
+  const panel = page.getByRole('region', { name: 'Brouillons de devis' });
+  await panel.getByRole('button', { name: 'Créer un brouillon' }).click();
+  const number = panel.getByText(/^QT\d{4}-\d{4}$/).first();
+  await expect(number).toBeVisible();
+  const draftNumber = await number.textContent();
+  await page.reload();
+  await expect(panel.getByText(draftNumber, { exact: true })).toBeVisible();
+  await expect(panel.getByLabel('Valable jusqu’au').first()).not.toHaveValue('');
 });

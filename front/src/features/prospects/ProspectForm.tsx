@@ -33,7 +33,10 @@ export function ProspectForm({ user, prospect, onCancel, onSaved }: {
     mutationFn: (input: ProspectInput) => prospectsApi.save(input, prospect?.id),
     onSuccess: (saved) => {
       queryClient.setQueryData([...prospectsKey, user.id, 'detail', saved.id], saved);
-      void queryClient.invalidateQueries({ queryKey: [...prospectsKey, user.id] });
+      for (const view of ['list', 'pipeline']) {
+        void queryClient.invalidateQueries({ queryKey: [...prospectsKey, user.id, view] });
+      }
+      if (prospect) void queryClient.invalidateQueries({ queryKey: [...prospectsKey, user.id, 'history', saved.id] });
       if (onSaved) onSaved();
       else void navigate({ pathname: `/prospects/${saved.id}`, search }, { replace: true });
     },

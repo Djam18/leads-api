@@ -45,6 +45,23 @@ class ProspectsTests extends AbstractIntegrationTest {
     }
 
     @Test
+    void createsAndUpdatesQuoteDraftWithinThePortfolio() throws Exception {
+        String id = create(manager, input("Devis brouillon", "0197550047", null));
+        String path = ROOT + "/" + id + "/quotes";
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Porto-Novo"));
+        var response = write(post(path), manager, null).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.validityUntil").value(today.plusDays(30).toString()))
+                .andExpect(jsonPath("$.number").value(org.hamcrest.Matchers.startsWith("QT" + today.getYear() + "-")))
+                .andReturn().getResponse();
+        String draft = json.readTree(response.getContentAsString()).get("id").asString();
+        mvc.perform(get(path).cookie(login(user("account_manager")))).andExpect(status().isForbidden());
+        var edit = Map.of("revision", 1, "validityUntil", today.plusDays(31).toString());
+        write(patch(path + "/" + draft), manager, edit).andExpect(status().isOk())
+                .andExpect(jsonPath("$.revision").value(2));
+        write(patch(path + "/" + draft), manager, edit).andExpect(status().isConflict());
+    }
+
+    @Test
     void tracksOverdueFollowUpsAndCompletesThemIdempotently() throws Exception {
         String id = create(manager, input("Relances", "0197550045", null));
         String route = ROOT + "/" + id + "/follow-ups";
@@ -94,7 +111,7 @@ class ProspectsTests extends AbstractIntegrationTest {
         payload.put("version", 0);
         write(patch(ROOT + "/" + id), manager, payload).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
         write(patch(ROOT + "/" + id), manager, payload).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PROSPECT_STALE"));
-        write(post(ROOT + "/" + id + "/notes"), manager, Map.of("note", "Rappeler en fin de semaine", "noMedicalData", true))
+        write(post(ROOT + "/" + id + "/notes"), manager, Map.of("note", "Rappeler en fin de semaine"))
                 .andExpect(status().isNoContent());
         mvc.perform(get(ROOT + "/" + id + "/history").cookie(manager))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].type").value("prospect.note"))

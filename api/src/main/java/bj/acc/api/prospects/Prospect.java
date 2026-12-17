@@ -59,7 +59,7 @@ record Prospect(UUID id, UUID ownerId, String ownerName, UUID assistantId, Strin
         }
     }
 
-    record Note(@NotBlank @Size(max = 1500) String note, @NotNull Boolean noMedicalData) {
+    record Note(@NotBlank @Size(max = 1500) String note, Boolean noMedicalData) {
         Note {
             note = clean(note);
         }
