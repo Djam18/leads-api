@@ -74,8 +74,8 @@ class ProspectRegister {
 
     @Transactional
     void note(SessionUser actor, UUID id, Prospect.Note note) {
-        accessible(actor, id, true);
-        if (!Boolean.TRUE.equals(note.noMedicalData())) {
+        var prospect = accessible(actor, id, true);
+        if (prospect.lineOfInterest().isHealth() && !Boolean.TRUE.equals(note.noMedicalData())) {
             throw ProspectProblem.invalid("Confirmez que la note ne contient aucune donnée médicale.");
         }
         store.note(id, actor.id(), note.note());

@@ -111,7 +111,7 @@ class ProspectsTests extends AbstractIntegrationTest {
         payload.put("version", 0);
         write(patch(ROOT + "/" + id), manager, payload).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
         write(patch(ROOT + "/" + id), manager, payload).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PROSPECT_STALE"));
-        write(post(ROOT + "/" + id + "/notes"), manager, Map.of("note", "Rappeler en fin de semaine", "noMedicalData", true))
+        write(post(ROOT + "/" + id + "/notes"), manager, Map.of("note", "Rappeler en fin de semaine"))
                 .andExpect(status().isNoContent());
         mvc.perform(get(ROOT + "/" + id + "/history").cookie(manager))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].type").value("prospect.note"))
