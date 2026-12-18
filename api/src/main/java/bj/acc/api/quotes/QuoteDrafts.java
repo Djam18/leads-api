@@ -14,7 +14,6 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 class QuoteDrafts {
@@ -44,7 +43,8 @@ class QuoteDrafts {
         var prospect = access(actor, id);
         LocalDate today = LocalDate.now(BUSINESS_ZONE);
         int sequence = jdbc.sql(NEXT_NUMBER).param("year", today.getYear()).query(Integer.class).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Compteur annuel de devis épuisé."));
+                .orElseThrow(() -> new QuoteDraftProblem(HttpStatus.CONFLICT, "QUOTE_NUMBER_EXHAUSTED",
+                        "Compteur annuel de devis épuisé."));
         String number = String.format(Locale.ROOT, "QT%04d-%04d", today.getYear(), sequence);
         return jdbc.sql(INSERT).param("quote", UUID.randomUUID()).param("number", number)
                 .param("id", id).param("owner", prospect.owner()).param("line", prospect.line())
@@ -55,11 +55,12 @@ class QuoteDrafts {
     Draft update(SessionUser actor, UUID id, UUID quote, int revision, LocalDate validity) {
         access(actor, id);
         if (validity.isBefore(LocalDate.now(BUSINESS_ZONE))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La date de validité est passée.");
+            throw new QuoteDraftProblem(HttpStatus.BAD_REQUEST, "QUOTE_INVALID_VALIDITY",
+                        "La date de validité est passée.");
         }
         return scope(jdbc.sql(UPDATE).param("quote", quote).param("id", id)
                 .param("revision", revision).param("validity", validity), actor).query(DRAFT).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                .orElseThrow(() -> new QuoteDraftProblem(HttpStatus.CONFLICT, "QUOTE_DRAFT_CONFLICT",
                         "Ce brouillon a changé ou est indisponible. Actualisez la liste."));
     }
 
@@ -67,10 +68,12 @@ class QuoteDrafts {
         var prospect = jdbc.sql(PROSPECT).param("id", id).query((row, index) -> new ProspectScope(
                 row.getObject("owner_id", UUID.class), row.getObject("assistant_id", UUID.class),
                 row.getString("line_of_interest"))).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prospect introuvable."));
+                .orElseThrow(() -> new QuoteDraftProblem(HttpStatus.NOT_FOUND, "PROSPECT_NOT_FOUND",
+                        "Prospect introuvable."));
         UUID assigned = actor.role() == UserRole.ASSISTANT ? prospect.assistant() : prospect.owner();
         if (!wide(actor) && !actor.id().equals(assigned)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cette fiche est hors de votre portefeuille.");
+            throw new QuoteDraftProblem(HttpStatus.FORBIDDEN, "PROSPECT_FORBIDDEN",
+                        "Cette fiche est hors de votre portefeuille.");
         }
         return prospect;
     }

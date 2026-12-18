@@ -54,11 +54,22 @@ class ProspectsTests extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.number").value(org.hamcrest.Matchers.startsWith("QT" + today.getYear() + "-")))
                 .andReturn().getResponse();
         String draft = json.readTree(response.getContentAsString()).get("id").asString();
-        mvc.perform(get(path).cookie(login(user("account_manager")))).andExpect(status().isForbidden());
+        mvc.perform(get(path).cookie(login(user("account_manager")))).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("PROSPECT_FORBIDDEN"));
+        write(patch(path + "/" + draft), manager, Map.of("revision", 0, "validityUntil", today.toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("QUOTE_INVALID_REQUEST"));
+        var expired = Map.of("revision", 1, "validityUntil", today.minusDays(1).toString());
+        write(patch(path + "/" + draft), manager, expired).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("QUOTE_INVALID_VALIDITY"));
         var edit = Map.of("revision", 1, "validityUntil", today.plusDays(31).toString());
         write(patch(path + "/" + draft), manager, edit).andExpect(status().isOk())
                 .andExpect(jsonPath("$.revision").value(2));
-        write(patch(path + "/" + draft), manager, edit).andExpect(status().isConflict());
+        write(patch(path + "/" + draft), manager, edit).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("QUOTE_DRAFT_CONFLICT"));
+        mvc.perform(get(path).cookie(manager)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].revision").value(2))
+                .andExpect(jsonPath("$[0].validityUntil").value(today.plusDays(31).toString()));
     }
 
     @Test

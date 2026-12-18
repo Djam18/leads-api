@@ -18,11 +18,12 @@
 
 	<properties>
 		<java.version>21</java.version>
+		<argLine/>
 		<jacoco.version>0.8.14</jacoco.version>
 	</properties>
 
 	<dependencies>
-		<!-- Cœur applicatif -->
+		<!-- Application core -->
 		<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
 		<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
 		<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
@@ -81,12 +82,48 @@
 			</plugin>
 
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>@{argLine} "-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</argLine>
+				</configuration>
+			</plugin>
+
+			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>${jacoco.version}</version>
 				<executions>
 					<execution><goals><goal>prepare-agent</goal></goals></execution>
 					<execution><id>report</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
+					<execution>
+						<id>business-coverage</id>
+						<phase>verify</phase>
+						<goals><goal>check</goal></goals>
+						<configuration>
+							<includes>
+								<include>bj/acc/api/auth/AuthSessions*</include>
+								<include>bj/acc/api/users/AccountAdministration*</include>
+								<include>bj/acc/api/users/AccountLinks*</include>
+								<include>bj/acc/api/prospects/ProspectRegister*</include>
+								<include>bj/acc/api/prospects/ProspectContacts*</include>
+								<include>bj/acc/api/prospects/FollowUps*</include>
+								<include>bj/acc/api/quotes/QuoteDrafts*</include>
+							</includes>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.70</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 		</plugins>

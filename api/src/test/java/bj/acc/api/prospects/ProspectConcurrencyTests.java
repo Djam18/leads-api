@@ -63,7 +63,7 @@ class ProspectConcurrencyTests extends AbstractIntegrationTest {
 
     private String submit(CountDownLatch start, TransactionTemplate transactions, String schema, ProspectRegister register,
             SessionUser actor, Prospect.Input input) throws InterruptedException {
-        if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Le test concurrent n’a pas démarré.");
+        if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("The concurrency test did not start.");
         try {
             scoped(transactions, schema, () -> register.create(actor, input));
             return "created";
