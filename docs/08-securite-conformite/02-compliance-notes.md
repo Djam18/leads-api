@@ -1,21 +1,21 @@
-# Contexte réglementaire et conditions de mise en service
+# Regulatory Context and Go-Live Conditions
 
-**Dossier portfolio ACC · état au 13 décembre 2026.** La démo utilise des identités, coordonnées, assureurs, taux et documents synthétiques. Les choix de traitement et la validation d’un éventuel cabinet opérateur restent à formaliser avant tout usage réel.
+**ACC portfolio scenario · status as of December 13, 2026.** The demo uses synthetic identities, contact details, insurers, rates and documents. The data-processing decisions and validation by a prospective operating brokerage must be formalized before real use.
 
-## OP-01 — Exercice du courtage
+## OP-01 — Insurance Brokerage
 
-L’article 530 du Code CIMA prévoit l’agrément des courtiers par le ministre compétent. Le MEF béninois a publié une liste pour l’exercice 2023, ce qui documente son application locale pour cet exercice. Un cabinet qui utiliserait le produit doit faire vérifier son agrément actuel, les mentions à porter sur une proposition, ainsi que les règles de commissionnement applicables. Le système porte un devis de courtage et une estimation interne. La police, l’encaissement et la comptabilisation continuent dans les outils dédiés du cabinet. [Code CIMA, art. 530](https://cima-afrique.org/wp-content/code-cima/fr/Article530Autorisation-Liste.html) · [Liste MEF, exercice 2023](https://finances.bj/communiques/liste-des-courtiers-et-societes-de-courtage-dassurance-a-jour-au-titre-de-lexercice-2023/)
+Article 530 of the CIMA Code provides for authorization of brokers by the responsible minister. Benin's finance ministry published a list for 2023, documenting local application for that year. Before using the product, a firm must verify its current authorization, required disclosures on proposals and applicable commission rules. The system provides a brokerage quote and internal estimate. Policy administration, collections and accounting remain in the firm's dedicated tools. [CIMA Code, Article 530](https://cima-afrique.org/wp-content/code-cima/fr/Article530Autorisation-Liste.html) · [Finance Ministry List, 2023](https://finances.bj/communiques/liste-des-courtiers-et-societes-de-courtage-dassurance-a-jour-au-titre-de-lexercice-2023/)
 
-## OP-02 — Traitement des données personnelles
+## OP-02 — Personal Data Processing
 
-Le Livre V du Code du numérique encadre les données personnelles. L’APDP cite l’article 405 pour les formalités préalables et rappelle la modification de la loi de 2018 par la loi n° 2020-35. L’article 391 et les dispositions associées traitent des transferts vers un État tiers. Faire confirmer le régime applicable avant le choix du VPS, de la sauvegarde, du SMTP et de toute supervision qui reçoit des données. Documenter les pays, prestataires, sous-traitants, flux et formalités retenues. [APDP — contexte et formalités](https://archive.apdp.bj/evenements/interview-avec-me-luciano-hounkpounou-president-apdp/) · [Code du numérique diffusé par l’APDP](https://apiprod.apdp.bj/storage/c46ab3f55e93d40c8545b70add0ea8c7/CODE-DU-NUMERIQUE-DU-BENIN_2018-version-APDP.pdf)
+Book V of the Digital Code governs personal data. The APDP cites Article 405 concerning prior formalities and notes that Law No. 2020-35 amended the 2018 law. Article 391 and related provisions address transfers to a third country. Confirm the applicable regime before choosing VPS hosting, backups, SMTP or any monitoring that receives data. Document the countries, providers, processors, data flows and formalities selected. [APDP — Context and Formalities](https://archive.apdp.bj/evenements/interview-avec-me-luciano-hounkpounou-president-apdp/) · [Digital Code Published by the APDP](https://apiprod.apdp.bj/storage/c46ab3f55e93d40c8545b70add0ea8c7/CODE-DU-NUMERIQUE-DU-BENIN_2018-version-APDP.pdf)
 
-| Donnée ou opération | Politique produit proposée |
+| Data or Operation | Proposed Product Policy |
 |---|---|
-| Prospects et devis | Inventaire des champs et des finalités, droits par portefeuille, contact de référence du cabinet et durée par catégorie à faire valider avant usage réel. |
-| Santé | Collecter seulement les effectifs nécessaires à l’étude du besoin. Exclure les données médicales et les pièces justificatives de ce parcours. |
-| Document client | Limiter l’identité à ce qui identifie le dossier. Exclure coordonnées superflues, effectifs santé, notes internes, journal et commission. Les mentions et champs définitifs du PDF relèvent de la validation du cabinet. |
-| Accès, rectification et suppression | Vérifier l’identité du demandeur par procédure interne. L’admin peut produire un export ciblé distinct du CSV global. L’archivage applicatif masque le dossier. Les conditions d’effacement, de conservation des pièces et de traitement d’une restauration restent à faire valider. |
-| Audit et sauvegardes | Cibles techniques de 12 mois pour l’audit et 30 jours pour les copies opérationnelles. Faire valider ces durées et l’accès aux copies. Tester comment réappliquer une demande d’effacement après restauration. |
+| Prospects and quotes | Inventory fields and purposes, scope access by portfolio, identify the brokerage contact, and have retention by category approved before real use. |
+| Health | Collect only aggregate counts needed to assess the request. Exclude medical data and supporting documents from this workflow. |
+| Customer document | Keep only the identity details needed to identify the record. Exclude unnecessary contact details, health counts, internal notes, audit history and commission. The firm approves final PDF disclosures and fields. |
+| Access, correction and deletion | Verify the requester's identity through an internal procedure. An administrator can produce a targeted export separately from the global CSV. Application archiving hides the record. The firm still needs to approve erasure conditions, document retention and handling after a restore. |
+| Audit and backups | Technical targets are 12 months for audit records and 30 days for operational backups. Obtain approval for these periods and backup access. Test how to reapply an erasure request after a restore. |
 
-Faire consigner par le cabinet la décision prise pour chaque point, le responsable et la preuve avant ouverture à des dossiers réels.
+Before opening the system to real records, have the firm record the decision, owner and supporting evidence for each item.

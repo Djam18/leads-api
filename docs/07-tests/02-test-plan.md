@@ -1,49 +1,49 @@
-# Plan de vérification du design
+# Design Verification Plan
 
-Scénarios cibles pour les lots concernés. Renseigner le résultat et la version dans le rapport de tests après exécution.
+These scenarios apply to the relevant increments. Record the result and version in the test report after execution.
 
-| Scénario | Résultat attendu |
+| Scenario | Expected Result |
 |---|---|
-| Session serveur et CSRF | Une connexion valide remplace la session anonyme. Un jeton CSRF absent ou invalide reçoit 403. La déconnexion, la durée absolue et l’inactivité mettent fin à la session. La réinitialisation, la désactivation et le changement de rôle révoquent les sessions concernées. |
-| Administration des comptes | Inviter, activer, changer un rôle et désactiver un compte. Vérifier que le dernier admin actif reste protégé et qu’un compte non admin ne peut exécuter les actions. |
-| Doublon béninois | Les formes nationale et internationale ont la même clé. Le mode historique transforme un ancien numéro béninois à huit chiffres. Hors portefeuille, le résultat ne divulgue aucun identifiant ni champ. |
-| Écritures concurrentes sur coordonnées | Deux créations concurrentes avec la même clé et sans dérogation ne créent qu’un prospect. L’import réutilise cette règle. |
-| Numérotation de devis | Des créations concurrentes restent uniques. La première création de l’année civile à Cotonou démarre une nouvelle séquence. |
-| Approbation | 1 000 000 XOF exactement dispense d’approbation. Une offre à 1 000 001 XOF la déclenche même si elle n’est pas recommandée. Tester aussi auto-approbation, session sans droit et changement concurrent de révision. |
-| Préparation, envoi et expiration | Une préparation seule ne compte pas dans le tableau de bord. Deux confirmations de la même préparation donnent un seul envoi. Vérifier l’échéance de la première offre et une acceptation concurrente avec l’expiration. |
-| Document client | Extraire le texte du PDF et vérifier les champs publics. Utiliser des valeurs de commission distinctives et vérifier leur absence, ainsi que l’absence des notes internes. Les téléchargements du PDF final rendent les mêmes octets. |
-| Commission et cohorte | L’offre acceptée fixe assiette et taux. Une nouvelle configuration conserve l’estimation passée. Une acceptation tardive alimente le mois du premier envoi, sous le propriétaire enregistré à cet envoi. |
-| Import | Un fichier mêlant lignes valides et invalides produit un rapport repérable par ligne. Un rejeu concurrent du même fichier et du même mode produit un lot unique. Une panne avant validation de la transaction ne laisse aucun lot partiellement écrit. |
-| Performance et résilience | Charger 1 000 prospects et utiliser un profil de 15 utilisateurs simultanés avec recherche et consultation pendant un import de 900 lignes. Relever latence p95, débit, erreurs et saturation. Tester le chargement initial en 3G simulée au p90. Rejouer le parcours PDF et calculer séparément le temps de saisie. |
-| Reprise | Restaurer la démo sur un nouvel hôte à partir de la copie hors hôte. Mesurer l’âge du dernier état restauré et la durée jusqu’à la réussite des parcours critiques. |
+| Server-side session and CSRF | Successful sign-in replaces the anonymous session. A missing or invalid CSRF token returns 403. Sign-out, absolute expiry and inactivity end a session. Password reset, deactivation and role change revoke affected sessions. |
+| Account administration | Invite and activate an account, change its role, then deactivate it. The last active administrator stays protected, and non-admin users cannot perform these actions. |
+| Duplicate Benin numbers | National and international formats produce the same key. Historical mode converts an old eight-digit Benin number. A match outside the portfolio reveals neither identifiers nor fields. |
+| Concurrent contact writes | Two concurrent creates with the same key and no override create just one prospect. Import uses the same rule. |
+| Quote numbering | Concurrent quote creation produces unique numbers. The first quote of a calendar year in Cotonou begins a new sequence. |
+| Approval | Exactly 1,000,000 XOF requires no approval. An offer of 1,000,001 XOF triggers approval even if another offer is recommended. Also test self-approval, insufficient rights and a concurrent revision change. |
+| Preparation, dispatch and expiry | Preparation alone does not count in the dashboard. Confirming the same preparation twice records one dispatch. Check the earliest offer deadline and an acceptance that races with expiry. |
+| Customer document | Extract PDF text and check the public fields. Use distinctive commission values and verify their absence alongside the absence of internal notes. Repeated final PDF downloads return identical bytes. |
+| Commission and cohort | The accepted offer fixes the commission basis and rate. Configuration changes preserve the past estimate. An acceptance in a later month counts toward the first-dispatch cohort under the owner recorded at dispatch. |
+| Import | A workbook mixing valid and invalid rows produces a report by row. Concurrent replay of the same file in the same mode creates a single batch. Failure before transaction commit leaves no partial batch. |
+| Performance and resilience | Seed 1,000 prospects and run 15 simultaneous users searching and reading during a 900-row import. Record p95 latency, throughput, errors and saturation. Measure initial load p90 under simulated 3G. Rehearse the PDF workflow and measure data-entry time separately. |
+| Recovery | Restore the demo from an off-host copy to a new host. Measure the age of the most recent restored state and elapsed time until critical workflows succeed. |
 
-Relier ces cas aux US et BR du lot lors de l’implémentation. Voir les [exigences non fonctionnelles](../01-specification/04-non-functional-requirements.md) et la [recette](../09-recette/01-uat-plan.md).
+Link these cases to the increment's user stories and business rules during implementation. See the [non-functional requirements](../01-specification/04-non-functional-requirements.md) and [acceptance plan](../09-recette/01-uat-plan.md).
 
-## Connexion
+## Sign-in
 
-| Niveau | Cas automatisés |
+| Level | Automated Cases |
 |---|---|
-| Amorçage | Base vide, normalisation de l’adresse, hachage Argon2id, configuration absente ou invalide, relance sans modification du compte, base contenant déjà un utilisateur. |
-| Migration | Passage d’une base V1 peuplée à V2, conservation du compte et du hachage, révocation de l’ancienne session JWT. |
-| API et PostgreSQL | Validation des saisies, erreur générique, verrouillage à cinq échecs, limite de 15 minutes, audit, migration BCrypt à la connexion, CSRF, restauration et révocation de session, expiration absolue et par inactivité. |
-| Droits et révocation | Révocation après changement de rôle ou de mot de passe, désactivation et archivage. |
-| Navigateur | Affichage et masquage du mot de passe, refus de connexion et formulaire encore utilisable, connexion, rechargement et déconnexion. |
+| Bootstrap | Empty database, email normalization, Argon2id hashing, missing or invalid settings, rerun without account changes and a database with an existing user. |
+| Migration | Upgrade a populated V1 database to V2, retain the account and password hash, and revoke the old JWT session. |
+| API and PostgreSQL | Input validation, generic errors, lockout after five failures, a 15-minute limit, audit, BCrypt migration on sign-in, CSRF, session restoration and revocation, and absolute and idle expiry. |
+| Permissions and revocation | Revocation after role or password changes, deactivation and archiving. |
+| Browser | Show and hide the password, reject sign-in while keeping the form usable, then verify valid sign-in, reload and sign-out. |
 
-Exécuter les tests Spring avec `mvn verify` dans `api/`. Le [guide local](../04-setup-technique/local.md) décrit l’exécution des tests navigateur avec un compte de test.
+Run Spring tests with `mvn verify` in `api/`. The [local guide](../04-setup-technique/local.md) describes browser tests with a test account.
 
-## W-02 · Administration des comptes
+## W-02 · Account Administration
 
-| Niveau | Cas automatisés |
+| Level | Automated Cases |
 |---|---|
-| API et PostgreSQL | Liste filtrée et paginée, validation, doublons, invitation, livraison avec reprise bornée, réémission, activation, expiration et usage unique, réinitialisation, révocation, déverrouillage, désactivation et réactivation. |
-| Droits et concurrence | Accès anonyme et non administrateur, CSRF manquant, protection du dernier administrateur sous mutations concurrentes, consommation concurrente d’un même lien. |
-| Navigateur et SMTP | Invitation réelle dans Mailpit, remplacement du lien, activation, droits du compte activé, gestion du rôle et du statut, déverrouillage et réinitialisation, recherche sans résultat, navigation mobile, accès direct et rechargement de la page 2, filtres conservés, contrôles d’accessibilité Axe du registre et du formulaire. |
+| API and PostgreSQL | Filtered and paginated lists, validation, duplicates, invitation, delivery with bounded retries, resend, activation, expiry and single use, reset, revocation, unlock, deactivation and reactivation. |
+| Permissions and concurrency | Anonymous and non-admin access, missing CSRF, last-admin protection during concurrent mutations, and concurrent use of the same link. |
+| Browser and SMTP | Real invitation in Mailpit, link replacement, activation, permissions of the activated account, role and status management, unlock and reset, empty search results, mobile navigation, direct access to and reload of page 2, filter preservation, and axe checks on the register and form. |
 
-## Prospects · US‑05 à US‑09
+## Prospects · US‑05 to US‑09
 
-| Niveau | Cas automatisés |
+| Level | Automated Cases |
 |---|---|
-| API et PostgreSQL | Création, recherche et pagination sur 1 000 fiches, édition, version obsolète, historique, notes datées, effectifs santé, archivage et contenu de l’export CSV. |
-| Droits et concurrence | Accès par portefeuille, affectation d’un assistant, export et archivage réservés à l’administrateur, CSRF, normalisation des coordonnées, masquage des doublons hors portefeuille, dérogation auditée et créations concurrentes. |
-| Navigateur | Création, édition, persistance de la note après rechargement, dérogation, attribution, téléchargement CSV et archivage. Rechargement direct de la page 2, récupération d’un lien de pagination périmé et contrôle Axe du registre mobile. |
-| Seed et export asynchrone | Seed rejouable avec conservation des modifications et archives. Demande d’export dédupliquée, contrôle CSRF, état persistant au rechargement, cloisonnement par administrateur, expiration du CSV, reprise après expiration du verrou et échec après trois tentatives. |
+| API and PostgreSQL | Creation, search and pagination across 1,000 records, editing, stale revision, history, dated notes, health headcounts, archiving and CSV contents. |
+| Permissions and concurrency | Portfolio access, assistant assignment, admin-only export and archiving, CSRF, contact normalization, hiding out-of-portfolio matches, audited override and concurrent create. |
+| Browser | Creation, editing, note persistence after reload, override, assignment, CSV download and archiving. Check direct reload of page 2, recovery from a stale pagination link and axe on the mobile register. |
+| Seed and asynchronous export | Replaying seed data preserves updates and archives. Check export request deduplication, CSRF, persistence on reload, isolation by administrator, CSV expiry, reclaim after lease expiry and failure after three attempts. |

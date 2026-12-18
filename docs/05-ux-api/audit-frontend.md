@@ -1,33 +1,33 @@
-# Audit frontend ACC
+# ACC Frontend Audit
 
-Relevé du 15 décembre 2026 sur `feature/quote-drafts`. Le [contexte de reprise](../PROJECT-CONTEXT.md), les [stories](../01-specification/01-user-stories.md), les [personas](../01-specification/03-personas.md), les [critères](../01-specification/05-acceptance-criteria.md), les [états](../02-modelisation/03-state-machines.md), les [droits](../02-modelisation/04-access-matrix.md), les [décisions](../00-cadrage/06-key-decisions.md), le [parcours](../03-architecture/05-workflow-design.md), le [plan de tests](../07-tests/02-test-plan.md) et [OpenAPI](openapi.yaml) servent à confronter le périmètre cible à la branche.
+Snapshot taken on December 15, 2026 on `feature/quote-drafts`. Compare the branch with the [handoff](../PROJECT-CONTEXT.md), [stories](../01-specification/01-user-stories.md), [personas](../01-specification/03-personas.md), [acceptance criteria](../01-specification/05-acceptance-criteria.md), [states](../02-modelisation/03-state-machines.md), [permissions](../02-modelisation/04-access-matrix.md), [decisions](../00-cadrage/06-key-decisions.md), [workflow](../03-architecture/05-workflow-design.md), [test plan](../07-tests/02-test-plan.md) and [OpenAPI](openapi.yaml).
 
-## Écarts relevés avant conception
+## Findings Before Design
 
-| Priorité | Constat et preuve | Conséquence pour la conception |
+| Priority | Finding and Evidence | Design Implication |
 |---|---|---|
-| Haute | US-01 prévoit un tableau de bord après connexion. [App.tsx](../../front/src/App.tsx) montre actuellement le panneau du compte à la racine, y compris pour la direction. | Accueil par rôle à préciser. |
-| Haute | L’ancien inventaire W-03 à W-05 et W-09 à W-10 omettait les assistants et les admins. La matrice leur permet de travailler selon leurs affectations et droits. Le registre et les brouillons existent déjà dans le code. | Inclure les variantes de droits et les liens profonds interdits. |
-| Haute | La matrice autorise l’admin à soumettre un devis, alors que la machine et le parcours réservent cette action au chargé et au responsable. La matrice réserve l’approbation au responsable distinct du soumissionnaire. | Arbitrage requis sur la soumission admin. Voir hypothèse H2. |
-| Haute | Le [contrat narratif](04-api-contract.md) prévoit un PATCH global pour les relances et des routes globales pour les devis. OpenAPI publie une réalisation imbriquée par prospect, avec une action de clôture de relance. Les brouillons numérotés et la modification de validité existent. Les étapes ultérieures restent à contractualiser. | Câbler les écrans au contrat publié par lot. |
-| Moyenne | [ProspectWorkspace.tsx](../../front/src/features/prospects/ProspectWorkspace.tsx) marque toujours « Prospects » comme page courante, y compris sur Pipeline et Retards. | Calculer `aria-current` à partir de la route active. |
-| Moyenne | [QuoteDraftPanel.tsx](../../front/src/features/prospects/QuoteDraftPanel.tsx) regroupe les erreurs de lecture, création et édition et partage l’état de mutation entre toutes les lignes. | Donner un message et une reprise à l’action concernée. |
-| Moyenne | [PipelineBoard.tsx](../../front/src/features/prospects/PipelineBoard.tsx) lance une requête par colonne et propose les deux transitions manuelles initiales au chargé. Le contexte court annonce le pipeline et les relances comme prochain incrément alors que ces vues existent dans la branche. | Documenter les transitions ultérieures et mesurer le coût sur 3G. |
-| Moyenne | Le [catalogue d’erreurs](05-error-messages.md) est initial. Le message d’approbation parle d’envoi alors que l’approbation conditionne déjà la préparation. L’invite de doublon suppose une fiche accessible. La validation du PDF repose dans le texte sur la couleur rouge. | Prévoir des variantes contextuelles et des erreurs liées aux champs. |
-| Moyenne | Les droits incluent assureurs, barèmes et journal global, absents de l’ancien inventaire. US-19 et US-20 étaient également absentes de ce dernier. CSV, affectation, archivage et liens de compte n’avaient pas chacun de vue recensée. | Inclure vues et sous-flux, avec référence métier lorsqu’il manque une story dédiée. |
-| Faible | `per_page` est donné comme propriété de réponse dans les conventions du contrat, alors que le registre documente `perPage`. Le sommaire UX annonçait Figma et les notes de maquette Penpot. | Distinguer paramètres et propriétés. Retenir les maquettes HTML locales pour cette livraison. |
+| High | US-01 calls for a dashboard after sign-in. At the time, `front/src/App.tsx` showed the account panel at the root, including for management. Routing is now under [app/App.tsx](../../front/src/app/App.tsx). | Define the landing view for each role. |
+| High | The previous W-03 to W-05 and W-09 to W-10 inventory omitted assistants and administrators. The access matrix allows work according to assignment and permissions. The register and drafts already existed in code. | Include permission variants and forbidden deep links. |
+| High | The matrix allows administrators to submit a quote. The state machine and workflow reserve submission for account managers and sales managers. The matrix reserves approval for a sales manager other than the submitter. | Resolve administrator submission. See H2. |
+| High | The [narrative contract](04-api-contract.md) specifies a global PATCH for follow-ups and global quote routes. Published OpenAPI nests these routes under prospects and has a follow-up completion action. Numbered drafts and validity edits existed. Later steps still needed a contract. | Connect screens to the published contract increment by increment. |
+| Medium | [ProspectWorkspace.tsx](../../front/src/features/prospects/ProspectWorkspace.tsx) marked “Prospects” as current even on “Pipeline” and “Retards”. | Derive `aria-current` from the active route. |
+| Medium | [QuoteDraftPanel.tsx](../../front/src/features/prospects/QuoteDraftPanel.tsx) grouped read, create and edit errors and shared mutation status across rows. | Give each affected action its own feedback and recovery path. |
+| Medium | [PipelineBoard.tsx](../../front/src/features/prospects/PipelineBoard.tsx) issued one query per column and exposed the two initial manual transitions to the account manager. The handoff still listed the pipeline and follow-ups as the next increment despite both views being present in the branch. | Document later transitions and measure the cost on 3G. |
+| Medium | The [error catalog](05-error-messages.md) was preliminary. The approval text referred to dispatch even though approval already gates preparation. The duplicate prompt assumed an accessible record. PDF validation relied on red color in the text. | Provide contextual variants and field-level errors. |
+| Medium | The permission matrix included insurers, commission schedules and the global audit log, all absent from the old inventory. US-19 and US-20 were also missing. CSV, assignment, archiving and account links lacked individual screen entries. | Include views and subflows, with a business reference when no dedicated story exists. |
+| Low | The contract conventions listed `per_page` as a response property, while the register documented `perPage`. The UX index mentioned Figma and Penpot mockup notes. | Distinguish parameters from properties. Use local HTML mockups for this delivery. |
 
-`devibe-scan front` a analysé 34 fichiers et relevé 0 occurrence. Ce résultat ne couvre ni le comportement ni l’accessibilité.
+`devibe-scan front` examined 34 files and reported zero findings. Its scope did not include behavior or accessibility.
 
-## Ambiguïtés et hypothèses de maquette
+## Open Questions and Mockup Assumptions
 
-| Réf. | Information à confirmer | Hypothèse utilisée |
+| Ref. | To Confirm | Assumption |
 |---|---|---|
-| H1 | Accueil du chargé et de l’assistant après connexion (US-01). | Le chargé ouvre le pipeline et l’assistant ouvre son registre. Direction et responsable ouvrent les volumes. |
-| H2 | Soumission admin et périmètre précis des actions de relance selon le rôle. | Soumission par chargé et responsable. Retards en lecture pour le responsable et l’admin, conformément à la navigation existante. Actions de relance selon réponses de l’API. |
-| H3 | OP-04, classeur réel et traitement synchrone ou asynchrone après mesure. | Modèle de démo défini par le parcours, état d’attente compatible avec les deux modes. |
-| H4 | OP-06, logo et charte définitifs. | Identité textuelle ACC et palette du guide existant. |
-| H5 | Contrat du journal global, attributs modifiables des assureurs, versionnement des taux, canaux d’envoi et traitement de l’autosauvegarde en conflit. | Filtres et champs minimaux, journal en lecture seule, aucun canal ou état de mutation activé en production avant publication du contrat correspondant. |
-| H6 | Le périmètre exact de l’aperçu brouillon par rôle et les valeurs admises pour une fenêtre de pilotage. | Aperçu filigrané pour chargé et responsable. Sélecteur de mois et ventilation prévue par les contrats futurs. |
+| H1 | Landing pages for account managers and assistants after sign-in (US-01). | Account managers open the pipeline, assistants open their register, and management and sales managers open volumes. |
+| H2 | Administrator submission and exact follow-up permissions by role. | Account managers and sales managers submit quotes. Sales managers and administrators have read access to overdue items per the existing navigation. Follow-up actions follow API responses. |
+| H3 | OP-04, the actual workbook, and synchronous or asynchronous handling after measurement. | Use the workflow's demo template and a waiting state compatible with both modes. |
+| H4 | OP-06, the final logo and visual guidelines. | Text-based ACC identity and the existing style guide palette. |
+| H5 | Global audit contract, editable insurer fields, rate versioning, dispatch channels and autosave conflicts. | Minimal filters and fields, a read-only audit log and no production activation of channels or mutation states before the relevant contract is published. |
+| H6 | Exact role access to draft previews and allowed reporting windows. | Watermarked preview for account managers and sales managers. Month selection and breakdown follow future contracts. |
 
-OP-01 et OP-02 concernent un usage réel. OP-03 reste une hypothèse de charge. OP-05 et OP-07 sont fixés pour la démo. OP-08 à OP-11 relèvent des décisions publiées.
+OP-01 and OP-02 apply to real use. OP-03 remains a workload assumption. OP-05 and OP-07 are fixed for the demo. OP-08 through OP-11 follow the published decisions.

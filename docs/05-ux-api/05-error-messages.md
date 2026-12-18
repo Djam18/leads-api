@@ -23,17 +23,17 @@ Each message has:
 
 | Code | French message | Action hint |
 |---|---|---|
-| `AUTH_INVALID` | Identifiants incorrects. | Vérifiez votre email et votre mot de passe. |
-| `AUTH_REQUIRED` | Connectez-vous pour continuer. | Reprendre la connexion. |
-| `AUTH_CLIENT_REQUIRED` | Requête de connexion non autorisée. | Reprendre l’action depuis l’application. |
-| `AUTH_INVALID_REQUEST` | Vérifiez votre e-mail et votre mot de passe. | Corrigez les champs puis réessayez. |
-| `PROSPECT_DUPLICATE` | Un prospect similaire existe déjà. | Vérifiez la fiche existante ou confirmez la création. |
-| `PROSPECT_NOT_FOUND` | Prospect introuvable. | Il a peut-être été supprimé ; rafraîchissez la liste. |
-| `QUOTE_INCOMPLETE` | Le devis ne peut pas être exporté : informations manquantes. | Complétez les champs signalés en rouge. |
-| `QUOTE_APPROVAL_REQUIRED` | Ce devis doit être approuvé avant envoi. | Soumettez-le à votre responsable commercial. |
-| `QUOTE_INVALID_TRANSITION` | Changement de statut non autorisé. | Rechargez la fiche pour voir le statut actuel. |
-| `PERMISSION_DENIED` | Action non autorisée pour votre rôle. | Contactez votre responsable si nécessaire. |
-| `IMPORT_FILE_INVALID` | Le fichier ne peut pas être lu. | Vérifiez qu'il s'agit bien d'un fichier Excel (.xlsx). |
+| `AUTH_INVALID` | Identifiants incorrects. | Check your email and password. |
+| `AUTH_REQUIRED` | Connectez-vous pour continuer. | Sign in again. |
+| `AUTH_CLIENT_REQUIRED` | Requête de connexion non autorisée. | Retry the action from within the application. |
+| `AUTH_INVALID_REQUEST` | Vérifiez votre e-mail et votre mot de passe. | Correct the fields and try again. |
+| `PROSPECT_DUPLICATE` | Un prospect similaire existe déjà. | Review the existing record or confirm creation. |
+| `PROSPECT_NOT_FOUND` | Prospect introuvable. | The record may have been deleted. Refresh the list. |
+| `QUOTE_INCOMPLETE` | Le devis ne peut pas être exporté : informations manquantes. | Complete the fields marked in red. |
+| `QUOTE_APPROVAL_REQUIRED` | Ce devis doit être approuvé avant envoi. | Submit the quote to your sales manager. |
+| `QUOTE_INVALID_TRANSITION` | Changement de statut non autorisé. | Reload the record to see the current status. |
+| `PERMISSION_DENIED` | Action non autorisée pour votre rôle. | Contact your manager if necessary. |
+| `IMPORT_FILE_INVALID` | Le fichier ne peut pas être lu. | Check that the file is an Excel workbook (.xlsx). |
 
 The login response uses `AUTH_INVALID` for an invalid password, an unknown account, a locked account or an inactive account. The response does not reveal whether an account exists (US-01).
 

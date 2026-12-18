@@ -18,11 +18,11 @@ under 30 minutes, and to define the workflow every commit must follow.
 |---|---|---|
 | — | `branching.md` | Git strategy |
 | — | `ci-cd.md` | Continuous integration pipeline |
-| — | [Démarrage local](local.md) | Backend sur develop et prototype complet sur feature/connexion |
-| — | [Contribuer](../CONTRIBUTING.md) | Commit conventions, PR rules |
-| — | [Guide frontend](frontend-workflow.md) | Boucle locale, design, vérification et outillage par lot |
+| — | [Local setup](local.md) | Backend on develop and full prototype on the sign-in feature branch |
+| — | [Contributing](../CONTRIBUTING.md) | Commit conventions, PR rules |
+| — | [Frontend guide](frontend-workflow.md) | Local loop, design, verification and increment tooling |
 
-| — | [Guide frontend](frontend-workflow.md) | Boucle locale, design, vérification et outillage par lot |
+| — | [Frontend guide](frontend-workflow.md) | Local loop, design, verification and increment tooling |
 
 ## Changelog
 

@@ -1,125 +1,125 @@
-# Maquettes haute fidélité
+# High-Fidelity Mockups
 
-[Ouvrir les planches HTML](maquettes/atlas.html) · [Audit préalable](audit-frontend.md) · [Personas](../01-specification/03-personas.md) · [User stories](../01-specification/01-user-stories.md)
+[Open the HTML panels](maquettes/atlas.html) · [Preliminary audit](audit-frontend.md) · [Personas](../01-specification/03-personas.md) · [User stories](../01-specification/01-user-stories.md)
 
-Les planches déclinent la palette ACC avec des données synthétiques. Les exemples de champs sont manipulables. Les boutons métier sont illustratifs. Chaque détail « États et interactions » présente les quatre variantes et les règles du parcours.
+The panels apply the ACC palette to synthetic data. The sample fields are editable. Workflow buttons are illustrative. Each “États et interactions” section shows the four states and the workflow rules.
 
-## Sommaire
+## Contents
 
-- [Personas P1 à P4 et invités](#tous)
-- [P1 Charlène · Chargée de clientèle](#p1)
-- [P2 Fabrice · Responsable commercial](#p2)
-- [P3 Estelle · Administratrice](#p3)
+- [Personas P1 to P4 and invited users](#tous)
+- [P1 Charlène · Account manager](#p1)
+- [P2 Fabrice · Sales manager](#p2)
+- [P3 Estelle · Administrator](#p3)
 - [P4 Rachid · Assistant](#p4)
 
 <a id="tous"></a>
-## Personas P1 à P4 et invités
+## Personas P1 to P4 and invited users
 
-| Écran | Références | Planche |
+| Screen | References | Panel |
 |---|---|---|
-| Connexion | [US-01](../01-specification/01-user-stories.md) | [UI-01](maquettes/atlas.html#UI-01) |
-| Activation ou réinitialisation | [US-03](../01-specification/01-user-stories.md) | [UI-02b](maquettes/atlas.html#UI-02b) |
-| Session et accès | [US-02](../01-specification/01-user-stories.md), [US-04](../01-specification/01-user-stories.md) | [UI-02c](maquettes/atlas.html#UI-02c) |
+| Sign-in | [US-01](../01-specification/01-user-stories.md) | [UI-01](maquettes/atlas.html#UI-01) |
+| Activation or reset | [US-03](../01-specification/01-user-stories.md) | [UI-02b](maquettes/atlas.html#UI-02b) |
+| Session and access | [US-02](../01-specification/01-user-stories.md), [US-04](../01-specification/01-user-stories.md) | [UI-02c](maquettes/atlas.html#UI-02c) |
 
 <a id="p1"></a>
-## P1 Charlène · Chargée de clientèle
+## P1 Charlène · Account manager
 
-| Écran | Références | Planche |
+| Screen | References | Panel |
 |---|---|---|
-| Registre des prospects | [US-07](../01-specification/01-user-stories.md) | [UI-03](maquettes/atlas.html#UI-03) |
-| Fiche prospect | [US-06](../01-specification/01-user-stories.md), [US-08](../01-specification/01-user-stories.md), [US-09](../01-specification/01-user-stories.md), [US-13](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-04](maquettes/atlas.html#UI-04) |
-| Créer ou modifier un prospect | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05](maquettes/atlas.html#UI-05) |
-| Vérifier un doublon | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05a](maquettes/atlas.html#UI-05a) |
-| Pipeline commercial | [US-10](../01-specification/01-user-stories.md) | [UI-06](maquettes/atlas.html#UI-06) |
-| Planifier et terminer une relance | [US-11](../01-specification/01-user-stories.md) | [UI-07](maquettes/atlas.html#UI-07) |
-| Brouillon de devis | [US-13](../01-specification/01-user-stories.md), [US-14](../01-specification/01-user-stories.md) | [UI-09](maquettes/atlas.html#UI-09) |
-| Saisir une offre assureur | [US-14](../01-specification/01-user-stories.md) | [UI-09a](maquettes/atlas.html#UI-09a) |
-| Comparatif et recommandation | [US-15](../01-specification/01-user-stories.md), [US-16](../01-specification/01-user-stories.md), [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-10](maquettes/atlas.html#UI-10) |
-| Document client | [US-21](../01-specification/01-user-stories.md), [US-22](../01-specification/01-user-stories.md) | [UI-12](maquettes/atlas.html#UI-12) |
-| Confirmer un envoi externe | [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md), [US-21](../01-specification/01-user-stories.md) | [UI-12a](maquettes/atlas.html#UI-12a) |
-| Suivi et réponse au devis | [US-19](../01-specification/01-user-stories.md) | [UI-12b](maquettes/atlas.html#UI-12b) |
+| Prospect register | [US-07](../01-specification/01-user-stories.md) | [UI-03](maquettes/atlas.html#UI-03) |
+| Prospect record | [US-06](../01-specification/01-user-stories.md), [US-08](../01-specification/01-user-stories.md), [US-09](../01-specification/01-user-stories.md), [US-13](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-04](maquettes/atlas.html#UI-04) |
+| Create or edit a prospect | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05](maquettes/atlas.html#UI-05) |
+| Review a duplicate | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05a](maquettes/atlas.html#UI-05a) |
+| Sales pipeline | [US-10](../01-specification/01-user-stories.md) | [UI-06](maquettes/atlas.html#UI-06) |
+| Schedule and complete a follow-up | [US-11](../01-specification/01-user-stories.md) | [UI-07](maquettes/atlas.html#UI-07) |
+| Draft quote | [US-13](../01-specification/01-user-stories.md), [US-14](../01-specification/01-user-stories.md) | [UI-09](maquettes/atlas.html#UI-09) |
+| Enter an insurer offer | [US-14](../01-specification/01-user-stories.md) | [UI-09a](maquettes/atlas.html#UI-09a) |
+| Comparison and recommendation | [US-15](../01-specification/01-user-stories.md), [US-16](../01-specification/01-user-stories.md), [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-10](maquettes/atlas.html#UI-10) |
+| Customer document | [US-21](../01-specification/01-user-stories.md), [US-22](../01-specification/01-user-stories.md) | [UI-12](maquettes/atlas.html#UI-12) |
+| Confirm external dispatch | [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md), [US-21](../01-specification/01-user-stories.md) | [UI-12a](maquettes/atlas.html#UI-12a) |
+| Quote tracking and response | [US-19](../01-specification/01-user-stories.md) | [UI-12b](maquettes/atlas.html#UI-12b) |
 
 <a id="p2"></a>
-## P2 Fabrice · Responsable commercial
+## P2 Fabrice · Sales manager
 
-| Écran | Références | Planche |
+| Screen | References | Panel |
 |---|---|---|
-| Registre des prospects | [US-07](../01-specification/01-user-stories.md) | [UI-03](maquettes/atlas.html#UI-03) |
-| Fiche prospect | [US-06](../01-specification/01-user-stories.md), [US-08](../01-specification/01-user-stories.md), [US-09](../01-specification/01-user-stories.md), [US-13](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-04](maquettes/atlas.html#UI-04) |
-| Affectation et archivage | [US-04](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-04a](maquettes/atlas.html#UI-04a) |
-| Créer ou modifier un prospect | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05](maquettes/atlas.html#UI-05) |
-| Vérifier un doublon | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05a](maquettes/atlas.html#UI-05a) |
-| Pipeline commercial | [US-10](../01-specification/01-user-stories.md) | [UI-06](maquettes/atlas.html#UI-06) |
-| Planifier et terminer une relance | [US-11](../01-specification/01-user-stories.md) | [UI-07](maquettes/atlas.html#UI-07) |
-| Relances en retard | [US-12](../01-specification/01-user-stories.md) | [UI-08](maquettes/atlas.html#UI-08) |
-| Brouillon de devis | [US-13](../01-specification/01-user-stories.md), [US-14](../01-specification/01-user-stories.md) | [UI-09](maquettes/atlas.html#UI-09) |
-| Saisir une offre assureur | [US-14](../01-specification/01-user-stories.md) | [UI-09a](maquettes/atlas.html#UI-09a) |
-| Comparatif et recommandation | [US-15](../01-specification/01-user-stories.md), [US-16](../01-specification/01-user-stories.md), [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-10](maquettes/atlas.html#UI-10) |
-| File d’approbation | [US-17](../01-specification/01-user-stories.md), [US-18](../01-specification/01-user-stories.md) | [UI-11](maquettes/atlas.html#UI-11) |
-| Examiner une révision | [US-17](../01-specification/01-user-stories.md), [US-18](../01-specification/01-user-stories.md) | [UI-11a](maquettes/atlas.html#UI-11a) |
-| Document client | [US-21](../01-specification/01-user-stories.md), [US-22](../01-specification/01-user-stories.md) | [UI-12](maquettes/atlas.html#UI-12) |
-| Confirmer un envoi externe | [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md), [US-21](../01-specification/01-user-stories.md) | [UI-12a](maquettes/atlas.html#UI-12a) |
-| Suivi et réponse au devis | [US-19](../01-specification/01-user-stories.md) | [UI-12b](maquettes/atlas.html#UI-12b) |
-| Commission estimée | [US-20](../01-specification/01-user-stories.md) | [UI-12c](maquettes/atlas.html#UI-12c) |
-| Volumes mensuels | [US-23](../01-specification/01-user-stories.md) | [UI-13](maquettes/atlas.html#UI-13) |
-| Conversion commerciale | [US-24](../01-specification/01-user-stories.md) | [UI-14](maquettes/atlas.html#UI-14) |
-| Référentiel assureurs | [BR-08](../00-cadrage/10-business-rules.md) | [UI-16](maquettes/atlas.html#UI-16) |
-| Journal d’audit | [US-18](../01-specification/01-user-stories.md), [NFR-15](../01-specification/04-non-functional-requirements.md) | [UI-18](maquettes/atlas.html#UI-18) |
+| Prospect register | [US-07](../01-specification/01-user-stories.md) | [UI-03](maquettes/atlas.html#UI-03) |
+| Prospect record | [US-06](../01-specification/01-user-stories.md), [US-08](../01-specification/01-user-stories.md), [US-09](../01-specification/01-user-stories.md), [US-13](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-04](maquettes/atlas.html#UI-04) |
+| Assignment and archiving | [US-04](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-04a](maquettes/atlas.html#UI-04a) |
+| Create or edit a prospect | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05](maquettes/atlas.html#UI-05) |
+| Review a duplicate | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05a](maquettes/atlas.html#UI-05a) |
+| Sales pipeline | [US-10](../01-specification/01-user-stories.md) | [UI-06](maquettes/atlas.html#UI-06) |
+| Schedule and complete a follow-up | [US-11](../01-specification/01-user-stories.md) | [UI-07](maquettes/atlas.html#UI-07) |
+| Overdue follow-ups | [US-12](../01-specification/01-user-stories.md) | [UI-08](maquettes/atlas.html#UI-08) |
+| Draft quote | [US-13](../01-specification/01-user-stories.md), [US-14](../01-specification/01-user-stories.md) | [UI-09](maquettes/atlas.html#UI-09) |
+| Enter an insurer offer | [US-14](../01-specification/01-user-stories.md) | [UI-09a](maquettes/atlas.html#UI-09a) |
+| Comparison and recommendation | [US-15](../01-specification/01-user-stories.md), [US-16](../01-specification/01-user-stories.md), [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-10](maquettes/atlas.html#UI-10) |
+| Approval queue | [US-17](../01-specification/01-user-stories.md), [US-18](../01-specification/01-user-stories.md) | [UI-11](maquettes/atlas.html#UI-11) |
+| Review a revision | [US-17](../01-specification/01-user-stories.md), [US-18](../01-specification/01-user-stories.md) | [UI-11a](maquettes/atlas.html#UI-11a) |
+| Customer document | [US-21](../01-specification/01-user-stories.md), [US-22](../01-specification/01-user-stories.md) | [UI-12](maquettes/atlas.html#UI-12) |
+| Confirm external dispatch | [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md), [US-21](../01-specification/01-user-stories.md) | [UI-12a](maquettes/atlas.html#UI-12a) |
+| Quote tracking and response | [US-19](../01-specification/01-user-stories.md) | [UI-12b](maquettes/atlas.html#UI-12b) |
+| Estimated commission | [US-20](../01-specification/01-user-stories.md) | [UI-12c](maquettes/atlas.html#UI-12c) |
+| Monthly volumes | [US-23](../01-specification/01-user-stories.md) | [UI-13](maquettes/atlas.html#UI-13) |
+| Sales conversion | [US-24](../01-specification/01-user-stories.md) | [UI-14](maquettes/atlas.html#UI-14) |
+| Insurer reference data | [BR-08](../00-cadrage/10-business-rules.md) | [UI-16](maquettes/atlas.html#UI-16) |
+| Audit log | [US-18](../01-specification/01-user-stories.md), [NFR-15](../01-specification/04-non-functional-requirements.md) | [UI-18](maquettes/atlas.html#UI-18) |
 
 <a id="p3"></a>
-## P3 Estelle · Administratrice
+## P3 Estelle · Administrator
 
-| Écran | Références | Planche |
+| Screen | References | Panel |
 |---|---|---|
-| Comptes du cabinet | [US-03](../01-specification/01-user-stories.md), [US-04](../01-specification/01-user-stories.md) | [UI-02](maquettes/atlas.html#UI-02) |
-| Inviter ou gérer un compte | [US-03](../01-specification/01-user-stories.md) | [UI-02a](maquettes/atlas.html#UI-02a) |
-| Registre des prospects | [US-07](../01-specification/01-user-stories.md) | [UI-03](maquettes/atlas.html#UI-03) |
-| Fiche prospect | [US-06](../01-specification/01-user-stories.md), [US-08](../01-specification/01-user-stories.md), [US-09](../01-specification/01-user-stories.md), [US-13](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-04](maquettes/atlas.html#UI-04) |
-| Affectation et archivage | [US-04](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-04a](maquettes/atlas.html#UI-04a) |
-| Créer ou modifier un prospect | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05](maquettes/atlas.html#UI-05) |
-| Vérifier un doublon | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05a](maquettes/atlas.html#UI-05a) |
-| Export global des prospects | [NFR-20](../01-specification/04-non-functional-requirements.md) | [UI-05b](maquettes/atlas.html#UI-05b) |
-| Pipeline commercial | [US-10](../01-specification/01-user-stories.md) | [UI-06](maquettes/atlas.html#UI-06) |
-| Planifier et terminer une relance | [US-11](../01-specification/01-user-stories.md) | [UI-07](maquettes/atlas.html#UI-07) |
-| Relances en retard | [US-12](../01-specification/01-user-stories.md) | [UI-08](maquettes/atlas.html#UI-08) |
-| Brouillon de devis | [US-13](../01-specification/01-user-stories.md), [US-14](../01-specification/01-user-stories.md) | [UI-09](maquettes/atlas.html#UI-09) |
-| Saisir une offre assureur | [US-14](../01-specification/01-user-stories.md) | [UI-09a](maquettes/atlas.html#UI-09a) |
-| Comparatif et recommandation | [US-15](../01-specification/01-user-stories.md), [US-16](../01-specification/01-user-stories.md), [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-10](maquettes/atlas.html#UI-10) |
-| Document client | [US-21](../01-specification/01-user-stories.md), [US-22](../01-specification/01-user-stories.md) | [UI-12](maquettes/atlas.html#UI-12) |
-| Suivi et réponse au devis | [US-19](../01-specification/01-user-stories.md) | [UI-12b](maquettes/atlas.html#UI-12b) |
-| Commission estimée | [US-20](../01-specification/01-user-stories.md) | [UI-12c](maquettes/atlas.html#UI-12c) |
-| Volumes mensuels | [US-23](../01-specification/01-user-stories.md) | [UI-13](maquettes/atlas.html#UI-13) |
-| Conversion commerciale | [US-24](../01-specification/01-user-stories.md) | [UI-14](maquettes/atlas.html#UI-14) |
-| Importer des prospects Excel | [US-25](../01-specification/01-user-stories.md) | [UI-15](maquettes/atlas.html#UI-15) |
-| Rapport d’import | [US-25](../01-specification/01-user-stories.md) | [UI-15a](maquettes/atlas.html#UI-15a) |
-| Référentiel assureurs | [BR-08](../00-cadrage/10-business-rules.md) | [UI-16](maquettes/atlas.html#UI-16) |
-| Barèmes de commission | [US-20](../01-specification/01-user-stories.md), [BR-12](../00-cadrage/10-business-rules.md) | [UI-17](maquettes/atlas.html#UI-17) |
-| Journal d’audit | [US-18](../01-specification/01-user-stories.md), [NFR-15](../01-specification/04-non-functional-requirements.md) | [UI-18](maquettes/atlas.html#UI-18) |
+| Firm accounts | [US-03](../01-specification/01-user-stories.md), [US-04](../01-specification/01-user-stories.md) | [UI-02](maquettes/atlas.html#UI-02) |
+| Invite or manage an account | [US-03](../01-specification/01-user-stories.md) | [UI-02a](maquettes/atlas.html#UI-02a) |
+| Prospect register | [US-07](../01-specification/01-user-stories.md) | [UI-03](maquettes/atlas.html#UI-03) |
+| Prospect record | [US-06](../01-specification/01-user-stories.md), [US-08](../01-specification/01-user-stories.md), [US-09](../01-specification/01-user-stories.md), [US-13](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-04](maquettes/atlas.html#UI-04) |
+| Assignment and archiving | [US-04](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-04a](maquettes/atlas.html#UI-04a) |
+| Create or edit a prospect | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05](maquettes/atlas.html#UI-05) |
+| Review a duplicate | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05a](maquettes/atlas.html#UI-05a) |
+| Global prospect export | [NFR-20](../01-specification/04-non-functional-requirements.md) | [UI-05b](maquettes/atlas.html#UI-05b) |
+| Sales pipeline | [US-10](../01-specification/01-user-stories.md) | [UI-06](maquettes/atlas.html#UI-06) |
+| Schedule and complete a follow-up | [US-11](../01-specification/01-user-stories.md) | [UI-07](maquettes/atlas.html#UI-07) |
+| Overdue follow-ups | [US-12](../01-specification/01-user-stories.md) | [UI-08](maquettes/atlas.html#UI-08) |
+| Draft quote | [US-13](../01-specification/01-user-stories.md), [US-14](../01-specification/01-user-stories.md) | [UI-09](maquettes/atlas.html#UI-09) |
+| Enter an insurer offer | [US-14](../01-specification/01-user-stories.md) | [UI-09a](maquettes/atlas.html#UI-09a) |
+| Comparison and recommendation | [US-15](../01-specification/01-user-stories.md), [US-16](../01-specification/01-user-stories.md), [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-10](maquettes/atlas.html#UI-10) |
+| Customer document | [US-21](../01-specification/01-user-stories.md), [US-22](../01-specification/01-user-stories.md) | [UI-12](maquettes/atlas.html#UI-12) |
+| Quote tracking and response | [US-19](../01-specification/01-user-stories.md) | [UI-12b](maquettes/atlas.html#UI-12b) |
+| Estimated commission | [US-20](../01-specification/01-user-stories.md) | [UI-12c](maquettes/atlas.html#UI-12c) |
+| Monthly volumes | [US-23](../01-specification/01-user-stories.md) | [UI-13](maquettes/atlas.html#UI-13) |
+| Sales conversion | [US-24](../01-specification/01-user-stories.md) | [UI-14](maquettes/atlas.html#UI-14) |
+| Import prospects from Excel | [US-25](../01-specification/01-user-stories.md) | [UI-15](maquettes/atlas.html#UI-15) |
+| Import report | [US-25](../01-specification/01-user-stories.md) | [UI-15a](maquettes/atlas.html#UI-15a) |
+| Insurer reference data | [BR-08](../00-cadrage/10-business-rules.md) | [UI-16](maquettes/atlas.html#UI-16) |
+| Commission schedules | [US-20](../01-specification/01-user-stories.md), [BR-12](../00-cadrage/10-business-rules.md) | [UI-17](maquettes/atlas.html#UI-17) |
+| Audit log | [US-18](../01-specification/01-user-stories.md), [NFR-15](../01-specification/04-non-functional-requirements.md) | [UI-18](maquettes/atlas.html#UI-18) |
 
 <a id="p4"></a>
 ## P4 Rachid · Assistant
 
-| Écran | Références | Planche |
+| Screen | References | Panel |
 |---|---|---|
-| Registre des prospects | [US-07](../01-specification/01-user-stories.md) | [UI-03](maquettes/atlas.html#UI-03) |
-| Fiche prospect | [US-06](../01-specification/01-user-stories.md), [US-08](../01-specification/01-user-stories.md), [US-09](../01-specification/01-user-stories.md), [US-13](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-04](maquettes/atlas.html#UI-04) |
-| Créer ou modifier un prospect | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05](maquettes/atlas.html#UI-05) |
-| Vérifier un doublon | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05a](maquettes/atlas.html#UI-05a) |
-| Pipeline commercial | [US-10](../01-specification/01-user-stories.md) | [UI-06](maquettes/atlas.html#UI-06) |
-| Planifier et terminer une relance | [US-11](../01-specification/01-user-stories.md) | [UI-07](maquettes/atlas.html#UI-07) |
-| Brouillon de devis | [US-13](../01-specification/01-user-stories.md), [US-14](../01-specification/01-user-stories.md) | [UI-09](maquettes/atlas.html#UI-09) |
-| Saisir une offre assureur | [US-14](../01-specification/01-user-stories.md) | [UI-09a](maquettes/atlas.html#UI-09a) |
-| Comparatif et recommandation | [US-15](../01-specification/01-user-stories.md), [US-16](../01-specification/01-user-stories.md), [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-10](maquettes/atlas.html#UI-10) |
-| Suivi et réponse au devis | [US-19](../01-specification/01-user-stories.md) | [UI-12b](maquettes/atlas.html#UI-12b) |
+| Prospect register | [US-07](../01-specification/01-user-stories.md) | [UI-03](maquettes/atlas.html#UI-03) |
+| Prospect record | [US-06](../01-specification/01-user-stories.md), [US-08](../01-specification/01-user-stories.md), [US-09](../01-specification/01-user-stories.md), [US-13](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-04](maquettes/atlas.html#UI-04) |
+| Create or edit a prospect | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05](maquettes/atlas.html#UI-05) |
+| Review a duplicate | [US-05](../01-specification/01-user-stories.md), [US-06](../01-specification/01-user-stories.md) | [UI-05a](maquettes/atlas.html#UI-05a) |
+| Sales pipeline | [US-10](../01-specification/01-user-stories.md) | [UI-06](maquettes/atlas.html#UI-06) |
+| Schedule and complete a follow-up | [US-11](../01-specification/01-user-stories.md) | [UI-07](maquettes/atlas.html#UI-07) |
+| Draft quote | [US-13](../01-specification/01-user-stories.md), [US-14](../01-specification/01-user-stories.md) | [UI-09](maquettes/atlas.html#UI-09) |
+| Enter an insurer offer | [US-14](../01-specification/01-user-stories.md) | [UI-09a](maquettes/atlas.html#UI-09a) |
+| Comparison and recommendation | [US-15](../01-specification/01-user-stories.md), [US-16](../01-specification/01-user-stories.md), [US-17](../01-specification/01-user-stories.md), [US-19](../01-specification/01-user-stories.md) | [UI-10](maquettes/atlas.html#UI-10) |
+| Quote tracking and response | [US-19](../01-specification/01-user-stories.md) | [UI-12b](maquettes/atlas.html#UI-12b) |
 
-## Enchaînements à recetter
+## Acceptance Scenarios
 
-| Flux | Séquence et variantes à vérifier |
+| Workflow | Sequence and variations to verify |
 |---|---|
-| Compte · US-01 à US-04 | [Connexion](maquettes/atlas.html#UI-01) → accueil par rôle. [Gestion des comptes](maquettes/atlas.html#UI-02a) → courriel en file, envoyé ou en échec → [lien de compte](maquettes/atlas.html#UI-02b). Réémission, expiration, verrouillage et protection du dernier admin. Vérifier déconnexion serveur, session expirée et accès à une URL interdite. |
-| Prospect · US-05 à US-09 | [Registre](maquettes/atlas.html#UI-03) → [création](maquettes/atlas.html#UI-05) → [doublon](maquettes/atlas.html#UI-05a) visible ou générique → fiche → note, réattribution, archive selon droits. CSV global indépendant des filtres, avec mise en file, préparation, téléchargement, échec et expiration. |
-| Pipeline · US-10 à US-12 | [Pipeline](maquettes/atlas.html#UI-06) → premier contact → qualification ou perte. Les transitions liées au cycle des devis s’appuient sur leur envoi et leur issue. Depuis la fiche, planifier et terminer une [relance](maquettes/atlas.html#UI-07). Revoir les échéances dépassées par gestionnaire. |
-| Devis · US-13 à US-20 | [Brouillon](maquettes/atlas.html#UI-09) → une à quatre offres → [comparatif](maquettes/atlas.html#UI-10) → dossier complet. À 1 000 000 XOF maximum, préparation directe. Au-delà, [file](maquettes/atlas.html#UI-11) → approbation de la révision ou retour motivé. Les libellés de statuts sont « Brouillon », « En attente d’approbation », « Envoyé », « Accepté », « Refusé », « Expiré ». Une révision approuvée et un PDF préparé ont leurs propres repères dans ces états. Un assistant clôt son intervention après préparation du brouillon. |
-| Document et réponse · US-19 à US-22 | [Document](maquettes/atlas.html#UI-12) → aperçu de travail → vérification des manques → préparation → téléchargement → transmission externe → [confirmation](maquettes/atlas.html#UI-12a) → [acceptation ou refus](maquettes/atlas.html#UI-12b). Couvrir l’annulation avant partage, l’expiration, le conflit et le rejeu. À l’acceptation, montrer la [commission](maquettes/atlas.html#UI-12c) uniquement aux rôles habilités, avec le cas « À renseigner ». |
-| Pilotage · US-23 et US-24 | [Volumes](maquettes/atlas.html#UI-13) → [conversion](maquettes/atlas.html#UI-14). Une acceptation de janvier peut alimenter la cohorte de décembre. Le changement de propriétaire après envoi ne déplace pas la cohorte. En l’absence d’envois, afficher « — » et les deux effectifs. |
-| Import · US-25 | [Sélection du fichier](maquettes/atlas.html#UI-15) → confirmation → [rapport](maquettes/atlas.html#UI-15a). Tester en-tête invalide, lignes invalides, doublons, mode historique et rejeu du même fichier dans le même mode. |
+| Account · US-01 to US-04 | [Sign-in](maquettes/atlas.html#UI-01) → role-specific landing page. [Account management](maquettes/atlas.html#UI-02a) → email queued, sent or failed → [account link](maquettes/atlas.html#UI-02b). Cover resend, expiry, lockout and last-admin protection. Verify server-side sign-out, expired sessions and access to a forbidden URL. |
+| Prospect · US-05 to US-09 | [Register](maquettes/atlas.html#UI-03) → [creation](maquettes/atlas.html#UI-05) → visible or generic [duplicate warning](maquettes/atlas.html#UI-05a) → record → note, reassignment and archiving as permitted. The global CSV export is independent of filters. Cover queueing, preparation, download, failure and expiry. |
+| Pipeline · US-10 to US-12 | [Pipeline](maquettes/atlas.html#UI-06) → first contact → qualification or loss. Quote lifecycle transitions depend on dispatch and outcome. Schedule and complete a [follow-up](maquettes/atlas.html#UI-07) from the record. Review overdue items by account manager. |
+| Quote · US-13 to US-20 | [Draft](maquettes/atlas.html#UI-09) → one to four offers → [comparison](maquettes/atlas.html#UI-10) → complete file. Prepare directly up to 1,000,000 XOF inclusive. Above that amount, the [queue](maquettes/atlas.html#UI-11) leads to approval of the revision or return to draft with a reason. Status labels are “Brouillon”, “En attente d’approbation”, “Envoyé”, “Accepté”, “Refusé”, and “Expiré”. Approved revisions and prepared PDFs have separate indicators within those states. Assistants stop after preparing the draft. |
+| Document and response · US-19 to US-22 | [Document](maquettes/atlas.html#UI-12) → working preview → missing-field check → preparation → download → external dispatch → [confirmation](maquettes/atlas.html#UI-12a) → [acceptance or refusal](maquettes/atlas.html#UI-12b). Cover cancellation before sharing, expiry, conflict and replay. On acceptance, show the [commission](maquettes/atlas.html#UI-12c) only to authorized roles, including the “À renseigner” case. |
+| Reporting · US-23 and US-24 | [Volumes](maquettes/atlas.html#UI-13) → [conversion](maquettes/atlas.html#UI-14). A January acceptance can count toward the December cohort. Reassignment after dispatch keeps the original cohort. With no dispatches, display “—” and both counts. |
+| Import · US-25 | [File selection](maquettes/atlas.html#UI-15) → confirmation → [report](maquettes/atlas.html#UI-15a). Test an invalid header, invalid rows, duplicates, historical mode and resubmission of the same file in the same mode. |

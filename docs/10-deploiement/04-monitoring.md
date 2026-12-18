@@ -1,12 +1,14 @@
-# Supervision cible
+# Monitoring
 
-Calculer l’objectif de disponibilité de 99 % sur le mois civil, pendant les créneaux de service en heure de Cotonou. Le scénario de démo retient lundi à vendredi de 07 h 30 à 18 h 30 et samedi de 07 h 30 à 12 h 30. Une sonde externe exécute toutes les minutes un parcours HTTPS de lecture protégé sur une fiche synthétique. Le SLI est la part des sondes attendues qui réussissent dans le délai de deux secondes. Les mesures manquantes et les interruptions de maintenance en créneau de service consomment le budget. Conserver les résultats bruts du mois.
+Measure 99% availability over the calendar month during service hours in Cotonou. The portfolio scenario uses Monday–Friday 07:30–18:30 and Saturday 07:30–12:30. Run a one-minute external HTTPS probe that performs a protected read on a synthetic record. Count an expected probe as successful if the read finishes within two seconds. Missing probes and maintenance during service hours consume the budget. Keep the raw monthly observations.
 
-| Signal | Alerte initiale | Première action |
+| Signal | Initial alert or observation | First action |
 |---|---|---|
-| Lecture protégée indisponible | Deux échecs de sonde consécutifs | Vérifier depuis un autre point et ouvrir le [runbook](02-runbook.md). |
-| Taux d’erreur API et latence | Suivre les erreurs et la p95 par route, vérifier le volume d’échantillons | Corréler avec le déploiement, les logs structurés et le pool PostgreSQL. |
-| Disque, pool et travail de fond | Disque > 80 %, saturation persistante du pool, ou tâche SMTP en échec définitif | Identifier la ressource en cause et vérifier les traitements concurrents. |
-| Sauvegarde | Dernière copie vérifiée âgée de 24 h ou plus | Relancer la sauvegarde et vérifier le résultat hors hôte. |
+| Protected read unavailable | Two consecutive failed probes | Verify from another point and follow the [runbook](02-runbook.md). |
+| API errors and latency | Track error counts and p95 by route and verify the sample size | Correlate with release, request ID and database pool activity. |
+| Disk, connection pool and worker queues | Disk above 80%, sustained pool saturation or terminal mail failures | Identify the bottleneck and check oldest queued job age and concurrent jobs. |
+| Backups | Most recent verified copy is at least 24 hours old | Create a backup, verify off-host presence and update the incident record. |
 
-Les journaux d’exploitation contiennent des identifiants de corrélation, routes normalisées, temps et résultats. Les données de dossier, jetons et coordonnées restent dans leur périmètre applicatif. Tester la réception d’une alerte et désigner un contact avant ouverture réelle.
+The application exposes health through `/actuator/health`. With request tracing enabled, use request ID, route template, status and duration. Avoid logging bodies, credentials, tokens and prospect details. Use worker state and job identifiers when investigating background jobs. [System signals](../03-architecture/09-system-readiness.md)
+
+Before promotion, exercise a failed probe against a staging target, confirm delivery and recovery notifications, and record the alert recipient and evidence. The local smoke test exercises the health and protected API routes. Alert delivery and the monthly availability SLI need a configured staging or hosted environment.

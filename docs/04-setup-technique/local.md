@@ -1,5 +1,5 @@
 ---
-title: Démarrage local ACC
+title: ACC Local Setup
 version: 0.1
 status: in review
 date: 2026-12-13
@@ -7,38 +7,38 @@ author: Developer
 audience: Developers
 ---
 
-# Développement local
+# Local Development
 
-Les wireframes [W-01 Connexion](../05-ux-api/wireframes/W-01-connexion.html) et [W-02 Utilisateurs](../05-ux-api/wireframes/W-02-utilisateurs.html) s’ouvrent directement dans le navigateur.
+Open the [W-01 Sign-in](../05-ux-api/wireframes/W-01-connexion.html) and [W-02 Users](../05-ux-api/wireframes/W-02-utilisateurs.html) wireframes directly in a browser.
 
-## Utiliser PostgreSQL et Mailpit déjà disponibles
+## Using an Existing PostgreSQL and Mailpit
 
-Prérequis pour les deux applications. Java 21 et Node.js 22.23.3, la version de `.nvmrc` utilisée en CI. Avec nvm, exécuter `nvm install` puis `nvm use` depuis le dépôt.
+Both applications require Java 21 and Node.js 22.23.3, the version selected by `.nvmrc` in CI. With nvm, run `nvm install` and then `nvm use` from the repository.
 
-| Composant | Adresse locale |
+| Component | Local address |
 |---|---|
-| Interface Vite | http://127.0.0.1:5173 |
-| API Spring Boot | http://127.0.0.1:8080 |
-| PostgreSQL | `127.0.0.1:5432`, base `leads_dev`, rôle `leads` |
-| Mailpit | SMTP `127.0.0.1:1025`, boîte http://localhost:8025 |
+| Vite frontend | http://127.0.0.1:5173 |
+| Spring Boot API | http://127.0.0.1:8080 |
+| PostgreSQL | `127.0.0.1:5432`, database `leads_dev`, role `leads` |
+| Mailpit | SMTP `127.0.0.1:1025`, inbox http://localhost:8025 |
 
-Créer ou compléter un fichier d’environnement local ignoré par Git à partir de [l’exemple](../../.env.example). Renseigner les variables PostgreSQL existantes et `ACC_ADMIN_PASSWORD` avec au moins 12 caractères. Le fichier `.env` est compatible s’il utilise les clés de l’exemple. Pour conserver un fichier PostgreSQL existant, configurer l’authentification dans un fichier local distinct, par exemple `.env.acc`, et le charger après `.env`. Sur un schéma vide, Flyway initialise la base. L’application crée le premier compte admin si les paramètres d’amorçage sont renseignés et qu’aucun utilisateur n’existe.
+Create or update a Git-ignored environment file from the [example](../../.env.example). Set the PostgreSQL variables and supply an `ACC_ADMIN_PASSWORD` of at least 12 characters. An existing `.env` works if it uses the example keys. To keep an existing PostgreSQL environment file, put authentication settings in a separate local file such as `.env.acc` and load it after `.env`. Flyway initializes an empty schema. The application creates the first administrator when bootstrap settings are present and no user exists.
 
-Depuis la racine, `./scripts/dev.sh` lance Spring Boot et Vite avec les services PostgreSQL et Mailpit locaux. Utiliser `./scripts/dev.sh api` ou `./scripts/dev.sh front` pour les lancer séparément. Arrêter les processus avec `Ctrl+C`.
+From the repository root, `./scripts/dev.sh` starts Spring Boot and Vite against local PostgreSQL and Mailpit. Use `./scripts/dev.sh api` or `./scripts/dev.sh front` to start one at a time. Stop them with `Ctrl+C`.
 
-Dans un premier terminal, depuis la racine du projet, charger le ou les fichiers locaux nécessaires avant de démarrer Java.
+In the first terminal, load the local environment files from the repository root before starting Java.
 
 ```bash
 set -a
 . ./.env
-# Si les paramètres d’authentification sont dans un fichier distinct
+# Load authentication settings if they use a separate file
 [ ! -f ./.env.acc ] || . ./.env.acc
 set +a
 cd api
 ./mvnw spring-boot:run
 ```
 
-Dans un second terminal, depuis la racine.
+In a second terminal, run the following from the repository root.
 
 ```bash
 cd front
@@ -46,35 +46,45 @@ npm ci
 npm run dev
 ```
 
-Ouvrir [l’interface locale](http://127.0.0.1:5173) puis se connecter avec le compte amorcé. Vite redirige `/api` vers Spring Boot. Pour un essai sans Compose, utiliser le mot de passe du compte local. Sur une base amorcée avec `.env.acc`, il s’agit de la valeur `ACC_ADMIN_PASSWORD` utilisée lors du premier démarrage. Modifier cette valeur après l’amorçage ne change pas le mot de passe enregistré. Le réglage `AUTH_SECURE_COOKIE=false` convient aux essais HTTP sur le poste. Sous HTTPS, conserver `true`.
+Open the [local portal](http://127.0.0.1:5173) and sign in with the bootstrapped account. Vite proxies `/api` to Spring Boot. Without Compose, use the local account password. On a database bootstrapped with `.env.acc`, this is the `ACC_ADMIN_PASSWORD` from the first startup. Changing that environment variable later does not update the stored password. Use `AUTH_SECURE_COOKIE=false` for local HTTP and keep it set to `true` with HTTPS.
 
-Si le portail affiche un format de réponse inattendu, vérifier le relais avec `curl -i http://127.0.0.1:5173/api/v1/auth/session`. Sans session, la réponse attendue est `401 application/json`. Si le port renvoie la page HTML du portail, arrêter le processus Vite actif dans son terminal et relancer `npm --prefix front run dev` depuis la racine.
+If the portal shows an unexpected response format, check the proxy with `curl -i http://127.0.0.1:5173/api/v1/auth/session`. Without a session, expect `401 application/json`. If the port returns the portal HTML, stop the active Vite process in its terminal and run `npm --prefix front run dev` from the repository root.
 
-[Swagger UI](http://127.0.0.1:8080/swagger-ui.html) affiche le [contrat versionné](../05-ux-api/openapi.yaml). Ajouter ou modifier les opérations, les schémas et les exemples dans le même lot que le code.
+[Swagger UI](http://127.0.0.1:8080/swagger-ui.html) displays the [versioned contract](../05-ux-api/openapi.yaml). Update operations, schemas, and examples alongside the implementation.
 
-Les requêtes d’exécution du registre se trouvent dans `api/src/main/resources/sql/prospects`. Le dépôt Java les charge à l’initialisation et lie les paramètres avec `JdbcClient`. Les migrations Flyway restent dans `db/migration`. Swagger UI est servi par springdoc et Maven copie son contrat dans `target/classes/static`. L’application React est dans `front`.
+Prospect register queries live in `api/src/main/resources/sql/prospects`. The Java repository loads them at startup and binds parameters with `JdbcClient`. Flyway migrations live in `db/migration`. Springdoc serves Swagger UI, and Maven copies the contract to `target/classes/static`. The React application is in `front`.
 
-Pour exécuter les tests avec le serveur PostgreSQL existant, charger `ACC_TEST_DB_URL`, `ACC_TEST_DB_USERNAME` et `ACC_TEST_DB_PASSWORD` pour une base de test distincte, puis lancer `./mvnw verify` dans `api/`. Sans URL de test, la suite utilise Testcontainers comme en CI. Vérifier la connexion SMTP avec `MAIL_HEALTH_ENABLED=true` dans la configuration locale. Les invitations et réinitialisations sont envoyées à Mailpit dans la démo.
+## Verifying a Change
 
-## Clone avec Docker Compose
+From a clean clone, install Java 21, the Node version specified in `.nvmrc`, and dependencies with `npm --prefix front ci`. Maven Wrapper needs access to download dependencies on its first run. Run the scripts from the repository root.
 
-Copier [l’exemple Compose](../../.env.compose.example) vers `.env.compose` et renseigner le mot de passe de la base et celui du premier compte. Depuis la racine du clone.
+**API with Testcontainers.** Start Docker and verify access with `docker info`. Run `./scripts/check-api.sh` with `ACC_TEST_DB_URL` unset. Testcontainers starts disposable PostgreSQL 17 and Flyway initializes the schema.
+
+**API with a dedicated database.** Create an empty PostgreSQL 17 database with an owner role that can create temporary schemas for migration and concurrency tests. Export `ACC_TEST_DB_URL` (a JDBC URL), `ACC_TEST_DB_USERNAME`, and `ACC_TEST_DB_PASSWORD`, then run the same script. Use a database reserved for tests and separate from development or demo. Both modes run the same tests and require no Mailpit.
+
+**Frontend.** Run `./scripts/check-front.sh static` for the contract, lint, TypeScript, and build. For E2E, install Chromium with `cd front && npx playwright install --with-deps --only-shell chromium`. Start an isolated test stack with Mailpit, `ACC_DEMO_ACCOUNTS=true`, and `ACC_DEMO_PROSPECTS=true`, as in [CI](../../.github/workflows/ci.yml). Export the test administrator credentials, `ACC_E2E_URL`, and `ACC_MAILPIT_URL`, then run `./scripts/check-front.sh e2e`. Append a scenario path or `--grep` after `e2e` to select cases. Scenarios write to the test stack database. Run `./scripts/check.sh` for full validation with the same prerequisites.
+
+See the [validation guide](../07-tests/05-validation-automation.md) for evidence to keep and how to regenerate OpenAPI types.
+
+## Starting a Clone with Docker Compose
+
+Copy the [Compose example](../../.env.compose.example) to `.env.compose` and set the database and initial account passwords. Run the following from the clone root.
 
 ```bash
 docker compose --env-file .env.compose up --build
 ```
 
-La pile de démonstration publie l’application sur http://127.0.0.1:8080 et Mailpit sur http://127.0.0.1:18025. Le PostgreSQL du clone reste interne au réseau Compose. Ajuster `COMPOSE_HTTP_PORT` ou `COMPOSE_MAILPIT_UI_PORT` si ces ports sont occupés.
+The demo stack publishes the application at http://127.0.0.1:8080 and Mailpit at http://127.0.0.1:18025. PostgreSQL stays within the Compose network. Set `COMPOSE_HTTP_PORT` or `COMPOSE_MAILPIT_UI_PORT` if the default ports are in use.
 
-## Tester W‑02 avec Mailpit
+## Testing W-02 with Mailpit
 
-Générer une clé Base64 avec `openssl rand -base64 32` et renseigner `ACCOUNT_LINK_SECRET` dans `.env.acc` ou `.env.compose`. Conserver la même clé entre les redémarrages. Après un changement de clé, réémettre les liens des courriels encore en attente. Les liens déjà remis restent valables jusqu’à leur expiration ou leur remplacement. `ACCOUNT_LINK_ORIGIN` désigne le portail accessible au destinataire, par défaut `http://127.0.0.1:5173` avec Vite et le port HTTP exposé avec Compose. `ACCOUNT_MAIL_FROM` configure l’expéditeur.
+Generate a Base64 key with `openssl rand -base64 32` and set `ACCOUNT_LINK_SECRET` in `.env.acc` or `.env.compose`. Keep it across restarts. After changing the key, reissue links for emails still pending. Delivered links remain valid until expiry or replacement. `ACCOUNT_LINK_ORIGIN` is the portal origin available to recipients. It defaults to `http://127.0.0.1:5173` with Vite or the exposed HTTP port with Compose. Use `ACCOUNT_MAIL_FROM` to configure the sender.
 
-Après connexion avec l’administrateur, ouvrir **Administrer les comptes**, puis **Inviter un utilisateur**. Ouvrir le lien dans une autre fenêtre depuis Mailpit. Le registre indique l’état du dernier envoi et permet de relancer un lien expiré ou un envoi en échec.
+Sign in as administrator, open **Administrer les comptes**, then **Inviter un utilisateur**. Open the Mailpit link in another window. The register shows the last delivery status and allows resending an expired link or failed email.
 
-## Remplir la base de démo W‑02
+## Seeding the W-02 Demo Database
 
-Sur une base de développement avec un administrateur actif, démarrer l’API une fois avec `ACC_DEMO_ACCOUNTS=true`. Flyway prépare le schéma avant l’insertion. Le jeu ajoute 54 adresses `demo-01@acc.test` à `demo-54@acc.test` et couvre les quatre statuts. À 20 comptes par page, le registre dispose de trois pages. Un nouveau lancement préserve les comptes déjà présents et leurs modifications. Les verrouillages de la fixture expirent après 15 minutes, comme en utilisation normale.
+On a development database with an active administrator, start the API once with `ACC_DEMO_ACCOUNTS=true`. Flyway prepares the schema before seeding. The fixture adds 54 addresses from `demo-01@acc.test` to `demo-54@acc.test` across all four statuses. The register has three pages at 20 accounts per page. Restarting preserves existing accounts and their edits. Fixture locks expire after 15 minutes, as in normal use.
 
 ```bash
 set -a
@@ -85,11 +95,11 @@ cd api
 ACC_DEMO_ACCOUNTS=true ./mvnw spring-boot:run
 ```
 
-`ACC_DEMO_ACCOUNT_PASSWORD` définit le mot de passe des comptes actifs au moment de leur création. Sans ce paramètre, le jeu utilise un mot de passe aléatoire. Pour Compose, renseigner les mêmes variables dans `.env.compose` et recréer le service API. La CI active le jeu de données sur sa base jetable.
+`ACC_DEMO_ACCOUNT_PASSWORD` sets the password for active accounts when they are created. Otherwise the fixture uses a random password. With Compose, set the same variables in `.env.compose` and recreate the API service. CI enables the fixture on its disposable database.
 
-## Remplir le registre des prospects
+## Seeding the Prospect Register
 
-Sur une base de développement, arrêter l’API et la relancer avec le jeu de démo. Depuis la racine du dépôt.
+On a development database, stop the API and restart it with demo fixtures. Run the following from the repository root.
 
 ```bash
 set -a
@@ -100,15 +110,15 @@ cd api
 ACC_DEMO_ACCOUNTS=true ACC_DEMO_PROSPECTS=true ./mvnw spring-boot:run
 ```
 
-Flyway applique les migrations, puis le jeu ajoute 54 prospects fictifs sur plusieurs branches et les distribue entre les gestionnaires actifs. Les fichiers SQL sont dans `api/src/main/resources/db/seed/prospects`. Le jeu est désactivé par défaut et un redémarrage conserve les fiches déjà présentes, modifiées ou archivées. Un gestionnaire actif suffit pour utiliser uniquement `ACC_DEMO_PROSPECTS=true`.
+Flyway applies migrations before the fixture adds 54 fictional prospects across several insurance lines and assigns them to active managers. The SQL files are in `api/src/main/resources/db/seed/prospects`. Seeding is disabled by default. A restart preserves existing, edited, and archived records. One active manager is sufficient when enabling only `ACC_DEMO_PROSPECTS=true`.
 
-Dans le portail Vite, ouvrir [Prospects](http://127.0.0.1:5173/prospects) avec le compte admin pour voir les trois pages. Rechercher `Adèle`, ouvrir une fiche et actualiser la page pour vérifier le maintien de la session et de la route.
+In the Vite portal, open [Prospects](http://127.0.0.1:5173/prospects) as administrator to see all three pages. Search for `Adèle`, open a record, and reload to verify session and route persistence.
 
-Avec ce même compte, cliquer sur **Exporter en CSV**. La migration V5 crée la file PostgreSQL. Le processus Spring prend en charge un export à la fois et le registre affiche le lien lorsque le CSV est prêt. Le téléchargement est réservé à l’administrateur qui l’a demandé et reste disponible une heure. Le CSV est limité à 8 Mio.
+With that account, select **Exporter en CSV**. Migration V5 creates the PostgreSQL queue. Spring processes one export at a time and the register shows the link when the CSV is ready. Only the requesting administrator can download it. The file remains available for one hour and is limited to 8 MiB.
 
-## Tester les parcours dans le navigateur
+## Testing Browser Workflows
 
-Avec Spring et Vite démarrés et un compte de test actif, lancer ces commandes depuis la racine. Les tests utilisent le compte de `.env.acc` pour le parcours de connexion et créent le navigateur à la demande.
+Start Spring and Vite and use an active test account. Run these commands from the repository root. Tests use the account from `.env.acc` for sign-in and start the browser on demand.
 
 ```bash
 set -a
@@ -120,14 +130,14 @@ npx playwright install chromium --only-shell
 npm run test:e2e
 ```
 
-Définir `ACC_E2E_URL` sur l’adresse du portail si elle diffère du port 5173. Définir `ACC_MAILPIT_URL` si Mailpit écoute ailleurs que sur `http://127.0.0.1:8025`, par exemple `http://127.0.0.1:18025` avec Compose. Exécuter la suite navigateur sur une base de test dont le compte amorcé est le seul administrateur actif et dont les jeux de démo comptes et prospects sont chargés.
+Set `ACC_E2E_URL` if the portal uses a different address from port 5173. Set `ACC_MAILPIT_URL` if Mailpit listens somewhere other than `http://127.0.0.1:8025`, such as `http://127.0.0.1:18025` with Compose. Run browser tests against a dedicated test database with the seeded account as its only active administrator and both demo fixtures loaded.
 
-## Historique des versions
+## Changelog
 
-| Version | Date | Auteur | Changement |
+| Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1 | 2026-12-13 | Developer | Documenter le premier parcours et les deux modes de démarrage. |
+| 0.1 | 2026-12-13 | Developer | Document the first workflow and both startup modes. |
 
-## Tester le pipeline et les relances
+## Testing the Pipeline and Follow-ups
 
-Redémarrer l’API avec `ACC_DEMO_ACCOUNTS=true ACC_DEMO_PROSPECTS=true` comme pour le registre. Flyway applique V6. Le jeu ajoute quatre relances aux prospects de démonstration qui ont leur identifiant stable. Ouvrir `/prospects/pipeline` et utiliser un compte gestionnaire propriétaire pour changer un statut, ouvrir une fiche, planifier une relance et la terminer. Avec un compte responsable ou admin, ouvrir `/prospects/relances` pour vérifier les retards et le filtre par gestionnaire.
+Restart the API with `ACC_DEMO_ACCOUNTS=true ACC_DEMO_PROSPECTS=true` as for the register. Flyway applies V6. The fixture adds four follow-ups to demo prospects with stable IDs. Open `/prospects/pipeline` as the assigned manager, change a status, open a record, schedule a follow-up, and complete it. As a sales manager or administrator, open `/prospects/relances` and check overdue items and the manager filter.

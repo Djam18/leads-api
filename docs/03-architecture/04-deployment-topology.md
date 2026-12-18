@@ -1,20 +1,20 @@
-# Topologie cible
+# Target Deployment Topology
 
-Le clone local est décrit dans le [guide de démarrage](../04-setup-technique/local.md). La cible d’hébergement du portfolio utilise un VPS et Docker Compose, avec des données synthétiques. Pour un cabinet réel, la localisation de tous les prestataires dépend du [dossier de conformité](../08-securite-conformite/02-compliance-notes.md).
+The local clone is described in the [start guide](../04-setup-technique/local.md). The portfolio hosting target uses a VPS and Docker Compose, with synthetic data. For a real firm, the location of all providers depends on the [compliance file](../08-securite-conformite/02-compliance-notes.md).
 
 ```mermaid
 flowchart LR
-    U[Navigateur] -->|HTTPS| C[Caddy et fichiers React]
-    M[Sonde externe] -->|HTTPS| C
-    C -->|API même origine| A[Spring Boot]
+    U[Browser] -->|HTTPS| C[Caddy and React assets]
+    M[External probe] -->|HTTPS| C
+    C -->|Same-origin API| A[Spring Boot]
     A --> P[(PostgreSQL 17)]
     A --> S[SMTP]
-    P --> B[Sauvegarde chiffrée hors hôte]
+    P --> B[Encrypted off-host backup]
 ```
 
-- DNS pointe vers Caddy, qui termine TLS et sert les ressources React. Spring et PostgreSQL restent sur le réseau interne. Les fichiers statiques versionnés peuvent être mis en cache longtemps. Les réponses authentifiées et PDF sont privées et utilisent `Cache-Control: no-store`.
-- L’interface et l’API partagent la même origine. Actuator et Swagger sont réservés aux contrôles internes de production. La sonde externe teste depuis l’extérieur un parcours de disponibilité avec des données synthétiques et un compte à privilèges limités. La vitalité mesure le processus. La disponibilité de l’API inclut PostgreSQL. Une défaillance SMTP déclenche une alerte sur la livraison des courriels de compte.
-- Le VPS est un point unique de défaillance. L’objectif initial est une restauration testée sur un hôte neuf en quatre heures, à partir d’une copie âgée au plus de vingt-quatre heures. Planifier une interruption de maintenance tant qu’une seule instance sert le trafic.
-- Le budget de référence est 30 000 XOF par mois. Évaluer l’offre VPS, le domaine, le stockage et le courriel ensemble avant tout engagement. Réexaminer le dimensionnement si le profil de charge ne tient pas ou si le temps de restauration mesuré dépasse l’objectif.
+- DNS points to Caddy, which terminates TLS and serves React resources. Spring and PostgreSQL remain on the internal network. Versioned static files can be cached for a long time. Authenticated and PDF responses are private and use `Cache-Control: no-store`.
+- The interface and the API share the same origin. Actuator and Swagger are reserved for internal production controls. The external probe tests from outside an availability path with synthetic data and a limited privilege account. Liveness checks the process. API availability includes PostgreSQL. An SMTP failure triggers an alert on the delivery of account emails.
+- The VPS is a single point of failure. The initial target is a restore tested on a new host in four hours, from a backup no more than 24 hours old. Plan a maintenance interruption as long as only one instance serves traffic.
+- The reference budget is 30,000 XOF per month. Evaluate the VPS offer, domain, storage and email together before any engagement. Review the dimensioning if the load profile does not hold or if the measured restoration time exceeds the target.
 
-Voir [CI/CD](../04-setup-technique/ci-cd.md), [mise en service](../10-deploiement/01-deployment-procedure.md) et [supervision](../10-deploiement/04-monitoring.md).
+See [CI/CD](../04-setup-technique/ci-cd.md), the [deployment procedure](../10-deploiement/01-deployment-procedure.md) and [monitoring](../10-deploiement/04-monitoring.md).

@@ -18,7 +18,7 @@ delivered incrementally (decision D-001), with client feedback at each step.
 |---|---|---|---|
 | — | `definition-of-done.md` | Criteria to close an increment | Validated |
 | — | `changelog.md` | Release log | In progress |
-| 1 | [Authentification](increment-01-auth.md) | Increment 1 log | Login implemented locally, user administration planned |
+| 1 | [Authentication](increment-01-auth.md) | Increment 1 log | Login implemented locally, user administration planned |
 | 2 | `increment-02-prospects.md` | Increment 2 log | Template |
 | 3 | `increment-03-pipeline.md` | Increment 3 log | Template |
 | 4 | `increment-04-quotes.md` | Increment 4 log | Template |
@@ -26,19 +26,19 @@ delivered incrementally (decision D-001), with client feedback at each step.
 | 6 | `increment-06-dashboard.md` | Increment 6 log | Template |
 | 7 | `increment-07-import.md` | Increment 7 log | Template |
 
-## Montrer la progression
+## Demonstrating Progress
 
-Chaque livraison démontre un parcours utilisable. Le [backlog](../01-specification/02-backlog-mvp.md) fixe l’ordre. Avant de démarrer le lot, relier le wireframe, les critères métier et l’API. À la démo, consigner une version, un scénario normal, un refus attendu et les observations. Décrire le [mode de démonstration](../10-deploiement/05-demo-portfolio.md) dans le journal.
+Each delivery demonstrates a usable workflow. The [backlog](../01-specification/02-backlog-mvp.md) sets the order. Before starting the increment, link the wireframe, the business criteria and the API. During the demo, record the version, a normal scenario, an expected denial and any observations. Describe the [demo mode](../10-deploiement/05-demo-portfolio.md) in the log.
 
-| Incrément | Parcours visible | Couche persistante à livrer avec le parcours |
+| Increment | Visible Workflow | Persistence Delivered with the Workflow |
 |---|---|---|
-| 1 | Connexion puis invitation et contrôle d’un rôle | Utilisateurs et sessions dans V1, invitations et session cible dans les migrations suivantes |
-| 2 | Rechercher, créer et modifier un prospect | Fiche, contacts normalisés, notes et historique |
-| 3 | Planifier une relance et retrouver les retards | Échéances et achèvement des relances |
-| 4 | Comparer des offres et approuver une révision | Devis, offres, compteur par année et décisions d’approbation |
-| 5 | Préparer le PDF et confirmer la transmission | PDF figé, préparation et confirmation auditées |
-| 6 | Lire la conversion par période et gestionnaire | Agrégats sur les dates et propriétaires historisés |
-| 7 | Importer puis consulter les lignes rejetées | Lot, empreinte et résultat par ligne |
+| 1 | Sign in, invite a user and verify role access | Users and sessions in V1, invitations and target session mechanism in the following migrations |
+| 2 | Search, create and edit a prospect | Record, normalized contact details, notes and history |
+| 3 | Schedule a follow-up and review overdue reminders | Follow-up deadlines and completion |
+| 4 | Compare offers and approve a revision | Quotes, offers, annual counter and approval decisions |
+| 5 | Prepare PDF and confirm transmission | Frozen PDF, audited preparation and confirmation |
+| 6 | Read conversion by period and manager | Aggregates on historical dates and owners |
+| 7 | Import and then review rejected rows | Batch, fingerprint and per-row result |
 
 ## Changelog
 

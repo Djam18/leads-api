@@ -1,17 +1,17 @@
-# ACC — Conception d’une application de courtage
+# ACC — Insurance Brokerage Application Design
 
-Projet portfolio situé à Cotonou. Agossou Courtage & Conseil, ses utilisateurs, ses volumes et sa recette constituent un scénario fictif. La démo utilise des données synthétiques. Le premier contrat publié couvre la connexion et les sessions. Les autres parcours ci-dessous décrivent la cible.
+ACC is a portfolio project set in Cotonou. Agossou Courtage & Conseil, its users, volumes and acceptance criteria are part of a fictional scenario. The demo uses synthetic data. The first published contract covered sign-in and sessions. The workflows below describe the target.
 
-Pour reprendre une tâche dans une nouvelle discussion, partir du [contexte court](PROJECT-CONTEXT.md).
+To resume a task in a new discussion, start with the [project handoff](PROJECT-CONTEXT.md).
 
-## Comprendre le produit
+## Understanding the Product
 
-1. Lire le [contexte béninois et les références produit](00-cadrage/11-product-evidence.md).
-2. Suivre un devis de la demande du prospect jusqu’à la réponse client dans la [conception des parcours](03-architecture/05-workflow-design.md).
-3. Examiner les [règles métier](00-cadrage/10-business-rules.md), les [transitions](02-modelisation/03-state-machines.md), les [données](02-modelisation/01-data-dictionary.md) et les [droits](02-modelisation/04-access-matrix.md).
-4. Consulter le [contrat cible](05-ux-api/04-api-contract.md), le [contrat publié](05-ux-api/openapi.yaml) et le [plan de tests](07-tests/02-test-plan.md).
-5. Voir la [topologie cible](03-architecture/04-deployment-topology.md), le [démarrage local](04-setup-technique/local.md) et le [plan de reprise](10-deploiement/03-backup-restore.md).
+1. Read the [Benin context and product references](00-cadrage/11-product-evidence.md).
+2. Follow a quote from the prospect's request to the customer response in the [workflow design](03-architecture/05-workflow-design.md).
+3. Review the [business rules](00-cadrage/10-business-rules.md), [transitions](02-modelisation/03-state-machines.md), [data](02-modelisation/01-data-dictionary.md) and [permissions](02-modelisation/04-access-matrix.md).
+4. Consult the [target contract](05-ux-api/04-api-contract.md), [published contract](05-ux-api/openapi.yaml) and [test plan](07-tests/02-test-plan.md).
+5. See the [target topology](03-architecture/04-deployment-topology.md), [local setup](04-setup-technique/local.md) and [recovery plan](10-deploiement/03-backup-restore.md).
 
-Les prochaines livraisons s’appuient sur la [décision d’authentification](03-architecture/06-authentication-decision.md), les [dossier de conception frontend](05-ux-api/README.md), le [guide de développement frontend](04-setup-technique/frontend-workflow.md) et le [guide de démonstration](10-deploiement/05-demo-portfolio.md).
+Upcoming increments use the [authentication decision](03-architecture/06-authentication-decision.md), [frontend design](05-ux-api/README.md), [frontend development guide](04-setup-technique/frontend-workflow.md) and [demo guide](10-deploiement/05-demo-portfolio.md).
 
-Les décisions du scénario sont consignées dans le [registre des décisions](00-cadrage/06-key-decisions.md). Les validations dépendant d’un cabinet ou d’un environnement réel figurent dans les [points ouverts](00-cadrage/07-open-points.md).
+The [decision register](00-cadrage/06-key-decisions.md) records scenario decisions. The [open points](00-cadrage/07-open-points.md) track validation that depends on a real firm or environment.

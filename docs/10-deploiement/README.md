@@ -20,9 +20,7 @@ and monitored — by someone who did not build it.
 | 02 | \`02-runbook.md\` | What to do when something breaks | Target design |
 | 03 | \`03-backup-restore.md\` | Backup policy and restore procedure | Target design |
 | 04 | \`04-monitoring.md\` | What we watch, alerts | Draft |
-| 05 | [Démo portfolio](05-demo-portfolio.md) | Démo locale, aperçu distant et preuve de livraison | Mode local documenté |
-
-| 05 | [Démo portfolio](05-demo-portfolio.md) | Démo locale, aperçu distant et preuve de livraison | Mode local documenté |
+| 05 | [Portfolio demo](05-demo-portfolio.md) | Local and hosted demo evidence | Local demo documented |
 
 ## Changelog
 

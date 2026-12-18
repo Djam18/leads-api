@@ -47,18 +47,22 @@ Format inspired by *Architecture Decision Records*.
 - **Decision**: the MVP covers the 7 features listed in §3 of the project charter. Everything else is **out of scope**.
 - **Consequences**: additions require a written decision from the client.
 
-## Décisions du scénario portfolio
+## Portfolio scenario decisions
 
-| ID | Décision | Motif |
+| ID | Decision | Rationale |
 |---|---|---|
-| D-005 | Seuil sur la prime brute annuelle maximale. Approbation par un responsable commercial distinct du demandeur, liée à la révision. Préparation du PDF puis confirmation de la transmission externe. | Empêcher qu’une offre chère soit communiquée hors contrôle et distinguer l’approbation de l’envoi réel. |
-| D-006 | Numéro béninois canonique `+22901XXXXXXXX`. Conversion de huit à dix chiffres réservée aux imports historiques explicitement béninois. Courriel comparé après suppression des espaces externes et mise en minuscules. | Adapter la détection de doublons au plan ARCEP et éviter de transformer un numéro ambigu. |
-| D-007 | Taux datés par assureur et branche, saisis par l’admin. À l’acceptation, utiliser la prime nette et le taux en vigueur à la date locale d’acceptation. Arrondir une fois au franc, au plus proche, demi-unité vers le haut. Figer l’assiette, le taux et le montant. Si le taux manque, indiquer « à renseigner » et laisser l’acceptation aboutir. | Expliquer une estimation passée malgré les changements de taux. Les taux de démo sont fictifs. |
-| D-008 | Conserver le format `QTYYYY-NNNN` déjà défini par BR-01. L’admin seul exporte le CSV global et archive les prospects. Les assistants peuvent préparer un dossier sous affectation explicite, sans accès aux commissions. | Stabiliser la référence métier et réduire la diffusion de données. |
-| D-009 | Conserver le monolithe Spring Boot, React, PostgreSQL 17 et le déploiement mono-hôte. Le PDF final et les données d’envoi sont conservés ensemble dans PostgreSQL. | Les opérations critiques se valident dans une transaction et suivent le même dispositif de restauration. |
-| D-010 | Retenir une session serveur avec cookie opaque pour le portail même origine. | Permettre la révocation immédiate avec un seul identifiant de session côté navigateur. [Décision et transition](../03-architecture/06-authentication-decision.md) |
+| D-005 | Apply the threshold to the maximum annual gross premium. Require approval by a sales manager other than the submitter and tie it to the revision. Prepare the PDF and then confirm external delivery. | Prevent an expensive offer from being shared without approval and distinguish approval from actual delivery. |
+| D-006 | Use canonical Beninese phone numbers in the form `+22901XXXXXXXX`. Convert eight-digit to ten-digit numbers only for explicitly Beninese legacy imports. Compare email addresses after trimming surrounding whitespace and lowercasing. | Follow the ARCEP numbering plan for duplicate detection and avoid converting ambiguous numbers. |
+| D-007 | Administrators enter effective-dated rates by insurer and insurance line. On acceptance, use the net premium and the rate in effect on the local acceptance date. Round once to the nearest franc, with halves rounded up. Freeze the basis, rate, and amount. If the rate is missing, show “to be supplied” and let acceptance proceed. | Explain historical estimates after rate changes. Demo rates are fictional. |
+| D-008 | Preserve the BR-01 format `QTYYYY-NNNN`. Only administrators can export the full CSV and archive prospects. Assistants can prepare an explicitly assigned case and have no access to commissions. | Stabilize the business reference and limit data disclosure. |
+| D-009 | Keep the Spring Boot monolith, React, PostgreSQL 17, and single-host deployment. Store the final PDF and delivery data together in PostgreSQL. | Critical operations commit in one transaction and share the same recovery mechanism. |
+| D-010 | Use a server-side session with an opaque cookie for the same-origin portal. | Allow immediate revocation using one browser-side session identifier. [Decision and transition](../03-architecture/06-authentication-decision.md) |
 
-Les références externes et leur portée figurent dans [le dossier de preuves](11-product-evidence.md). Les décisions sont applicables au scénario fictif.
+See the [evidence file](11-product-evidence.md) for sources and their scope. These decisions apply to the fictional scenario.
+
+## Related technical decisions
+
+[ADR-001 · Proposed incremental modularization](../03-architecture/decisions/ADR-001-modularisation-progressive.md) describes an internal evolution within D-009. Use the [ADR template](../03-architecture/decisions/ADR-TEMPLATE.md) to document architecture decisions and their verification.
 
 ## Changelog
 

@@ -22,29 +22,25 @@ audience: Developers, On-call
 | RPO | 24 h | NFR-08 |
 | RTO | 4 h | NFR-09 |
 
-## Backup script
+## Create and verify a backup
 
-\`./scripts/backup.sh\` produces a compressed \`pg_dump\`, uploads it, and records
-its checksum in \`audit_log\`. It runs both from cron and manually.
+Create a PostgreSQL custom-format dump with `pg_dump -Fc` using the configured backup role. Record its SHA-256 checksum, UTC capture time, database major version, application digest pair and Flyway version in the release record. Upload the dump and manifest via the approved encrypted off-host storage path. Verify the uploaded copy and its retention. Check that recovery credentials and decryption keys can be obtained independently of the lost host.
 
-## Restore on a replacement host
+The local drill script exercises database backup and restore only. Scheduled off-host transfer and retention must be verified in the environment where they are configured.
 
-Provision a clean host with the pinned PostgreSQL major version and application release. Recover backup credentials, configuration and encryption keys through the operator’s recovery channel. Verify the manifest and checksum, and test without routing public traffic. PostgreSQL stores final PDFs with the business records. Include a PDF byte-check and one privileged and one scoped access check in the restore exercise. Record elapsed time and the latest restored business timestamp.
+## Restore to a replacement database
 
-## Restore procedure
+1. Prepare an isolated database with the supported PostgreSQL major version and the roles required by the dump. Keep public traffic routed away from the restore.
+2. Download the dump and manifest. Verify the checksum from the backup directory with `sha256sum -c manifest.sha256`.
+3. Restore into an empty database using `pg_restore --exit-on-error --single-transaction --dbname=acc_restore dump.pgc`. Verify the stored Flyway history and the latest restored business timestamp.
+4. Point the selected application image pair at the restored database and restrict traffic to the operators. Verify health, sign-in, one privileged read and both an allowed and denied portfolio read. When the PDF increment exists, compare downloaded final PDF bytes with the expected checksum.
+5. Record backup age, elapsed time to a usable application, digests, data verification and writes lost since the recovery point. Return traffic only after staging verification and the recovery approval for the target environment.
 
-1. Download the target dump from object storage.
-2. Stop the API: \`docker compose stop api cron\`.
-3. Restore into a fresh DB:
-   \`createdb acc_restore && pg_restore -d acc_restore dump.pgc\`
-4. Point the API to the restored DB via env var.
-5. Start API, run smoke tests.
-6. If ok, swap DB names, restart.
-7. Record the restore test in \`04-test-report.md\`.
+## Local restore drill
 
-## Restore test
+Run [`scripts/restore-drill.sh`](../../scripts/restore-drill.sh) with Docker and PostgreSQL 17. It creates two disposable databases, applies the local SQL migrations to the source, seeds synthetic records, captures a custom-format dump and checksum, changes the source, and restores the dump into the empty second database. It checks that the restored quote still matches the backed-up owner, prospect and revision, while the later write exists only on the source.
 
-**Mandatory**: restore once per month to staging. Untested backups don't count.
+On December 17, 2026, the local drill verified the checksum and restored the linked synthetic record in **4–5 seconds across two runs**, measured from starting the replacement database through verifying the row. This timing covers a small local database. Measure the staging drill from incident start through recovery of service and record the age of the most recent restored write to assess the 4 h RTO and 24 h RPO. Repeat the staging drill monthly.
 
 ## Changelog
 

@@ -9,12 +9,12 @@ audience: Developers
 
 # Git branching strategy
 
-## Branches de travail ACC
+## ACC Working Branches
 
-- `develop` est la branche d’intégration actuelle d’ACC. Elle contient le socle de développement et la documentation de conception. Faire évoluer cette branche par incréments revus et démontrables.
-- `feature/auth-connexion-session` porte le prototype du premier parcours de connexion. Sa réintégration est un changement distinct après revue du mécanisme d’authentification et des tests.
-- `origin/master` porte un historique backend distinct. Le choix d’une branche de publication commune est une décision de projet à consigner avant de faire converger les deux historiques.
-- Pour un nouveau lot, partir de la branche d’intégration et garder les changements démontrables et faciles à revoir. Avant de modifier des fichiers, confirmer la branche active et repérer les changements locaux.
+- `develop` is the current integration branch for ACC. It contains the development foundation and design documentation. Advance this branch in reviewable, demonstrable increments.
+- `feature/auth-connexion-session` contains the first sign-in prototype. Integrating it is a separate change after reviewing the authentication mechanism and tests.
+- `origin/master` has a distinct backend history. The choice of a shared release branch is a project decision to be recorded before the two histories converge.
+- For a new increment, start from the integration branch and keep the changes demonstrable and easy to review. Before editing files, confirm the active branch and locate local changes.
 
 ## Commit message format
 

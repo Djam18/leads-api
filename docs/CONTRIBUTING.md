@@ -1,5 +1,5 @@
-# Contribuer à la documentation
+# Contributing to the Documentation
 
-Consigner les décisions du scénario dans le [registre](00-cadrage/06-key-decisions.md) et les validations réelles en attente dans les [points ouverts](00-cadrage/07-open-points.md). Une modification métier doit rester cohérente avec les droits, les états, le contrat applicable et le plan de tests. Les références externes étayent le contexte et les pratiques observables.
+Record scenario decisions in the [decision register](00-cadrage/06-key-decisions.md) and pending real-world validation in the [open points](00-cadrage/07-open-points.md). Keep business changes consistent with permissions, states, the applicable contract and the test plan. External references support the context and observable practices.
 
-Voir le [guide Git](04-setup-technique/branching.md) et la [Definition of Done](06-developpement/definition-of-done.md).
+See the [Git guide](04-setup-technique/branching.md) and the [Definition of Done](06-developpement/definition-of-done.md).

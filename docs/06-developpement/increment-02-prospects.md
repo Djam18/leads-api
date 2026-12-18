@@ -21,12 +21,12 @@ for this increment, per the Definition of Done.
 
 1. Sign in as a portfolio manager. Search by contact name, phone or line of interest, then reload the second page of the unfiltered register.
 2. Create a prospect with an existing phone number. Review the warning, enter a reason and confirm the override.
-3. Edit the prospect and add a dated note. Open the history and reload the fiche.
-4. Sign in as an administrator. Reassign a fiche, download the active register as CSV and archive the fiche.
+3. Edit the prospect and add a dated note. Open the history and reload the record.
+4. Sign in as an administrator. Reassign a record, download the active register as CSV and archive the record.
 
 ## Delivered
 
-- The register, fiche and forms are available at `/prospects`. The V4 migration and the demo dataset are documented in the [local setup guide](../04-setup-technique/local.md#remplir-le-registre-des-prospects).
+- The register, record view and forms are available at `/prospects`. The V4 migration and the demo dataset are documented in the [local setup guide](../04-setup-technique/local.md#seeding-the-prospect-register).
 - The history shows prospect changes and notes. Pipeline transitions and follow-ups are scheduled for increment 3. Quote events are scheduled for increment 4.
 - Local verification passed 41 API tests and 14 Chromium scenarios. JaCoCo measured 89.5% line coverage and 77.3% branch coverage for the prospects package.
 - A local run of 300 searches over 1,000 prospects with 15 sessions measured p95 at 507 ms while Maven tests were still running and 314 ms after they finished. The reference workload with a concurrent import is scheduled for the import increment.

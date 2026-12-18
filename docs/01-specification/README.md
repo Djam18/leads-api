@@ -1,9 +1,9 @@
-# Spécification fonctionnelle
+# Functional specification
 
-- [Parcours utilisateurs et critères](01-user-stories.md)
-- [Backlog et incréments](02-backlog-mvp.md)
-- [Personas du scénario](03-personas.md)
-- [Objectifs non fonctionnels](04-non-functional-requirements.md)
-- [Traçabilité et exemples d’acceptation](05-acceptance-criteria.md)
+- [User stories and criteria](01-user-stories.md)
+- [Backlog and increments](02-backlog-mvp.md)
+- [Scenario personas](03-personas.md)
+- [Non-functional requirements](04-non-functional-requirements.md)
+- [Traceability and acceptance examples](05-acceptance-criteria.md)
 
-Le [parcours détaillé du devis](../03-architecture/05-workflow-design.md) relie les règles, les acteurs et les résultats attendus dans les cas concurrents.
+The [detailed quote workflow](../03-architecture/05-workflow-design.md) connects rules, roles and expected results in concurrent scenarios.

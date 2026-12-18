@@ -1,11 +1,11 @@
-# Historique de la documentation
+# Documentation Changelog
 
-## 13 décembre 2026
+## December 13, 2026
 
-- Alignement des documents sur `develop`, avec liens vers le guide local et le contrat de référence du prototype.
-- Ajout de la décision de session cible, des wireframes W-01 et W-02, du guide frontend et du mode de démo sans abonnement.
-- Ajout des références publiques sur le courtage, la numérotation téléphonique et les données personnelles au Bénin.
-- Conception de la validation versionnée des devis, de leur transmission suivie, de la détection des doublons et de la reprise après incident.
-- Alignement des critères de recette, du contrat cible et des décisions de déploiement.
+- Aligned the documentation with `develop` and linked the local setup guide and prototype reference contract.
+- Added the target session decision, W-01 and W-02 wireframes, frontend guide and subscription-free demo mode.
+- Added public references on brokerage, phone numbering and personal data in Benin.
+- Designed revision-bound quote approval, tracked dispatch, duplicate detection and incident recovery.
+- Aligned acceptance criteria, the target contract and deployment decisions.
 
-Les versions logicielles sont consignées dans le [journal des livraisons](06-developpement/changelog.md).
+Software versions are recorded in the [release log](06-developpement/changelog.md).

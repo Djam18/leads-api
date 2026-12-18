@@ -1,8 +1,8 @@
 ---
 title: Architecture overview
-version: 1.2
+version: 1.3
 status: in review
-date: 2026-12-13
+date: 2026-12-17
 author: Technical Architect
 audience: Developers, Client
 ---
@@ -12,45 +12,35 @@ audience: Developers, Client
 **Why this document?** One page that a non-developer can read and a developer
 can validate.
 
-## Diagram
+## Current architecture
 
 ```mermaid
 flowchart LR
-    Browser[Browser] -->|HTTPS| Front[Caddy and React]
-    Front -->|Same origin REST| API[Spring Boot]
-    API --> DB[(PostgreSQL 17 and final PDFs)]
-    API --> Mail[SMTP]
-    Scheduler[Account mail, CSV export and expiry jobs] --> API
+    Browser[Browser] --> Front[Caddy and React]
+    Front -->|Same-origin REST| API[Spring Boot]
+    API --> DB[(PostgreSQL 17)]
+    API --> SMTP[SMTP]
 ```
 
-## Layers
+| Part | Responsibilities and observed dependencies |
+|---|---|
+| React | The router opens authentication, accounts, and prospects. The prospect record composes the follow-up and quote panels. The shared HTTP client handles REST requests and TanStack Query caches server data in the browser. |
+| `auth` and `users` | `auth` handles sessions, request filtering, and authentication persistence. It uses `UserRole` from `users`, which owns administration, activation and reset links, and the mail queue. |
+| `prospects` | The prospect register and follow-ups share the package. The register delegates persistence to `ProspectStore`. The CSV worker separates job tracking from file production. Business access checks use the session identity and role. |
+| `quotes` | `QuoteDraftController` calls `QuoteDrafts`, which checks portfolio access and writes the draft through JDBC. Its queries also read the `prospects` table. The package currently groups the REST entry point, draft rules, and persistence. |
+| PostgreSQL and background jobs | Flyway installs the schema. Scheduled jobs send account emails and produce CSV exports. The CSV worker claims jobs by polling and can resume a job after its lease expires. |
 
-| Layer | Responsibility | Not responsible for |
-|---|---|---|
-| Front | UI, routing, client-side form validation | Any access control decision |
-| API (Spring Boot) | Business rules (BR-xx), auth, persistence, PDF generation | UI logic |
-| DB | Data integrity (constraints, FK) | Business rules that span tables |
-| Scheduled jobs | Account mail delivery, prospect CSV generation and planned quote expiry | Interactive writes |
+### Creating a draft
 
-## Request flow example — create a quote
+The browser calls `POST /api/v1/prospects/{id}/quotes`. Session and CSRF checks protect the request. The quote module checks access to the prospect, allocates the next number for the business year, and inserts the draft in one transaction. The initial validity is 30 days. A change to validity checks the expected revision. [Published contract](../05-ux-api/openapi.yaml)
 
-1. Browser posts `POST /api/v1/quotes` with prospect id and basic fields.
-2. Spring Security validates the server-side session, verifies prospect ownership (BR-06).
-3. Service layer generates quote number (`QTYYYY-NNNN`) inside a
-   `@Transactional` block using the counter row for the local business year (BR-01).
-4. Repository inserts the quote in `draft` with `validity_until = today + 30` (BR-05).
-5. API returns the created quote.
-6. An `AuditService` writes `quote.created` (BR-11).
+## Modular target
 
-## Non-goals
+Keep the Spring Boot monolith and PostgreSQL chosen in D-009. Organize business interfaces around accounts, prospects, follow-ups, and quotes. Each interface should concentrate its domain rules and expose the permissions, errors, and transaction effects callers need to know.
 
-- No microservices. Single Spring Boot service.
-- Account mail and prospect CSV jobs persist in PostgreSQL. The export worker claims one job per poll. A worker can reclaim an unfinished job after its lease expires. CSV generation reads contacts in batches and stores the result for one hour. Interactive requests enqueue work, check its status or return a finished file.
-- No caching layer. PostgreSQL queries are fast enough for 15 users.
+The quote and register modules have different internal needs. The register already separates application logic from persistence. In quotes, separate the workflow from JDBC access when offers, revisions, and approvals justify it. Revisit the cross-package read of `prospects` when wiring quote transitions into the pipeline.
 
-## Design decisions and boundaries
-
-The Spring Boot monolith groups identity, prospect and follow-up, quoting, delivery, imports and reporting by domain. The [workflow design](05-workflow-design.md) defines the transaction boundaries. The [deployment topology](04-deployment-topology.md) defines exposure and dependencies.
+The [target workflow](05-workflow-design.md) describes approval, the final PDF, and confirmation of delivery. The [topology](04-deployment-topology.md) defines network exposure and operational dependencies. The [modularization ADR](decisions/ADR-001-modularisation-progressive.md) records the proposal and its review triggers.
 
 ## Changelog
 
@@ -60,5 +50,6 @@ The Spring Boot monolith groups identity, prospect and follow-up, quoting, deliv
 | 1.0 | 2026-12-15 | Technical Architect | Validated |
 | 1.1 | 2026-12-15 | Technical Architect | FastAPI replaced by Spring Boot; openness note added |
 | 1.2 | 2026-12-13 | Project team | Align portfolio design and evidence |
+| 1.3 | 2026-12-17 | Project team | Document current modules and modular target |
 
 ---

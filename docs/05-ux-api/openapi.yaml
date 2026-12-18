@@ -524,30 +524,37 @@ paths:
     parameters:
       - $ref: '#/components/parameters/ProspectId'
     get:
-      summary: Lister les 50 derniers brouillons de devis d’une fiche.
+      summary: List the 50 latest draft quotes for a prospect.
       security: [{sessionCookie: []}]
       responses:
         '200':
-          description: Brouillons du prospect.
+          description: Draft quotes for the prospect.
           content:
             application/json:
               schema:
                 type: array
                 items: {$ref: '#/components/schemas/QuoteDraft'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/QuoteDraftForbidden'}
+        '404': {$ref: '#/components/responses/QuoteDraftError'}
     post:
-      summary: Créer un brouillon de devis depuis une fiche prospect.
+      summary: Create a draft quote for a prospect.
       security: [{sessionCookie: []}]
       parameters:
         - $ref: '#/components/parameters/Csrf'
       responses:
         '201':
-          description: Brouillon numéroté.
+          description: Numbered draft quote.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/QuoteDraft'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/QuoteDraftForbidden'}
+        '404': {$ref: '#/components/responses/QuoteDraftError'}
+        '409': {$ref: '#/components/responses/QuoteDraftError'}
   /prospects/{id}/quotes/{quote}:
     patch:
-      summary: Modifier la validité d’un brouillon à la révision attendue.
+      summary: Update draft validity at the expected revision.
       security: [{sessionCookie: []}]
       parameters:
         - $ref: '#/components/parameters/ProspectId'
@@ -565,11 +572,15 @@ paths:
                 validityUntil: {type: string, format: date}
       responses:
         '200':
-          description: Brouillon mis à jour.
+          description: Updated draft quote.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/QuoteDraft'}
-        '409': {description: Révision périmée ou brouillon indisponible.}
+        '400': {$ref: '#/components/responses/QuoteDraftError'}
+        '401': {$ref: '#/components/responses/AuthError'}
+        '403': {$ref: '#/components/responses/QuoteDraftForbidden'}
+        '404': {$ref: '#/components/responses/QuoteDraftError'}
+        '409': {$ref: '#/components/responses/QuoteDraftError'}
 components:
   securitySchemes:
     sessionCookie:
@@ -616,6 +627,19 @@ components:
               token: {type: string, pattern: '^[A-Za-z0-9_-]{43}$'}
               password: {type: string, format: password, minLength: 12, maxLength: 72}
   responses:
+    QuoteDraftForbidden:
+      description: Access denied by authentication or portfolio checks.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/QuoteDraftError'
+              - $ref: '#/components/schemas/AuthError'
+    QuoteDraftError:
+      description: Draft quote request rejected.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/QuoteDraftError'}
     ProspectResponse:
       description: Fiche prospect.
       content:
@@ -650,16 +674,23 @@ components:
               code: {type: string}
               message: {type: string}
     AuthError:
-      description: Erreur d’authentification ou de validation.
+      description: Authentication or request validation error.
       content:
         application/json:
-          schema:
-            type: object
-            required: [code, message]
-            properties:
-              code: {type: string, enum: [AUTH_REQUIRED, AUTH_INVALID, AUTH_INVALID_REQUEST, AUTH_FORBIDDEN]}
-              message: {type: string}
+          schema: {$ref: '#/components/schemas/AuthError'}
   schemas:
+    AuthError:
+      type: object
+      required: [code, message]
+      properties:
+        code: {type: string, enum: [AUTH_REQUIRED, AUTH_INVALID, AUTH_INVALID_REQUEST, AUTH_FORBIDDEN]}
+        message: {type: string}
+    QuoteDraftError:
+      type: object
+      required: [code, message]
+      properties:
+        code: {type: string, enum: [QUOTE_INVALID_REQUEST, QUOTE_INVALID_VALIDITY, QUOTE_DRAFT_CONFLICT, QUOTE_NUMBER_EXHAUSTED, PROSPECT_NOT_FOUND, PROSPECT_FORBIDDEN]}
+        message: {type: string}
     QuoteDraft:
       type: object
       required: [id, number, line, revision, validityUntil]

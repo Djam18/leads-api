@@ -1,8 +1,8 @@
 ---
 title: Non-functional requirements
-version: 1.1
+version: 1.2
 status: in review
-date: 2026-12-13
+date: 2026-12-17
 author: Business Analyst + Technical Architect
 audience: Project team, Client
 ---
@@ -75,6 +75,28 @@ Each requirement has an ID (`NFR-xx`) and will be cited in the test plan.
 | NFR-25 | Continuous integration | Every commit builds and passes tests |
 | NFR-26 | Documentation | Every folder has a README |
 
+## Verification by quality attribute
+
+| Requirement | Verification and evidence |
+|---|---|
+| NFR-01 | Measure page loads with a documented 3G profile. Retain the sample size and p90. |
+| NFR-02 | Run the search workload against 1,000 synthetic prospects. Retain server-side p95 and the workload parameters. |
+| NFR-03 | Time a representative comparison from data entry through PDF export during acceptance testing. |
+| NFR-04 | Exercise the reference workload with 15 interactive users. Record errors, response times and contention against a single-user baseline. Agree on what counts as degradation before acceptance. |
+| NFR-05 to NFR-06 | Report monthly probe availability over the defined office-hours window. Review maintenance timestamps and notification lead times. |
+| NFR-07 to NFR-09 | Check backup frequency and retention. During a restore drill, record the age of the recovered data and elapsed time to resume service. |
+| NFR-10 | Run the quote form with a controlled clock. Verify the 60-second autosave and recovery after reload. |
+| NFR-11 to NFR-12 | Verify the stored password format in integration tests. Probe HTTPS and check that cleartext access cannot serve authenticated pages. |
+| NFR-13 to NFR-14 | Test allowed and forbidden operations per role and portfolio. Verify expiry using a controlled clock or aged session fixture. |
+| NFR-15 to NFR-16 | Check event coverage and retention against the audit rules. Review Git and deployment configuration for secret handling. |
+| NFR-17 to NFR-20 | Test rejection of fractional XOF amounts, review French UI paths and schema for medical fields, and verify CSV export permissions and contents. |
+| NFR-21 to NFR-23 | Combine automated accessibility checks with manual review, keyboard walkthroughs and a recorded pass on the target browser and device matrix. |
+| NFR-24 | Use the JaCoCo report to calculate coverage for the agreed business-logic scope and compare it with 70%. Record the included classes and coverage metric. |
+| NFR-25 | Review build and test status for the commit under acceptance. |
+| NFR-26 | Review README presence for the repository documentation and module folders. |
+
+See the [test plan](../07-tests/02-test-plan.md) for scenarios and the [monitoring definition](../10-deploiement/04-monitoring.md) for operational measures.
+
 ## Reference workload
 
 At the fictional rate of 120 new prospects and 90 quotes per month, two years add approximately 2,880 prospects and 2,160 quotes, before archival. The initial import adds about 900 leads. An illustrative average of 200 KiB per final PDF gives about 422 MiB for 2,160 PDFs. Measure actual size on the demo fixtures before sizing storage and backups.
@@ -88,3 +110,4 @@ Use 15 interactive users for the operational baseline and measure a 900-row impo
 | 0.1 | 2026-12-15 | Business Analyst + Architect | Created |
 | 1.0 | 2026-12-15 | Business Analyst + Architect | Validated |
 | 1.1 | 2026-12-13 | Project team | Align portfolio design and evidence |
+| 1.2 | 2026-12-17 | Project team | Add verification methods for quality targets |
