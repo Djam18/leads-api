@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('relaie les routes API distinctement des routes du portail', async ({ request }) => {
+test('proxies API routes separately from portal routes', async ({ request }) => {
   const session = await request.get('/api/v1/auth/session');
   expect(session.status()).toBe(401);
   expect(session.headers()['content-type']).toContain('application/json');
@@ -10,7 +10,7 @@ test('relaie les routes API distinctement des routes du portail', async ({ reque
   expect(portal.headers()['content-type']).toContain('text/html');
 });
 
-test('affiche un diagnostic si le serveur renvoie le HTML du portail au lieu du JSON', async ({ page }) => {
+test('shows a diagnostic when the server returns portal HTML instead of JSON', async ({ page }) => {
   await page.route('**/api/v1/auth/session', route => route.fulfill({
     status: 200,
     contentType: 'text/html',

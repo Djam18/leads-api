@@ -2,6 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { randomInt, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { expectContractResponse } from './openapi-contract.mjs';
 
 async function openRegister(page) {
   await page.goto('/prospects');
@@ -25,7 +26,7 @@ async function fill(page, name, phone, email) {
   await selectOwner(page);
 }
 
-test('crée et modifie une fiche puis ajoute une note persistante', async ({ page }) => {
+test('creates and edits a prospect, then saves a persistent note', async ({ page }) => {
   const name = `Camille ${randomUUID().slice(0, 8)}`;
   const email = `${randomUUID()}@acc.test`;
   await openRegister(page);
@@ -51,7 +52,7 @@ test('crée et modifie une fiche puis ajoute une note persistante', async ({ pag
   await expect(historyNote).toBeVisible();
 });
 
-test('signale les doublons et exige une dérogation explicite', async ({ page }) => {
+test('flags duplicates and requires an explicit override', async ({ page }) => {
   const name = `Élias ${randomUUID().slice(0, 8)}`;
   const phone = `01${randomInt(10000000, 80000000)}`;
   const email = `${randomUUID()}@acc.test`;
@@ -71,7 +72,7 @@ test('signale les doublons et exige une dérogation explicite', async ({ page })
   await expect(page.getByRole('heading', { name: 'Contact du même foyer' })).toBeVisible();
 });
 
-test('garde page et connexion au rechargement et contrôle le rendu mobile', async ({ page }) => {
+test('preserves pagination and session after reload and checks the mobile layout', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openRegister(page);
   await page.getByRole('button', { name: 'Suivante' }).click();
@@ -83,7 +84,7 @@ test('garde page et connexion au rechargement et contrôle le rendu mobile', asy
   expect(audit.violations.map(item => item.id)).toEqual([]);
 });
 
-test('attribue, exporte et archive une fiche depuis le registre', async ({ page }) => {
+test('assigns, exports, and archives a prospect from the register', async ({ page }) => {
   const name = `Salomé ${randomUUID().slice(0, 8)}`;
   await openRegister(page);
   await page.getByRole('link', { name: 'Nouveau prospect' }).click();
@@ -118,7 +119,7 @@ test('attribue, exporte et archive une fiche depuis le registre', async ({ page 
   await expect(page.getByText('Aucun prospect ne correspond à ces filtres.')).toBeVisible();
 });
 
-test('propose la dernière page disponible après un lien de pagination périmé', async ({ page }) => {
+test('falls back to the last available page when a pagination link is stale', async ({ page }) => {
   await openRegister(page);
   await page.goto('/prospects?page=999');
   await expect(page.getByText('Cette page est hors du registre.')).toBeVisible();
@@ -126,7 +127,7 @@ test('propose la dernière page disponible après un lien de pagination périmé
   await expect(page.getByText(/Page (\d+) sur \1$/)).toBeVisible();
 });
 
-test('ouvre le pipeline au clavier et conserve la vue des retards au rechargement', async ({ page }) => {
+test('opens the pipeline by keyboard and preserves the overdue view after reload', async ({ page }) => {
   await openRegister(page);
   await page.getByRole('link', { name: 'Pipeline', exact: true }).focus();
   await page.keyboard.press('Enter');
@@ -137,7 +138,7 @@ test('ouvre le pipeline au clavier et conserve la vue des retards au rechargemen
   await expect(page.getByText('Confirmer le besoin')).toBeVisible();
 });
 
-test('crée un brouillon depuis un prospect et retrouve sa validité après rechargement', async ({ page }) => {
+test('creates a draft from a prospect and preserves its validity date after reload', async ({ page }) => {
   await openRegister(page);
   await page.getByRole('row').nth(1).getByRole('link').click();
   const panel = page.getByRole('region', { name: 'Brouillons de devis' });
@@ -148,4 +149,31 @@ test('crée un brouillon depuis un prospect et retrouve sa validité après rech
   await page.reload();
   await expect(panel.getByText(draftNumber, { exact: true })).toBeVisible();
   await expect(panel.getByLabel('Valable jusqu’au').first()).not.toHaveValue('');
+});
+
+test('validates quote draft responses against the OpenAPI contract', async ({ page }) => {
+  await openRegister(page);
+  const prospectLink = page.getByRole('row').nth(1).getByRole('link');
+  const prospectPath = await prospectLink.getAttribute('href');
+  const endpoint = `/api/v1${new URL(prospectPath, page.url()).pathname}/quotes`;
+  const quotesPath = '/prospects/{id}/quotes';
+  const csrf = await page.request.get('/api/v1/auth/csrf');
+  expect(csrf.ok()).toBe(true);
+  const { headerName, token } = await csrf.json();
+  const headers = { [headerName]: token };
+
+  const created = await page.request.post(endpoint, { headers });
+  const draft = await expectContractResponse(created, quotesPath, 'post', 201);
+  const nextValidity = new Date(draft.validityUntil);
+  nextValidity.setUTCDate(nextValidity.getUTCDate() + 1);
+  const validityUntil = nextValidity.toISOString().slice(0, 10);
+  const edited = await page.request.patch(`${endpoint}/${draft.id}`, {
+    headers, data: { revision: draft.revision, validityUntil },
+  });
+  const updated = await expectContractResponse(edited, `${quotesPath}/{quote}`, 'patch', 200);
+  expect(updated).toMatchObject({ id: draft.id, revision: draft.revision + 1, validityUntil });
+
+  const list = await page.request.get(endpoint);
+  const drafts = await expectContractResponse(list, quotesPath, 'get', 200);
+  expect(drafts).toContainEqual(updated);
 });

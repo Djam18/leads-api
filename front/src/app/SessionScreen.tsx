@@ -1,19 +1,19 @@
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
-import { AdminWorkspace } from './features/accounts/AdminWorkspace';
-import { AccountLinkPage, type AccountLink } from './features/auth/AccountLinkPage';
-import { AccountPanel } from './features/auth/AccountPanel';
-import { LoginForm } from './features/auth/LoginForm';
-import { ProspectWorkspace } from './features/prospects/ProspectWorkspace';
-import { useSession } from './features/auth/useSession';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { AdminWorkspace } from '@/features/accounts/AdminWorkspace';
+import { AccountLinkPage, type AccountLink } from '@/features/auth/AccountLinkPage';
+import { AccountPanel } from '@/features/auth/AccountPanel';
+import { LoginForm } from '@/features/auth/LoginForm';
+import { ProspectWorkspace } from '@/features/prospects/ProspectWorkspace';
+import { useSession } from '@/features/auth/useSession';
 
-const administrationPath = '/admin/comptes';
+import { administrationPath } from './paths';
 
 function readAccountLink(hash: string): AccountLink | null {
   const route = hash.match(/^#(activation|reinitialisation)\/([^/]+)$/);
   return route ? { action: route[1] === 'activation' ? 'activate' : 'reset-password', token: route[2] } : null;
 }
 
-function SessionScreen({ administration = false, prospects = false }: { administration?: boolean; prospects?: boolean }) {
+export function SessionScreen({ administration = false, prospects = false }: { administration?: boolean; prospects?: boolean }) {
   const { state, restore, login, logout } = useSession();
   const location = useLocation();
   const navigate = useNavigate();
@@ -66,22 +66,5 @@ function SessionScreen({ administration = false, prospects = false }: { administ
         )}
       </main>
     </div>
-  );
-}
-
-function LegacyAdministration() {
-  const { search } = useLocation();
-  return <Navigate to={administrationPath + search} replace />;
-}
-
-export function App() {
-  return (
-    <Routes>
-      <Route path="/" element={<SessionScreen />} />
-      <Route path="/admin" element={<LegacyAdministration />} />
-      <Route path={administrationPath} element={<SessionScreen administration />} />
-      <Route path="/prospects/:prospectId?" element={<SessionScreen prospects />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
   );
 }

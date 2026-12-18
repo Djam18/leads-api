@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Se connecter' })).toBeVisible();
 });
 
-test('le formulaire permet de vérifier puis de masquer le mot de passe', async ({ page }) => {
+test('allows users to show and hide their password', async ({ page }) => {
   const password = page.getByLabel('Mot de passe', { exact: true });
   await expect(password).toHaveAttribute('type', 'password');
   await page.getByRole('button', { name: 'Afficher' }).click();
@@ -15,7 +15,7 @@ test('le formulaire permet de vérifier puis de masquer le mot de passe', async 
   await expect(password).toHaveAttribute('type', 'password');
 });
 
-test('un refus de connexion affiche un message et laisse le formulaire utilisable', async ({ page }) => {
+test('keeps the form usable after a rejected sign-in', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Adresse e-mail' }).fill(`inconnu-${randomUUID()}@acc.test`);
   await page.getByLabel('Mot de passe', { exact: true }).fill('Mot de passe de test');
   await page.getByRole('button', { name: 'Se connecter' }).click();
@@ -26,7 +26,7 @@ test('un refus de connexion affiche un message et laisse le formulaire utilisabl
   await expect(page.getByRole('button', { name: 'Se connecter' })).toBeEnabled();
 });
 
-test('la connexion survit au rechargement et la déconnexion ferme la session', async ({ page }) => {
+test('preserves the session after reload and closes it on sign-out', async ({ page }) => {
   const { ACC_ADMIN_EMAIL: email, ACC_ADMIN_PASSWORD: password } = process.env;
   if (!email || !password) throw new Error('Chargez les identifiants du compte de test avant de lancer Playwright.');
 

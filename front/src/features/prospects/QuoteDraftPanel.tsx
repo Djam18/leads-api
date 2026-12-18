@@ -1,16 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { apiJson, apiRequest, apiWrite, AuthError } from '@/api/http';
+import type { paths } from '@/api/openapi';
 import { prospectsKey } from '@/api/queryClient';
-import { lines, type Line } from './prospectTypes';
+import { lines } from './prospectTypes';
 
-type Draft = { id: string; number: string; line: Line; revision: number; validityUntil: string };
+type Drafts = paths['/prospects/{id}/quotes']['get']['responses'][200]['content']['application/json'];
+type Draft = Drafts[number];
+type DraftEdit = paths['/prospects/{id}/quotes/{quote}']['patch']['requestBody']['content']['application/json'];
 
 export function QuoteDraftPanel({ id, userId }: { id: string; userId: string }) {
   const path = `prospects/${id}/quotes`;
   const cache = useQueryClient();
   const key = [...prospectsKey, userId, 'quote-drafts', id];
-  const drafts = useQuery({ queryKey: key, queryFn: () => apiJson<Draft[]>(apiRequest(path)) });
+  const drafts = useQuery({ queryKey: key, queryFn: () => apiJson<Drafts>(apiRequest(path)) });
   const refresh = () => cache.invalidateQueries({ queryKey: key });
   const create = useMutation({ mutationFn: () => apiWrite(path, 'POST'), onSuccess: refresh });
 
@@ -34,7 +37,10 @@ function DraftEditor({ draft, path, refresh }: { draft: Draft; path: string; ref
   const [local, setLocal] = useState<string>();
   const validity = local ?? draft.validityUntil;
   const save = useMutation({
-    mutationFn: () => apiWrite(`${path}/${draft.id}`, 'PATCH', { revision: draft.revision, validityUntil: validity }),
+    mutationFn: () => {
+      const edit: DraftEdit = { revision: draft.revision, validityUntil: validity };
+      return apiWrite(`${path}/${draft.id}`, 'PATCH', edit);
+    },
     onSuccess: async () => { await refresh(); setLocal(undefined); },
     onError: error => error instanceof AuthError && error.status === 409 ? refresh() : undefined,
   });

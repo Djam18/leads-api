@@ -27,7 +27,7 @@ export function ProspectDetail({ user, id }: { user: SessionUser; id: string }) 
   const key = [...prospectsKey, user.id];
   const record = useQuery({
     queryKey: [...key, 'detail', id],
-    // Let a fiche read finish in the cache across React’s development remount.
+    // Let the prospect request finish and populate the cache across React’s development remount.
     queryFn: () => prospectsApi.detail(id),
   });
   const timeline = useQuery({

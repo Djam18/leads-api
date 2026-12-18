@@ -73,7 +73,7 @@ async function action(page, detail, label) {
   await page.getByRole('dialog').getByRole('button', { name: label }).click();
 }
 
-test('invite, renvoie le lien et active un compte sans accès à W‑02', async ({ page, browser, request }) => {
+test('invites a user, resends the link, and activates an account without access to W-02', async ({ page, browser, request }) => {
   const account = fixtureAccount();
   await admin(page);
   await invite(page, account);
@@ -98,7 +98,7 @@ test('invite, renvoie le lien et active un compte sans accès à W‑02', async 
   await recipient.close();
 });
 
-test('modifie le rôle puis désactive et réactive un compte', async ({ page, browser, request }) => {
+test('changes a role, then deactivates and reactivates an account', async ({ page, browser, request }) => {
   const account = fixtureAccount();
   await admin(page);
   await invite(page, account);
@@ -116,7 +116,7 @@ test('modifie le rôle puis désactive et réactive un compte', async ({ page, b
   await recipient.close();
 });
 
-test('déverrouille un compte puis renouvelle son mot de passe par e-mail', async ({ page, browser, request }) => {
+test('unlocks an account and resets its password by email', async ({ page, browser, request }) => {
   test.setTimeout(55000);
   const account = fixtureAccount();
   await admin(page);
@@ -144,7 +144,7 @@ test('déverrouille un compte puis renouvelle son mot de passe par e-mail', asyn
   await recipient.close();
 });
 
-test('protège le dernier administrateur et garde le registre lisible sur mobile', async ({ page }) => {
+test('protects the last administrator and keeps the register readable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await admin(page);
   const directory = page.getByRole('region', { name: 'Comptes du cabinet' });
@@ -165,7 +165,7 @@ test('protège le dernier administrateur et garde le registre lisible sur mobile
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test('recharge directement la route d’administration en conservant les filtres et la pagination', async ({ page }) => {
+test('reloads the administration route directly and preserves filters and pagination', async ({ page }) => {
   await page.goto('/admin?statut=ACTIVE');
   await expect(page).toHaveURL(/\/admin\/comptes\?statut=ACTIVE$/);
   await expect(page.getByRole('heading', { name: 'Se connecter' })).toBeVisible();
@@ -202,7 +202,7 @@ test('recharge directement la route d’administration en conservant les filtres
 });
 
 
-test('le registre et la fenêtre d’invitation passent les contrôles d’accessibilité', async ({ page }) => {
+test('passes accessibility checks for the register and invitation dialog', async ({ page }) => {
   await admin(page);
   await expect(page.getByRole('region', { name: 'Comptes du cabinet' }).getByRole('row').nth(1)).toBeVisible();
   const scan = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
